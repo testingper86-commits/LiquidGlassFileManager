@@ -633,7 +633,8 @@ final class NebulaHomeView {
             case 1: return R.drawable.theme_poster_naruto;
             case 2: return R.drawable.theme_poster_demon;
             case 3: return R.drawable.theme_poster_dragonball;
-            default: return R.drawable.theme_poster_aot;
+            case 4: return R.drawable.theme_poster_aot;
+            default: return 0;
         }
     }
 
