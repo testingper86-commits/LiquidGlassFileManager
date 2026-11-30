@@ -187,8 +187,9 @@ final class NebulaHomeView {
                     R.drawable.home_category_demon_audio, R.drawable.home_category_demon_documents};
             case 3: return new int[]{R.drawable.home_category_dragonball_images, R.drawable.home_category_dragonball_videos,
                     R.drawable.home_category_dragonball_audio, R.drawable.home_category_dragonball_documents};
-            default: return new int[]{R.drawable.home_category_aot_images, R.drawable.home_category_aot_videos,
+            case 4: return new int[]{R.drawable.home_category_aot_images, R.drawable.home_category_aot_videos,
                     R.drawable.home_category_aot_audio, R.drawable.home_category_aot_documents};
+            default: return new int[]{-1, -2, -3, -4};
         }
     }
 
@@ -198,6 +199,10 @@ final class NebulaHomeView {
      * full 8K ARGB bitmap for every visible card.
      */
     private static void setCategoryArtwork(MainActivity a, ImageView target, int resourceId) {
+        if (resourceId <= 0) {
+            target.setImageDrawable(new ThemeCategoryDrawable(-resourceId - 1));
+            return;
+        }
         BitmapFactory.Options bounds = new BitmapFactory.Options();
         bounds.inJustDecodeBounds = true;
         BitmapFactory.decodeResource(a.getResources(), resourceId, bounds);
@@ -662,7 +667,11 @@ final class NebulaHomeView {
                 float width = bitmap.getWidth() * scale, height = bitmap.getHeight() * scale;
                 float left = bounds.left + (bounds.width() - width) * 0.5f, top = bounds.top + (bounds.height() - height) * 0.5f;
                 canvas.drawBitmap(bitmap, null, new android.graphics.RectF(left, top, left + width, top + height), imagePaint);
-            } else canvas.drawColor(BACKGROUND);
+            } else {
+                canvas.drawColor(BACKGROUND);
+                drawThemeMotif(canvas, bounds, ToxiThemeEngine.profile().motif, ToxiVisualSystem.ACCENT,
+                        ToxiThemeSystem.ACCENT_ENDS[ToxiVisualSystem.THEME_INDEX]);
+            }
             canvas.save();
             canvas.translate(bounds.left, bounds.top);
             canvas.scale(1f, Math.max(1f, bounds.height()));
@@ -672,6 +681,92 @@ final class NebulaHomeView {
         @Override public void setAlpha(int alpha) { imagePaint.setAlpha(alpha); shadePaint.setAlpha(alpha); invalidateSelf(); }
         @Override public void setColorFilter(ColorFilter filter) { imagePaint.setColorFilter(filter); shadePaint.setColorFilter(filter); invalidateSelf(); }
         @Override public int getOpacity() { return PixelFormat.OPAQUE; }
+    }
+
+    /** Lightweight, theme-aware abstract category artwork for themes without raster assets. */
+    private static final class ThemeCategoryDrawable extends Drawable {
+        private final int category;
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        ThemeCategoryDrawable(int category) { this.category = Math.max(0, Math.min(3, category)); }
+        @Override public void draw(Canvas canvas) {
+            android.graphics.Rect b = getBounds();
+            int accent = ToxiVisualSystem.ACCENT;
+            int secondary = ToxiThemeSystem.ACCENT_ENDS[ToxiVisualSystem.THEME_INDEX];
+            canvas.drawColor(BACKGROUND);
+            drawThemeMotif(canvas, b, ToxiThemeEngine.profile().motif, accent, secondary);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.argb(46, Color.red(secondary), Color.green(secondary), Color.blue(secondary)));
+            float unit = Math.max(18f, Math.min(b.width(), b.height()) * .18f);
+            switch (category) {
+                case 0:
+                    canvas.drawCircle(b.right - unit, b.top + unit, unit * .72f, paint);
+                    canvas.drawCircle(b.right - unit, b.top + unit, unit * .42f, paint);
+                    break;
+                case 1:
+                    paint.setStrokeWidth(Math.max(2f, unit * .10f));
+                    paint.setStyle(Paint.Style.STROKE);
+                    canvas.drawArc(new RectF(b.right - unit * 2.8f, b.top - unit, b.right + unit,
+                            b.top + unit * 2.8f), 205f, 260f, false, paint);
+                    break;
+                case 2:
+                    paint.setStrokeWidth(Math.max(2f, unit * .12f));
+                    paint.setStyle(Paint.Style.STROKE);
+                    canvas.drawCircle(b.right - unit * .9f, b.top + unit * .9f, unit * .58f, paint);
+                    canvas.drawCircle(b.right - unit * .9f, b.top + unit * .9f, unit * .28f, paint);
+                    break;
+                default:
+                    Path page = new Path();
+                    page.moveTo(b.right - unit * 1.8f, b.top + unit * .25f);
+                    page.lineTo(b.right - unit * .45f, b.top + unit * .25f);
+                    page.lineTo(b.right - unit * .45f, b.top + unit * 1.9f);
+                    page.lineTo(b.right - unit * 1.8f, b.top + unit * 1.9f);
+                    page.close();
+                    canvas.drawPath(page, paint);
+                    break;
+            }
+        }
+        @Override public void setAlpha(int alpha) { paint.setAlpha(alpha); invalidateSelf(); }
+        @Override public void setColorFilter(ColorFilter filter) { paint.setColorFilter(filter); invalidateSelf(); }
+        @Override public int getOpacity() { return PixelFormat.OPAQUE; }
+    }
+
+    private static void drawThemeMotif(Canvas canvas, android.graphics.Rect bounds,
+            ToxiThemeEngine.Motif motifType, int accent, int secondary) {
+        int save = canvas.save();
+        canvas.translate(bounds.left, bounds.top);
+        float w = bounds.width(), h = bounds.height();
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(Math.max(1f, ToxiVisualSystem.dp(1.2f)));
+        p.setColor(Color.argb(58, Color.red(accent), Color.green(accent), Color.blue(accent)));
+        float unit = Math.max(20f, Math.min(w, h) * .22f);
+        if (motifType == ToxiThemeEngine.Motif.PLAYFUL_SWIRL || motifType == ToxiThemeEngine.Motif.SPIRAL
+                || motifType == ToxiThemeEngine.Motif.FLOW) {
+            for (int i = 0; i < 5; i++) {
+                RectF arc = new RectF(w * .56f - i * unit * .16f, h * .02f - i * unit * .16f,
+                        w * 1.12f + i * unit * .16f, h * .96f + i * unit * .16f);
+                canvas.drawArc(arc, 25f, 255f, false, p);
+            }
+        } else if (motifType == ToxiThemeEngine.Motif.RAMPART
+                || motifType == ToxiThemeEngine.Motif.ENERGON_CIRCUIT) {
+            for (int i = 0; i < 6; i++) {
+                float x = w * .56f + i * unit * .28f;
+                canvas.drawLine(x, 0f, x, h, p);
+                canvas.drawLine(w * .56f, i * unit * .45f, w, i * unit * .45f, p);
+            }
+        } else if (motifType == ToxiThemeEngine.Motif.CLAW || motifType == ToxiThemeEngine.Motif.XENO_HIVE) {
+            for (int i = 0; i < 5; i++) {
+                Path line = new Path();
+                line.moveTo(w * .58f + i * unit * .34f, 0f);
+                line.lineTo(w * .52f + i * unit * .30f, h * .5f);
+                line.lineTo(w * .72f + i * unit * .24f, h);
+                canvas.drawPath(line, p);
+            }
+        } else {
+            p.setColor(Color.argb(50, Color.red(secondary), Color.green(secondary), Color.blue(secondary)));
+            for (int i = 1; i <= 4; i++) canvas.drawCircle(w * .82f, h * .18f, unit * i * .52f, p);
+        }
+        canvas.restoreToCount(save);
     }
 
     private static TextView text(MainActivity a, String value, float size, int color, boolean medium) {
