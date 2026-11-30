@@ -311,7 +311,9 @@ final class NebulaHomeView {
         card.setBackground(categoryGlassSurface(ICE));
         card.setClipToOutline(true);
         ImageView artwork = new ImageView(a);
-        artwork.setImageResource(themeArtwork());
+        int posterResource = themeArtwork();
+        if (posterResource == 0) artwork.setImageDrawable(new ThemeWallpaperDrawable(a));
+        else artwork.setImageResource(posterResource);
         artwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
         artwork.setAlpha(0.46f);
         artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
