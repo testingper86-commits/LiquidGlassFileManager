@@ -304,6 +304,17 @@ final class ToxiVisualSystem {
             case FORTRESS:
                 topLeft = topRight = bottomRight = bottomLeft = Math.max(dp(3), radius * 0.38f);
                 break;
+            case HEROIC:
+                topLeft = topRight = radius * 1.18f; bottomRight = bottomLeft = radius * 0.62f; break;
+            case CARTOON:
+                topLeft = bottomRight = radius * 1.34f; topRight = bottomLeft = radius * 0.88f; break;
+            case WILDLIFE:
+                topLeft = radius * 0.42f; topRight = radius * 1.22f;
+                bottomRight = radius * 0.58f; bottomLeft = radius * 1.08f; break;
+            case CYBERNETIC:
+                topLeft = bottomRight = radius * 0.34f; topRight = bottomLeft = radius * 1.12f; break;
+            case EXTRATERRESTRIAL:
+                topLeft = topRight = bottomRight = bottomLeft = radius * 1.48f; break;
         }
         return new float[]{topLeft, topLeft, topRight, topRight,
                 bottomRight, bottomRight, bottomLeft, bottomLeft};

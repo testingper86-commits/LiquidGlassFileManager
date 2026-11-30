@@ -3,11 +3,6 @@ package com.music.echo.offline.files;
 import com.music.echo.offline.R;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.util.LruCache;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -22,10 +17,6 @@ final class ThemeScreenController {
     private FrameLayout[] themeTiles;
     private TextView[] themeStates;
     private boolean themeChanged;
-    private static final ExecutorService ARTWORK_EXECUTOR = Executors.newFixedThreadPool(2);
-    private static final LruCache<Integer, Bitmap> POSTER_CACHE = new LruCache<Integer, Bitmap>(12 * 1024 * 1024) {
-        @Override protected int sizeOf(Integer key, Bitmap value) { return value.getByteCount(); }
-    };
     ThemeScreenController(MainActivity activity) {
         if (activity == null) throw new IllegalArgumentException("activity must not be null");
         this.activity = activity;
@@ -37,43 +28,18 @@ final class ThemeScreenController {
         build();
         activity.showOverlay(activity.themeScroll);
     }
-    private static int themePoster(int index) {
-        switch (ToxiThemeSystem.normalize(index)) {
-            case 0: return R.drawable.theme_poster_onepiece;
-            case 1: return R.drawable.theme_poster_naruto;
-            case 2: return R.drawable.theme_poster_demon;
-            case 3: return R.drawable.theme_poster_dragonball;
-            default: return R.drawable.theme_poster_aot;
-        }
+    /** Procedural theme crest; no franchise image assets are required. */
+    private static GradientDrawable themePoster(int index) {
+        int i = ToxiThemeSystem.normalize(index);
+        GradientDrawable art = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{ToxiThemeSystem.SURFACES[i], ToxiThemeSystem.ACCENTS[i], ToxiThemeSystem.ACCENT_ENDS[i]});
+        art.setCornerRadii(ToxiVisualSystem.profileCornerRadii(18f));
+        art.setStroke(Math.max(1, ToxiVisualSystem.dp(1f)), ToxiThemeSystem.CHROME[i]);
+        return art;
     }
-    private void loadPosterAsync(ImageView target, int resourceId) {
-        Bitmap cached = POSTER_CACHE.get(resourceId);
-        if (cached != null && !cached.isRecycled()) { target.setImageBitmap(cached); return; }
-        target.setBackground(ToxiVisualSystem.surface(16, false));
-        target.setTag(resourceId);
-        ARTWORK_EXECUTOR.execute(() -> {
-            Bitmap bitmap = POSTER_CACHE.get(resourceId);
-            if (bitmap == null || bitmap.isRecycled()) {
-                BitmapFactory.Options bounds = new BitmapFactory.Options();
-                bounds.inJustDecodeBounds = true;
-                BitmapFactory.decodeResource(activity.getResources(), resourceId, bounds);
-                int targetPx = Math.max(320, ToxiVisualSystem.dp(220));
-                int sample = 1;
-                while (Math.max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= targetPx * 2) sample *= 2;
-                BitmapFactory.Options options = new BitmapFactory.Options();
-                options.inSampleSize = sample;
-                options.inPreferredConfig = Bitmap.Config.RGB_565;
-                bitmap = BitmapFactory.decodeResource(activity.getResources(), resourceId, options);
-                if (bitmap != null) POSTER_CACHE.put(resourceId, bitmap);
-            }
-            final Bitmap result = bitmap;
-            if (result != null) target.post(() -> {
-                if (target.getTag() != null && ((Integer) target.getTag()) == resourceId) {
-                    target.setImageBitmap(result);
-                    target.setTag(null);
-                }
-            });
-        });
+    private static String themeSigil(int index) {
+        String[] sigils = {"航","忍","刃","気","壁","✦","☺","◆","⟡","◉"};
+        return sigils[ToxiThemeSystem.normalize(index)];
     }
     /** Crisp glass perimeter with a restrained specular highlight and inset rim. */
     private static android.graphics.drawable.Drawable glassCardBackground() {
@@ -172,16 +138,17 @@ final class ThemeScreenController {
                     - ToxiVisualSystem.dp(32 + 32);
             int posterWidth = Math.max(ToxiVisualSystem.dp(96),
                     Math.min(ToxiVisualSystem.dp(136), Math.round(cardWidth * 0.34f)));
-            ImageView poster = new ImageView(activity);
-            poster.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            poster.setAdjustViewBounds(false);
-            poster.setPadding(ToxiVisualSystem.dp(4), ToxiVisualSystem.dp(8),
-                    ToxiVisualSystem.dp(4), ToxiVisualSystem.dp(8));
-            loadPosterAsync(poster, themePoster(i));
-            poster.setContentDescription(ToxiVisualSystem.THEME_NAMES[i] + " theme artwork");
+            FrameLayout crest = new FrameLayout(activity);
+            crest.setBackground(themePoster(i));
+            TextView sigil = ToxiVisualSystem.text(activity, themeSigil(i), 42, ToxiThemeSystem.ACCENT_ENDS[i], true);
+            sigil.setGravity(Gravity.CENTER);
+            crest.addView(sigil, new FrameLayout.LayoutParams(-1, -1));
+            crest.setContentDescription(ToxiVisualSystem.THEME_NAMES[i] + " generated theme crest");
             FrameLayout.LayoutParams posterParams = new FrameLayout.LayoutParams(
                     posterWidth, -1, Gravity.END | Gravity.CENTER_VERTICAL);
-            tile.addView(poster, posterParams);
+            posterParams.setMargins(ToxiVisualSystem.dp(8), ToxiVisualSystem.dp(8),
+                    ToxiVisualSystem.dp(8), ToxiVisualSystem.dp(8));
+            tile.addView(crest, posterParams);
             View wash = new View(activity);
             android.graphics.drawable.GradientDrawable washGradient =
                     new android.graphics.drawable.GradientDrawable(
