@@ -91,23 +91,22 @@ for token in ["ACCENTS", "ACCENT_ENDS", "CANVAS", "SURFACES", "RAISED", "EDGES",
     if token not in theme:
         raise SystemExit(f"Missing independent theme token group: {token}")
 
-poster_map = {
-    0: "theme_poster_onepiece",
-    1: "theme_poster_naruto",
-    2: "theme_poster_demon",
-    3: "theme_poster_dragonball",
-    4: "theme_poster_aot",
-}
+# The Theme Studio uses generated crests for all ten identities; the original
+# five poster assets remain available to existing identity surfaces.
 screen = (JAVA / "ThemeScreenController.java").read_text(encoding="utf-8")
-for index, resource in poster_map.items():
-    if resource not in screen:
-        raise SystemExit(f"Theme index {index} is missing poster mapping: {resource}")
+for token in ["private static GradientDrawable themePoster(int index)", "private static String themeSigil(int index)",
+              "new int[]{ToxiThemeSystem.SURFACES[i], ToxiThemeSystem.ACCENTS[i], ToxiThemeSystem.ACCENT_ENDS[i]}",
+              "String[] sigils = {", "THEME COLLECTION  ·  10 WORLDS", "crest.setBackground(themePoster(i))"]:
+    if token not in screen:
+        raise SystemExit(f"Theme Studio generated crest implementation is missing: {token}")
+for resource in ["theme_poster_onepiece", "theme_poster_naruto", "theme_poster_demon",
+                 "theme_poster_dragonball", "theme_poster_aot"]:
     poster = RES / f"drawable-nodpi/{resource}.webp"
     if not poster.is_file() or poster.stat().st_size < 1000:
-        raise SystemExit(f"Missing or invalid theme poster: {poster.relative_to(ROOT)}")
+        raise SystemExit(f"Missing or invalid original theme poster: {poster.relative_to(ROOT)}")
     data = poster.read_bytes()
     if data[:4] != b"RIFF" or data[8:12] != b"WEBP":
-        raise SystemExit(f"Theme poster is not a real WebP image: {poster.relative_to(ROOT)}")
+        raise SystemExit(f"Original theme poster is not a real WebP: {poster.relative_to(ROOT)}")
 # Full application-wide anime theme acceptance gate.
 theme_engine = (JAVA / "ToxiThemeEngine.java").read_text(encoding="utf-8")
 visual_system = (JAVA / "ToxiVisualSystem.java").read_text(encoding="utf-8")
