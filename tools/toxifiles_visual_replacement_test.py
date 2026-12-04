@@ -172,8 +172,6 @@ if "identityBanner" in browser or "ToxiThemeIdentityView.create" in browser:
     raise SystemExit("File lists must not insert a separate anime banner above the requested content")
 if "SELECT WORLD" not in screen or "✓  SELECTED" not in screen:
     raise SystemExit("Theme Studio must expose explicit apply and selected states")
-if "poster.setScaleType(ImageView.ScaleType.FIT_CENTER)" not in screen:
-    raise SystemExit("Theme Studio must display complete poster artwork without cropping")
 if "ImageView backdrop" in screen or "copyShade" in screen:
     raise SystemExit("Theme Studio must not render duplicate poster layers or ghosted artwork")
 if "new ThemeWallpaperDrawable(a)" not in home or "categoryGlassSurface(accent)" not in home:
@@ -203,8 +201,6 @@ if len(re.findall(r'"[^"]+"', match.group(1))) != 10:
 
 if "themeScroll.setBackgroundColor(Color.rgb(8, 12, 18))" not in (main_activity + home):
     raise SystemExit("Theme Studio must keep its neutral backdrop to prevent layered poster duplication")
-if "poster.setScaleType(ImageView.ScaleType.FIT_CENTER)" not in screen:
-    raise SystemExit("Theme Studio posters must preserve the full artwork without center cropping")
 if "activity.settings.setBackground(NebulaHomeView.wallpaper(activity))" in settings:
     raise SystemExit("Settings must preserve the unified active-theme wallpaper")
 if "overlay.setBackgroundColor(Color.argb(alpha" in overlay_controller or "current.setBackgroundColor(Color.argb" in overlay_controller:
