@@ -79,8 +79,8 @@ for source in JAVA.glob("*.java"):
 
 theme = (JAVA / "ToxiThemeSystem.java").read_text(encoding="utf-8")
 match = re.search(r'static final String\[\] NAMES = \{(.*?)\};', theme, re.S)
-if not match or len(re.findall(r'"[^"]+"', match.group(1))) != 5:
-    raise SystemExit("The new visual system must define exactly five curated themes")
+if not match or len(re.findall(r'"[^"]+"', match.group(1))) != 10:
+    raise SystemExit("The new visual system must define exactly ten curated themes")
 touch_engine = JAVA / "ToxiPowerTouchEngine.java"
 visual_system = (JAVA / "ToxiVisualSystem.java").read_text(encoding="utf-8")
 if not touch_engine.is_file() or "ToxiPowerTouchEngine.attach(view);" not in visual_system:
@@ -189,6 +189,19 @@ for token in ["NebulaHomeView.applyThemeWallpapers(this);", "homeScroll.setBackg
               "settingsScroll.setBackground(sectionWallpaper(activity, 3))"]:
     if token not in (main_activity + home):
         raise SystemExit(f"Theme change must refresh every themed destination wallpaper: {token}")
+# The first five themes retain their curated raster artwork; the added five themes
+# must use generated, theme-aware category artwork without requiring new image files.
+for token in [
+    "default: return new int[]{-1, -2, -3, -4};",
+    "new ThemeCategoryDrawable(-resourceId - 1)",
+    "class ThemeCategoryDrawable",
+    "drawThemeMotif(canvas, b, ToxiThemeEngine.profile().motif, accent, secondary)",
+]:
+    if token not in home:
+        raise SystemExit(f"Asset-free category artwork fallback is missing: {token}")
+if len(re.findall(r'"[^"]+"', match.group(1))) != 10:
+    raise SystemExit("All ten theme identities must remain registered")
+
 if "themeScroll.setBackgroundColor(Color.rgb(8, 12, 18))" not in (main_activity + home):
     raise SystemExit("Theme Studio must keep its neutral backdrop to prevent layered poster duplication")
 if "poster.setScaleType(ImageView.ScaleType.FIT_CENTER)" not in screen:
@@ -242,7 +255,7 @@ for token in ["drawGrandVoyagePattern", "DashPathEffect", "Eight-point compass r
     if token not in main_activity:
         raise SystemExit(f"Grand Voyage is missing its nautical chart treatment: {token}")
 
-print("ToxiFiles visual replacement audit passed: five themes, five real WebP posters, shared live theme runtime, edge-to-edge system bar contract, all primary activities, metallic home/tools surfaces, four-tab navigation and the Grand Voyage chart motif.")
+print("ToxiFiles visual replacement audit passed: ten themes, five curated WebP posters, five generated theme identities, shared live theme runtime, edge-to-edge system bar contract, all primary activities, metallic home/tools surfaces, four-tab navigation and the Grand Voyage chart motif.")
 
 
 # Dock and overlay safe-area regression contracts.
