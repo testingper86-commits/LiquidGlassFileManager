@@ -433,11 +433,18 @@ def main():
     settings_source = source("app/src/main/java/com/music/echo/offline/files/SettingsScreenController.java")
     require(not (ROOT / "app/src/main/java/com/music/echo/offline/files/DynamicIslandView.java").exists() and "DynamicIslandView" not in main_activity_source and "dynamicIsland" not in main_activity_source and "Dynamic Island" not in settings_source, "Dynamic Island implementation, runtime hooks and settings are permanently removed")
     theme_source = source("app/src/main/java/com/music/echo/offline/files/ToxiThemeSystem.java")
-    require("Five complete ToxiFiles visual identities" in theme_source and "return n == 5 &&" in theme_source and all(name in theme_source for name in ["One Piece · Grand Voyage", "Naruto · Shinobi Spirit", "Demon Slayer · Breathing Legends", "Dragon Ball · Ultra Instinct", "Attack on Titan · Titan Frontier"]), "the exact five requested anime-inspired identities replace the former catalogue")
+    theme_names = ["One Piece · Grand Voyage", "Naruto · Shinobi Spirit", "Demon Slayer · Breathing Legends",
+                   "Dragon Ball · Ultra Instinct", "Attack on Titan · Titan Frontier",
+                   "Marvel Avengers · Earth's Mightiest", "Oggy · Cartoon Chaos", "Animal Kingdom · Wild Earth",
+                   "Transformers · Cybertron", "Alien Worlds · Beyond Earth"]
+    require("Ten complete ToxiFiles visual identities" in theme_source and "return n == 10 &&" in theme_source
+            and all(name in theme_source for name in theme_names), "all ten requested ToxiFiles theme identities remain registered with independent tokens")
     theme_screen = source("app/src/main/java/com/music/echo/offline/files/ThemeScreenController.java")
-    for poster in ["theme_poster_onepiece", "theme_poster_naruto", "theme_poster_demon", "theme_poster_dragonball", "theme_poster_aot"]:
-        poster_file = ROOT / "app/src/main/res/drawable-nodpi" / (poster + ".webp")
-        require(poster in theme_screen and poster_file.is_file() and poster_file.stat().st_size > 1000 and poster_file.read_bytes()[:4] == b"RIFF" and poster_file.read_bytes()[8:12] == b"WEBP", "Theme Studio maps a real original WebP scene poster: " + poster)
+    require("private static GradientDrawable themePoster(int index)" in theme_screen
+            and "private static String themeSigil(int index)" in theme_screen
+            and "THEME COLLECTION  ·  10 WORLDS" in theme_screen
+            and "crest.setBackground(themePoster(i))" in theme_screen,
+            "Theme Studio renders ten generated theme crests without requiring poster image assets")
     require("CHROME = ToxiThemeSystem.CHROME[THEME_INDEX]" in visual and "titaniumEdge" in visual, "shared app surfaces use each theme's metallic chrome token")
     print("\\nAll current-architecture source smoke checks passed. Android compilation and device testing are verified separately.")
 
