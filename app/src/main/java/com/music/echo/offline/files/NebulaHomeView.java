@@ -189,6 +189,11 @@ final class NebulaHomeView {
                     R.drawable.home_category_dragonball_audio, R.drawable.home_category_dragonball_documents};
             case 4: return new int[]{R.drawable.home_category_aot_images, R.drawable.home_category_aot_videos,
                     R.drawable.home_category_aot_audio, R.drawable.home_category_aot_documents};
+            case 5: return new int[]{R.drawable.home_category_marvel_images, R.drawable.home_category_marvel_videos, R.drawable.home_category_marvel_audio, R.drawable.home_category_marvel_documents};
+            case 6: return new int[]{R.drawable.home_category_oggy_images, R.drawable.home_category_oggy_videos, R.drawable.home_category_oggy_audio, R.drawable.home_category_oggy_documents};
+            case 7: return new int[]{R.drawable.home_category_animal_images, R.drawable.home_category_animal_videos, R.drawable.home_category_animal_audio, R.drawable.home_category_animal_documents};
+            case 8: return new int[]{R.drawable.home_category_transformers_images, R.drawable.home_category_transformers_videos, R.drawable.home_category_transformers_audio, R.drawable.home_category_transformers_documents};
+            case 9: return new int[]{R.drawable.home_category_alien_images, R.drawable.home_category_alien_videos, R.drawable.home_category_alien_audio, R.drawable.home_category_alien_documents};
             default: return new int[]{-1, -2, -3, -4};
         }
     }
@@ -615,7 +620,7 @@ final class NebulaHomeView {
     /** Every destination follows the one selected theme identity; section IDs never choose artwork. */
     static Drawable sectionWallpaper(MainActivity activity, int section) {
         syncPalette();
-        return new ThemeWallpaperDrawable(activity, themeArtwork());
+        return new ThemeWallpaperDrawable(activity, themeWallpaperArtwork());
     }
 
     /** Refresh all attached and lazily-created destinations from the same active theme profile. */
@@ -644,7 +649,23 @@ final class NebulaHomeView {
             case 2: return R.drawable.theme_poster_demon;
             case 3: return R.drawable.theme_poster_dragonball;
             case 4: return R.drawable.theme_poster_aot;
+            case 5: return R.drawable.theme_poster_marvel;
+            case 6: return R.drawable.theme_poster_oggy;
+            case 7: return R.drawable.theme_poster_animal;
+            case 8: return R.drawable.theme_poster_transformers;
+            case 9: return R.drawable.theme_poster_alien;
             default: return 0;
+        }
+    }
+
+    private static int themeWallpaperArtwork() {
+        switch (ToxiThemeSystem.normalize(ToxiVisualSystem.THEME_INDEX)) {
+            case 5: return R.drawable.theme_wallpaper_marvel;
+            case 6: return R.drawable.theme_wallpaper_oggy;
+            case 7: return R.drawable.theme_wallpaper_animal;
+            case 8: return R.drawable.theme_wallpaper_transformers;
+            case 9: return R.drawable.theme_wallpaper_alien;
+            default: return themeArtwork();
         }
     }
 

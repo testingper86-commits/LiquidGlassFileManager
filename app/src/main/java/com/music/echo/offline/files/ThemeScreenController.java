@@ -48,6 +48,11 @@ final class ThemeScreenController {
             case 2: return R.drawable.theme_poster_demon;
             case 3: return R.drawable.theme_poster_dragonball;
             case 4: return R.drawable.theme_poster_aot;
+            case 5: return R.drawable.theme_poster_marvel;
+            case 6: return R.drawable.theme_poster_oggy;
+            case 7: return R.drawable.theme_poster_animal;
+            case 8: return R.drawable.theme_poster_transformers;
+            case 9: return R.drawable.theme_poster_alien;
             default: return 0;
         }
     }
