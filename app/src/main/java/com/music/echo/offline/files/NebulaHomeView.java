@@ -238,15 +238,18 @@ final class NebulaHomeView {
         ImageView artwork = new ImageView(a);
         setCategoryArtwork(a, artwork, artworkResource);
         artwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        artwork.setAlpha(ToxiVisualSystem.LIGHT_MODE ? 0.78f : 0.88f);
+        // Keep character artwork legible without allowing it to overpower card labels.
+        artwork.setAlpha(ToxiVisualSystem.LIGHT_MODE ? 0.68f : 0.72f);
         artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         card.addView(artwork, new FrameLayout.LayoutParams(-1, -1));
 
         View shade = new View(a);
+        // A consistent dark scrim prevents bright source artwork from bleeding through
+        // text and keeps every theme's cards at the same contrast level.
         GradientDrawable shadeDrawable = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{Color.argb(202, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND)),
-                        Color.argb(118, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND)),
-                        Color.argb(24, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND))});
+                new int[]{Color.argb(224, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND)),
+                        Color.argb(174, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND)),
+                        Color.argb(112, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND))});
         shadeDrawable.setCornerRadii(ToxiVisualSystem.profileCornerRadii(22f));
         shade.setBackground(shadeDrawable);
         card.addView(shade, new FrameLayout.LayoutParams(-1, -1));
@@ -320,7 +323,7 @@ final class NebulaHomeView {
         if (posterResource == 0) artwork.setImageDrawable(new ThemeWallpaperDrawable(a));
         else artwork.setImageResource(posterResource);
         artwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        artwork.setAlpha(0.46f);
+        artwork.setAlpha(0.24f);
         artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         card.addView(artwork, new FrameLayout.LayoutParams(-1, -1));
         View shade = new View(a);
@@ -685,7 +688,8 @@ final class NebulaHomeView {
             int resolvedArtwork = artworkResource == activePoster ? themeWallpaperArtwork() : artworkResource;
             bitmap = BitmapFactory.decodeResource(activity.getResources(), resolvedArtwork, options);
             // Keep franchise artwork as atmosphere only; foreground UI owns visual priority.
-            imagePaint.setAlpha(68);
+            // Wallpaper is atmosphere only; it must never compete with scrolling content.
+            imagePaint.setAlpha(34);
             int top = Color.argb(190, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
             int middle = Color.argb(214, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
             int lower = Color.argb(232, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));

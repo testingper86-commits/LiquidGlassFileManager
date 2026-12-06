@@ -159,7 +159,9 @@ public class MainActivity extends ComponentActivity {
         homeScroll.setFocusable(true);
         homeScroll.setFocusableInTouchMode(true);
         homeScroll.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
-        homeScroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
+        // Disable edge-stretch overscroll, which visually pulls the page and wallpaper
+        // forward during a fling on Android versions using the stretch effect.
+        homeScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         homeScroll.setVerticalScrollBarEnabled(false);
         homeScroll.setClipToPadding(true);
         home = new LinearLayout(this);
