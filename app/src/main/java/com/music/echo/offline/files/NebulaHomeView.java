@@ -755,10 +755,10 @@ final class NebulaHomeView {
             bitmap = BitmapFactory.decodeResource(activity.getResources(), resolvedArtwork, options);
             // Keep franchise artwork as atmosphere only; foreground UI owns visual priority.
             // Wallpaper is atmosphere only; it must never compete with scrolling content.
-            imagePaint.setAlpha(34);
-            int top = Color.argb(190, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
-            int middle = Color.argb(214, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
-            int lower = Color.argb(232, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
+            imagePaint.setAlpha(88);
+            int top = Color.argb(118, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
+            int middle = Color.argb(154, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
+            int lower = Color.argb(182, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
             shadePaint.setShader(new android.graphics.LinearGradient(0f, 0f, 0f, 1f,
                     new int[]{top, middle, lower}, new float[]{0f, 0.55f, 1f}, android.graphics.Shader.TileMode.CLAMP));
         }
