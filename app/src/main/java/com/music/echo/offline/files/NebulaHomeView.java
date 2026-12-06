@@ -20,6 +20,7 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.RippleDrawable;
 import android.os.Build;
 import android.os.StatFs;
+import android.util.LruCache;
 import android.view.Gravity;
 import android.view.animation.DecelerateInterpolator;
 import android.view.View;
@@ -42,6 +43,15 @@ final class NebulaHomeView {
     static int TEXT = ToxiVisualSystem.TEXT_PRIMARY;
     static int MUTED = ToxiVisualSystem.TEXT_SECONDARY;
     private static final int[] ACCENTS = new int[7];
+    private static final int CATEGORY_ARTWORK_CACHE_BYTES = (int) Math.min(
+            Integer.MAX_VALUE, Math.max(4L * 1024L * 1024L,
+                    Runtime.getRuntime().maxMemory() / 12L));
+    private static final LruCache<Integer, Bitmap> CATEGORY_ARTWORK_CACHE =
+            new LruCache<Integer, Bitmap>(CATEGORY_ARTWORK_CACHE_BYTES) {
+                @Override protected int sizeOf(Integer key, Bitmap bitmap) {
+                    return bitmap == null ? 0 : bitmap.getByteCount();
+                }
+            };
 
     private static void syncPalette() {
         BACKGROUND = ToxiVisualSystem.CANVAS;
@@ -211,20 +221,26 @@ final class NebulaHomeView {
             target.setImageDrawable(new ThemeCategoryDrawable(-resourceId - 1));
             return;
         }
-        BitmapFactory.Options bounds = new BitmapFactory.Options();
-        bounds.inJustDecodeBounds = true;
-        BitmapFactory.decodeResource(a.getResources(), resourceId, bounds);
-        int largest = Math.max(bounds.outWidth, bounds.outHeight);
-        int sample = 1;
-        while (largest > 1440 && sample <= (Integer.MAX_VALUE / 2)
-                && largest / (sample * 2) >= 960) {
-            sample *= 2;
+        Bitmap bitmap = CATEGORY_ARTWORK_CACHE.get(resourceId);
+        if (bitmap == null || bitmap.isRecycled()) {
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeResource(a.getResources(), resourceId, bounds);
+            int largest = Math.max(bounds.outWidth, bounds.outHeight);
+            int sample = 1;
+            while (largest > 1440 && sample <= (Integer.MAX_VALUE / 2)
+                    && largest / (sample * 2) >= 960) {
+                sample *= 2;
+            }
+            BitmapFactory.Options decode = new BitmapFactory.Options();
+            decode.inSampleSize = sample;
+            decode.inPreferredConfig = Bitmap.Config.ARGB_8888;
+            bitmap = BitmapFactory.decodeResource(a.getResources(), resourceId, decode);
+            if (bitmap != null && !bitmap.isRecycled()) {
+                CATEGORY_ARTWORK_CACHE.put(resourceId, bitmap);
+            }
         }
-        BitmapFactory.Options decode = new BitmapFactory.Options();
-        decode.inSampleSize = sample;
-        decode.inPreferredConfig = Bitmap.Config.ARGB_8888;
-        Bitmap bitmap = BitmapFactory.decodeResource(a.getResources(), resourceId, decode);
-        if (bitmap != null) {
+        if (bitmap != null && !bitmap.isRecycled()) {
             target.setImageBitmap(bitmap);
         } else {
             target.setImageResource(resourceId);
@@ -252,8 +268,8 @@ final class NebulaHomeView {
             updateCropMatrix();
         }
 
-        @Override public void setImageBitmap(Bitmap bitmap) {
-            super.setImageBitmap(bitmap);
+        @Override public void setImageDrawable(Drawable drawable) {
+            super.setImageDrawable(drawable);
             updateCropMatrix();
         }
 
