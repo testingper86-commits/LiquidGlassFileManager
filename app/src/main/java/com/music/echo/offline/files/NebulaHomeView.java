@@ -25,7 +25,7 @@ import android.view.Gravity;
 import android.view.animation.DecelerateInterpolator;
 import android.view.View;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
+import androidx.appcompat.widget.AppCompatImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -252,7 +252,7 @@ final class NebulaHomeView {
      * composition. The matrix uses a stable normalized horizontal focus and recalculates on
      * size changes, so different cards do not show the same center-cropped character.
      */
-    private static final class FocusedArtworkView extends ImageView {
+    private static final class FocusedArtworkView extends AppCompatImageView {
         private final float focusX;
         private final android.graphics.Matrix cropMatrix = new android.graphics.Matrix();
 
