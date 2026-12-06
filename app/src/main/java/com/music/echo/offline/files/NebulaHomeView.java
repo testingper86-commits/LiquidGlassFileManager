@@ -67,6 +67,9 @@ final class NebulaHomeView {
     static void buildHome(MainActivity a, LinearLayout host) {
         syncPalette();
         host.removeAllViews();
+        // Rebuilding after a theme switch or returning to Home must never retain a stale
+        // scroll offset that leaves the heading clipped above the viewport.
+        a.homeScroll.scrollTo(0, 0);
         a.homeScrollFooter = null;
         host.setOrientation(LinearLayout.VERTICAL);
         // Root content already consumes the Android status-bar and display-cutout inset.
