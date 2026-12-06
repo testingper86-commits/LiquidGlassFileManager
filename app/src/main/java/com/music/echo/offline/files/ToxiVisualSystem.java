@@ -251,7 +251,7 @@ final class ToxiVisualSystem {
 
     /** Accent-colored text uses a darker identity tint in light mode for readable contrast. */
     static int signalTextColor() {
-        return LIGHT_MODE ? ToxiThemeSystem.LIGHT_MUTED[THEME_INDEX] : ACCENT;
+        return ToxiThemeSystem.signalTextColor(THEME_INDEX, LIGHT_MODE);
     }
 
     /** High-contrast foreground for controls rendered on the active accent material. */

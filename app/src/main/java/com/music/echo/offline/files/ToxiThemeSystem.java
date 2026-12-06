@@ -45,6 +45,70 @@ final class ToxiThemeSystem {
     private ToxiThemeSystem() { }
     static int normalize(int index) { return Math.max(0, Math.min(NAMES.length - 1, index)); }
     static String description(int index) { return DESCRIPTIONS[normalize(index)]; }
+
+    /** Readable foreground for accent-coloured text on either active glass surface. */
+    static int signalTextColor(int index, boolean lightMode) {
+        int i = normalize(index);
+        if (lightMode) {
+            int foreground = ensureContrastDark(LIGHT_MUTED[i], LIGHT_CANVAS[i], 4.5f);
+            foreground = ensureContrastDark(foreground, LIGHT_SURFACES[i], 4.5f);
+            return ensureContrastDark(foreground, LIGHT_RAISED[i], 4.5f);
+        }
+        int foreground = ensureContrast(ACCENTS[i], SURFACES[i], 4.5f);
+        return ensureContrast(foreground, RAISED[i], 4.5f);
+    }
+
+    static float contrastRatio(int foreground, int background) {
+        float a = relativeLuminance(foreground);
+        float b = relativeLuminance(background);
+        return (Math.max(a, b) + 0.05f) / (Math.min(a, b) + 0.05f);
+    }
+
+    private static int ensureContrast(int foreground, int background, float minimum) {
+        if (contrastRatio(foreground, background) >= minimum) return foreground;
+        int red = (foreground >>> 16) & 0xFF;
+        int green = (foreground >>> 8) & 0xFF;
+        int blue = foreground & 0xFF;
+        for (int step = 1; step <= 100; step++) {
+            float amount = step / 100f;
+            int r = Math.round(red + (255 - red) * amount);
+            int g = Math.round(green + (255 - green) * amount);
+            int b = Math.round(blue + (255 - blue) * amount);
+            int candidate = 0xFF000000 | (r << 16) | (g << 8) | b;
+            if (contrastRatio(candidate, background) >= minimum) return candidate;
+        }
+        return 0xFFFFFFFF;
+    }
+
+    private static int ensureContrastDark(int foreground, int background, float minimum) {
+        if (contrastRatio(foreground, background) >= minimum) return foreground;
+        int red = (foreground >>> 16) & 0xFF;
+        int green = (foreground >>> 8) & 0xFF;
+        int blue = foreground & 0xFF;
+        for (int step = 1; step <= 100; step++) {
+            float amount = step / 100f;
+            int r = Math.round(red * (1f - amount));
+            int g = Math.round(green * (1f - amount));
+            int b = Math.round(blue * (1f - amount));
+            int candidate = 0xFF000000 | (r << 16) | (g << 8) | b;
+            if (contrastRatio(candidate, background) >= minimum) return candidate;
+        }
+        return 0xFF000000;
+    }
+
+    private static float relativeLuminance(int color) {
+        float red = linearChannel((color >>> 16) & 0xFF);
+        float green = linearChannel((color >>> 8) & 0xFF);
+        float blue = linearChannel(color & 0xFF);
+        return 0.2126f * red + 0.7152f * green + 0.0722f * blue;
+    }
+
+    private static float linearChannel(int channel) {
+        float value = channel / 255f;
+        return value <= 0.04045f ? value / 12.92f
+                : (float) Math.pow((value + 0.055f) / 1.055f, 2.4);
+    }
+
     private static boolean unique(int[] values) {
         java.util.HashSet<Integer> seen = new java.util.HashSet<>();
         for (int value : values) seen.add(value);

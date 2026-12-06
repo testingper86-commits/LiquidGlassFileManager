@@ -217,6 +217,23 @@ public final class ToxiThemeSystemTest {
         ToxiThemeEngine.activate(0);
     }
 
+    @Test public void signalTextMeetsWcagAaOnEveryDarkAndLightThemeSurface() {
+        for (int i = 0; i < ToxiThemeSystem.NAMES.length; i++) {
+            int darkSignal = ToxiThemeSystem.signalTextColor(i, false);
+            assertTrue("Dark signal text must meet WCAG AA on normal surface for theme " + i,
+                    ToxiThemeSystem.contrastRatio(darkSignal, ToxiThemeSystem.SURFACES[i]) >= 4.5f);
+            assertTrue("Dark signal text must meet WCAG AA on raised surface for theme " + i,
+                    ToxiThemeSystem.contrastRatio(darkSignal, ToxiThemeSystem.RAISED[i]) >= 4.5f);
+            int lightSignal = ToxiThemeSystem.signalTextColor(i, true);
+            assertTrue("Light signal text must meet WCAG AA on light canvas for theme " + i,
+                    ToxiThemeSystem.contrastRatio(lightSignal, ToxiThemeSystem.LIGHT_CANVAS[i]) >= 4.5f);
+            assertTrue("Light signal text must meet WCAG AA on light surface for theme " + i,
+                    ToxiThemeSystem.contrastRatio(lightSignal, ToxiThemeSystem.LIGHT_SURFACES[i]) >= 4.5f);
+            assertTrue("Light signal text must meet WCAG AA on raised surface for theme " + i,
+                    ToxiThemeSystem.contrastRatio(lightSignal, ToxiThemeSystem.LIGHT_RAISED[i]) >= 4.5f);
+        }
+    }
+
     @Test public void themeIndexIsSafelyBoundedForSavedPreferenceMigration() {
         assertEquals(0, ToxiThemeSystem.normalize(-1));
         assertEquals(0, ToxiThemeSystem.normalize(0));

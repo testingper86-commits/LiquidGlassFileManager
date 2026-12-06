@@ -117,6 +117,18 @@ settings = (JAVA / "SettingsScreenController.java").read_text(encoding="utf-8")
 browser = (JAVA / "BrowserView.java").read_text(encoding="utf-8")
 identity_view = (JAVA / "ToxiThemeIdentityView.java").read_text(encoding="utf-8")
 theme_test = (ROOT / "app/src/test/java/com/music/echo/offline/files/ToxiThemeSystemTest.java").read_text(encoding="utf-8")
+# Every registered motif must reach its own visible vector drawing routine.
+for motif, drawer in [("COMPASS", "drawCompass"), ("SPIRAL", "drawSpiral"),
+                      ("FLOW", "drawFlow"), ("ORBIT", "drawOrbit"),
+                      ("RAMPART", "drawRampart"), ("STAR_SHIELD", "drawStarShield"),
+                      ("PLAYFUL_SWIRL", "drawPlayfulSwirl"), ("CLAW", "drawClaw"),
+                      ("ENERGON_CIRCUIT", "drawEnergonCircuit"), ("XENO_HIVE", "drawXenoHive")]:
+    if f"case {motif}: {drawer}(canvas); break;" not in identity_view or f"void {drawer}(Canvas canvas)" not in identity_view:
+        raise SystemExit(f"Theme motif {motif} is not rendered by its dedicated vector identity")
+if "signalTextMeetsWcagAaOnEveryDarkAndLightThemeSurface" not in theme_test:
+    raise SystemExit("Ten-theme WCAG AA signal-text regression coverage is missing")
+if "ToxiThemeSystem.signalTextColor(THEME_INDEX, LIGHT_MODE)" not in visual_system:
+    raise SystemExit("Shared visual runtime does not use the centralized contrast-safe signal token")
 
 for token in ["Geometry", "Material", "cornerScale", "spacingScale", "iconStroke", "motionScale"]:
     if token not in theme_engine:
