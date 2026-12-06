@@ -397,7 +397,7 @@ final class NebulaHomeView {
         host.removeAllViews();
         host.setOrientation(LinearLayout.VERTICAL);
         host.setPadding(dp(a, 16), dp(a, 18), dp(a, 16), dp(a, 12));
-        a.toolsScroll.setBackground(sectionWallpaper(a, 2));
+        a.toolsScroll.setBackgroundColor(Color.TRANSPARENT);
         host.setBackgroundColor(Color.TRANSPARENT);
 
         LinearLayout toolsHeader = new LinearLayout(a);

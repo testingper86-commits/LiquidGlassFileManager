@@ -536,7 +536,6 @@ public class MainActivity extends ComponentActivity {
 
         root.setBackgroundColor(ToxiVisualSystem.CANVAS);
         NebulaHomeView.applyThemeWallpapers(this);
-        content.setBackground(NebulaHomeView.wallpaper(this));
         applySystemBarAppearance();
         bg.invalidate();
         bg.applyBlur();

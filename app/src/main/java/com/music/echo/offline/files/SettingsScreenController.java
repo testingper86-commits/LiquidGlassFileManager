@@ -25,7 +25,7 @@ final class SettingsScreenController {
 
     void build() {
         activity.settings.removeAllViews();
-        activity.settingsScroll.setBackground(NebulaHomeView.sectionWallpaper(activity, 3));
+        activity.settingsScroll.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         activity.settings.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         LinearLayout settingsHeader = new LinearLayout(activity);
         settingsHeader.setGravity(android.view.Gravity.CENTER_VERTICAL);

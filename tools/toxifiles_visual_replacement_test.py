@@ -181,11 +181,34 @@ if "return new ThemeWallpaperDrawable(activity, themeArtwork());" not in home:
     raise SystemExit("Every section wallpaper must resolve from the currently selected theme")
 if "switch (section)" in home[home.index("static Drawable sectionWallpaper"):home.index("private static int themeArtwork")]:
     raise SystemExit("Section wallpaper selection must not override the active theme")
-for token in ["NebulaHomeView.applyThemeWallpapers(this);", "homeScroll.setBackground(sectionWallpaper(activity, 0))",
-              "filesView.setBackground(sectionWallpaper(activity, 1))", "toolsScroll.setBackground(sectionWallpaper(activity, 2))",
-              "settingsScroll.setBackground(sectionWallpaper(activity, 3))"]:
-    if token not in (main_activity + home):
-        raise SystemExit(f"Theme change must refresh every themed destination wallpaper: {token}")
+# The wallpaper must be a single viewport-sized layer on the content root.
+# Individual scroll containers must remain transparent; otherwise each screen crops
+# its own poster and creates visible seams during navigation and overlay transitions.
+if "content.setBackground(wallpaper(activity))" not in home:
+    raise SystemExit("The shared content root must own the active theme wallpaper")
+if "NebulaHomeView.applyThemeWallpapers(this);" not in main_activity:
+    raise SystemExit("Theme changes must refresh the shared wallpaper root")
+for token in [
+    "homeScroll.setBackgroundColor(Color.TRANSPARENT)",
+    "filesView.setBackgroundColor(Color.TRANSPARENT)",
+    "toolsScroll.setBackgroundColor(Color.TRANSPARENT)",
+    "settingsScroll.setBackgroundColor(Color.TRANSPARENT)",
+    "themeScroll.setBackgroundColor(Color.TRANSPARENT)",
+    "aboutScroll.setBackgroundColor(Color.TRANSPARENT)",
+    "recycleScroll.setBackgroundColor(Color.TRANSPARENT)",
+    "vaultScroll.setBackgroundColor(Color.TRANSPARENT)",
+    "dupScroll.setBackgroundColor(Color.TRANSPARENT)",
+    "favView.setBackgroundColor(Color.TRANSPARENT)",
+    "listView.setBackgroundColor(Color.TRANSPARENT)",
+]:
+    if token not in home:
+        raise SystemExit(f"Shared wallpaper architecture is missing transparent destination: {token}")
+if "setBackground(sectionWallpaper(" in (home + main_activity + settings):
+    raise SystemExit("A destination must not attach its own cropped wallpaper layer")
+if "setBackground(NebulaHomeView.sectionWallpaper(" in settings:
+    raise SystemExit("Settings must not render a separate poster crop")
+if "setBackground(sectionWallpaper(a, 2))" in home:
+    raise SystemExit("Tools must not render a separate poster crop")
 # The first five themes retain their curated raster artwork; the added five themes
 # must use generated, theme-aware category artwork without requiring new image files.
 for token in [
@@ -199,8 +222,8 @@ for token in [
 if len(re.findall(r'"[^"]+"', match.group(1))) != 10:
     raise SystemExit("All ten theme identities must remain registered")
 
-if "themeScroll.setBackgroundColor(Color.rgb(8, 12, 18))" not in (main_activity + home):
-    raise SystemExit("Theme Studio must keep its neutral backdrop to prevent layered poster duplication")
+if "themeScroll.setBackgroundColor(Color.TRANSPARENT)" not in main_activity:
+    raise SystemExit("Theme Studio must reveal the shared wallpaper instead of painting an opaque backdrop")
 if "activity.settings.setBackground(NebulaHomeView.wallpaper(activity))" in settings:
     raise SystemExit("Settings must preserve the unified active-theme wallpaper")
 if "overlay.setBackgroundColor(Color.argb(alpha" in overlay_controller or "current.setBackgroundColor(Color.argb" in overlay_controller:
