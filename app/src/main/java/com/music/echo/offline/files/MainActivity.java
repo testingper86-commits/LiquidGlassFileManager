@@ -196,7 +196,8 @@ public class MainActivity extends ComponentActivity {
         aboutScroll.setClipToPadding(true);
         about = new LinearLayout(this);
         about.setOrientation(LinearLayout.VERTICAL);
-        aboutScroll.addView(about, new FrameLayout.LayoutParams(-1, -2));
+        aboutScroll.setFillViewport(true);
+        aboutScroll.addView(about, new FrameLayout.LayoutParams(-1, -1));
         recycleScroll = new ScrollView(this);
         configureVerticalScroll(recycleScroll);
         recycleScroll.setVerticalScrollBarEnabled(false);
@@ -1113,7 +1114,7 @@ public class MainActivity extends ComponentActivity {
     void buildThemeScreen() { themeScreenController.build(); }
 
     void showAbout() {
-        aboutScroll.setFillViewport(false);
+        aboutScroll.setFillViewport(true);
         aboutScroll.setClipToPadding(false);
         AboutScreenBuilder.populate(this, about, this::closeOverlay, versionName());
         aboutScroll.setBackgroundColor(Color.TRANSPARENT);
