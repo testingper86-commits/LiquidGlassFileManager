@@ -26,6 +26,7 @@ import android.view.animation.DecelerateInterpolator;
 import android.view.View;
 import android.widget.FrameLayout;
 import androidx.appcompat.widget.AppCompatImageView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
