@@ -256,6 +256,11 @@ if "ToxiThemeIdentityView.create(a, 196" in home or '"Tools", 24' not in home:
 creator_profile = (JAVA / "AboutScreenBuilder.java").read_text(encoding="utf-8")
 if "CHANDU" not in creator_profile or "DOMINATORS" in creator_profile or "R.drawable.chandu_profile" not in creator_profile:
     raise SystemExit("Creator profile must use CHANDU, the supplied profile photo, and remove the legacy DOMINATORS identity")
+for token in ["A practical problem-solver with a creative mindset.", "JavaScript", "C/C++", "ToxiFiles", "© 2026 CHANDU", "CONNECT", "Intent.ACTION_VIEW"]:
+    if token not in creator_profile:
+        raise SystemExit(f"Approved About screen content or functional contact behavior is missing: {token}")
+if any(token in creator_profile for token in ["NovaBoard", "CodeNest", "Anime Watcher", "Trader", "DOMINATORS"]):
+    raise SystemExit("About screen must not contain unrelated projects, interests or legacy branding")
 if "private final int fixedHeightPx" not in identity_view or "setMeasuredDimension(measuredWidth, measuredHeight)" not in identity_view:
     raise SystemExit("Anime identity poster must be constrained to its designed banner height in wrap-content screens")
 if "toolsScroll.setClipToPadding(true)" not in main_activity:
