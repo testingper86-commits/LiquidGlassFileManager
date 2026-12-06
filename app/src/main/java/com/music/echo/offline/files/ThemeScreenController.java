@@ -41,6 +41,17 @@ final class ThemeScreenController {
         String[] sigils = {"航","忍","刃","気","壁","✦","☺","◆","⟡","◉"};
         return sigils[ToxiThemeSystem.normalize(index)];
     }
+    private static int themePosterResource(int index) {
+        switch (ToxiThemeSystem.normalize(index)) {
+            case 0: return R.drawable.theme_poster_onepiece;
+            case 1: return R.drawable.theme_poster_naruto;
+            case 2: return R.drawable.theme_poster_demon;
+            case 3: return R.drawable.theme_poster_dragonball;
+            case 4: return R.drawable.theme_poster_aot;
+            default: return 0;
+        }
+    }
+
     /** Crisp glass perimeter with a restrained specular highlight and inset rim. */
     private static android.graphics.drawable.Drawable glassCardBackground() {
         android.graphics.drawable.Drawable material = ToxiVisualSystem.surface(24, true);
@@ -139,11 +150,23 @@ final class ThemeScreenController {
             int posterWidth = Math.max(ToxiVisualSystem.dp(96),
                     Math.min(ToxiVisualSystem.dp(136), Math.round(cardWidth * 0.34f)));
             FrameLayout crest = new FrameLayout(activity);
-            crest.setBackground(themePoster(i));
-            TextView sigil = ToxiVisualSystem.text(activity, themeSigil(i), 42, ToxiThemeSystem.ACCENT_ENDS[i], true);
-            sigil.setGravity(Gravity.CENTER);
-            crest.addView(sigil, new FrameLayout.LayoutParams(-1, -1));
-            crest.setContentDescription(ToxiVisualSystem.THEME_NAMES[i] + " generated theme crest");
+            int posterResource = themePosterResource(i);
+            if (posterResource != 0) {
+                ImageView poster = new ImageView(activity);
+                poster.setImageResource(posterResource);
+                poster.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                poster.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                crest.addView(poster, new FrameLayout.LayoutParams(-1, -1));
+                crest.setContentDescription(ToxiVisualSystem.THEME_NAMES[i] + " character poster");
+            } else {
+                crest.setBackground(themePoster(i));
+                TextView sigil = ToxiVisualSystem.text(activity, themeSigil(i), 42, ToxiThemeSystem.ACCENT_ENDS[i], true);
+                sigil.setGravity(Gravity.CENTER);
+                crest.addView(sigil, new FrameLayout.LayoutParams(-1, -1));
+                crest.setContentDescription(ToxiVisualSystem.THEME_NAMES[i] + " original theme crest");
+            }
+            crest.setClipToOutline(true);
+            ToxiVisualSystem.clipRound(crest, 18f);
             FrameLayout.LayoutParams posterParams = new FrameLayout.LayoutParams(
                     posterWidth, -1, Gravity.END | Gravity.CENTER_VERTICAL);
             posterParams.setMargins(ToxiVisualSystem.dp(8), ToxiVisualSystem.dp(8),

@@ -104,7 +104,7 @@ final class NebulaHomeView {
         mast.addView(live);
         host.addView(mast, margins(a, -1, -2, 0, 0, 0, 15));
 
-        TextView headline = text(a, "Everything\\nin its element.", 33, TEXT, true);
+        TextView headline = text(a, "Everything\nin its element.", 33, TEXT, true);
         headline.setLineSpacing(dp(a, 1), 0.98f);
         host.addView(headline, margins(a, -1, -2, 0, 0, 0, 7));
         TextView descriptor = text(a, "A calm, precise view of the content on this device.", 13.5f, MUTED, false);
@@ -659,9 +659,11 @@ final class NebulaHomeView {
             BitmapFactory.Options options = new BitmapFactory.Options();
             options.inPreferredConfig = Bitmap.Config.RGB_565;
             bitmap = BitmapFactory.decodeResource(activity.getResources(), artworkResource, options);
-            int top = Color.argb(92, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
-            int middle = Color.argb(112, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
-            int lower = Color.argb(174, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
+            // Keep franchise artwork as atmosphere only; foreground UI owns visual priority.
+            imagePaint.setAlpha(68);
+            int top = Color.argb(190, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
+            int middle = Color.argb(214, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
+            int lower = Color.argb(232, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
             shadePaint.setShader(new android.graphics.LinearGradient(0f, 0f, 0f, 1f,
                     new int[]{top, middle, lower}, new float[]{0f, 0.55f, 1f}, android.graphics.Shader.TileMode.CLAMP));
         }
