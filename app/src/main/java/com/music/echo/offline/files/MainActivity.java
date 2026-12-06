@@ -217,23 +217,23 @@ public class MainActivity extends ComponentActivity {
         dup.setOrientation(LinearLayout.VERTICAL);
         dupScroll.addView(dup, new FrameLayout.LayoutParams(-1, -2));
 
-        // Keep distinct character artwork fixed behind each screen while its content scrolls.
-        homeScroll.setBackground(NebulaHomeView.sectionWallpaper(this, 0));
-        toolsScroll.setBackground(NebulaHomeView.sectionWallpaper(this, 2));
-        settingsScroll.setBackground(NebulaHomeView.sectionWallpaper(this, 3));
-        // Theme Studio uses a neutral canvas so individual theme posters never appear duplicated behind one another.
-        themeScroll.setBackgroundColor(Color.rgb(8, 12, 18));
-        aboutScroll.setBackground(NebulaHomeView.sectionWallpaper(this, 4));
-        recycleScroll.setBackground(NebulaHomeView.sectionWallpaper(this, 0));
-        vaultScroll.setBackground(NebulaHomeView.sectionWallpaper(this, 2));
-        dupScroll.setBackground(NebulaHomeView.sectionWallpaper(this, 1));
+        // The content surface owns the single full-screen theme wallpaper. Keep all
+        // independently scrolling destinations transparent to prevent duplicated crops.
+        homeScroll.setBackgroundColor(Color.TRANSPARENT);
+        toolsScroll.setBackgroundColor(Color.TRANSPARENT);
+        settingsScroll.setBackgroundColor(Color.TRANSPARENT);
+        themeScroll.setBackgroundColor(Color.TRANSPARENT);
+        aboutScroll.setBackgroundColor(Color.TRANSPARENT);
+        recycleScroll.setBackgroundColor(Color.TRANSPARENT);
+        vaultScroll.setBackgroundColor(Color.TRANSPARENT);
+        dupScroll.setBackgroundColor(Color.TRANSPARENT);
 
         filesView = new BrowserView(this, false, false);
-        filesView.setBackground(NebulaHomeView.sectionWallpaper(this, 1));
+        filesView.setBackgroundColor(Color.TRANSPARENT);
         favView = new BrowserView(this, true, true);
-        favView.setBackground(NebulaHomeView.sectionWallpaper(this, 4));
+        favView.setBackgroundColor(Color.TRANSPARENT);
         listView = new BrowserView(this, true, false);
-        listView.setBackground(NebulaHomeView.sectionWallpaper(this, 4));
+        listView.setBackgroundColor(Color.TRANSPARENT);
         screens = new View[]{homeScroll, filesView, toolsScroll, settingsScroll};
         overlayController = new MainOverlayController(this);
         fileOpenCoordinator = new FileOpenCoordinator(this);
@@ -553,7 +553,7 @@ public class MainActivity extends ComponentActivity {
         if (activeOverlay == themeScroll) buildThemeScreen();
         else if (activeOverlay == aboutScroll) {
             AboutScreenBuilder.populate(this, about, this::closeOverlay, versionName());
-            aboutScroll.setBackground(NebulaHomeView.sectionWallpaper(this, 4));
+            aboutScroll.setBackgroundColor(Color.TRANSPARENT);
         } else if (activeOverlay == favView) favView.refreshFavs();
         else if (activeOverlay == listView) listView.recolor();
 
@@ -1115,7 +1115,7 @@ public class MainActivity extends ComponentActivity {
         aboutScroll.setFillViewport(false);
         aboutScroll.setClipToPadding(false);
         AboutScreenBuilder.populate(this, about, this::closeOverlay, versionName());
-        aboutScroll.setBackground(NebulaHomeView.sectionWallpaper(this, 4));
+        aboutScroll.setBackgroundColor(Color.TRANSPARENT);
         showOverlay(aboutScroll);
     }
 

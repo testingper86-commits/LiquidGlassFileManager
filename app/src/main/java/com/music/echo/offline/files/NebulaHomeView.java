@@ -72,7 +72,7 @@ final class NebulaHomeView {
         // Root content already consumes the Android status-bar and display-cutout inset.
         // Add a deliberate gap and a glass surface so the identity stays legible over the artwork.
         host.setPadding(dp(a, 16), dp(a, 22), dp(a, 16), 0);
-        a.homeScroll.setBackground(sectionWallpaper(a, 0));
+        a.homeScroll.setBackgroundColor(Color.TRANSPARENT);
         host.setBackgroundColor(Color.TRANSPARENT);
         LinearLayout mast = new LinearLayout(a);
         mast.setGravity(Gravity.CENTER_VERTICAL);
@@ -621,17 +621,19 @@ final class NebulaHomeView {
     /** Refresh all attached and lazily-created destinations from the same active theme profile. */
     static void applyThemeWallpapers(MainActivity activity) {
         if (activity == null) return;
-        if (activity.homeScroll != null) activity.homeScroll.setBackground(sectionWallpaper(activity, 0));
-        if (activity.filesView != null) activity.filesView.setBackground(sectionWallpaper(activity, 1));
-        if (activity.toolsScroll != null) activity.toolsScroll.setBackground(sectionWallpaper(activity, 2));
-        if (activity.settingsScroll != null) activity.settingsScroll.setBackground(sectionWallpaper(activity, 3));
-        if (activity.themeScroll != null) activity.themeScroll.setBackgroundColor(Color.rgb(8, 12, 18));
-        if (activity.aboutScroll != null) activity.aboutScroll.setBackground(sectionWallpaper(activity, 4));
-        if (activity.recycleScroll != null) activity.recycleScroll.setBackground(sectionWallpaper(activity, 0));
-        if (activity.vaultScroll != null) activity.vaultScroll.setBackground(sectionWallpaper(activity, 2));
-        if (activity.dupScroll != null) activity.dupScroll.setBackground(sectionWallpaper(activity, 1));
-        if (activity.favView != null) activity.favView.setBackground(sectionWallpaper(activity, 4));
-        if (activity.listView != null) activity.listView.setBackground(sectionWallpaper(activity, 4));
+        // One wallpaper is rendered by the full-screen content surface. Every destination
+        // remains transparent so scrolling and overlay transitions cannot create poster seams.
+        if (activity.homeScroll != null) activity.homeScroll.setBackgroundColor(Color.TRANSPARENT);
+        if (activity.filesView != null) activity.filesView.setBackgroundColor(Color.TRANSPARENT);
+        if (activity.toolsScroll != null) activity.toolsScroll.setBackgroundColor(Color.TRANSPARENT);
+        if (activity.settingsScroll != null) activity.settingsScroll.setBackgroundColor(Color.TRANSPARENT);
+        if (activity.themeScroll != null) activity.themeScroll.setBackgroundColor(Color.TRANSPARENT);
+        if (activity.aboutScroll != null) activity.aboutScroll.setBackgroundColor(Color.TRANSPARENT);
+        if (activity.recycleScroll != null) activity.recycleScroll.setBackgroundColor(Color.TRANSPARENT);
+        if (activity.vaultScroll != null) activity.vaultScroll.setBackgroundColor(Color.TRANSPARENT);
+        if (activity.dupScroll != null) activity.dupScroll.setBackgroundColor(Color.TRANSPARENT);
+        if (activity.favView != null) activity.favView.setBackgroundColor(Color.TRANSPARENT);
+        if (activity.listView != null) activity.listView.setBackgroundColor(Color.TRANSPARENT);
     }
 
     private static int themeArtwork() {

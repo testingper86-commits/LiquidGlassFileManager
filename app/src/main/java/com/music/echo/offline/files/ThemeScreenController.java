@@ -164,7 +164,7 @@ final class ThemeScreenController {
             int textRightInset = posterWidth + ToxiVisualSystem.dp(8);
             content.setPadding(ToxiVisualSystem.dp(17), ToxiVisualSystem.dp(14),
                     textRightInset, ToxiVisualSystem.dp(14));
-            TextView ordinal = ToxiVisualSystem.text(activity, String.format(java.util.Locale.US, "WORLD  0%d", i + 1), 9.5f, ToxiThemeSystem.ACCENT_ENDS[i], true);
+            TextView ordinal = ToxiVisualSystem.text(activity, String.format(java.util.Locale.US, "WORLD  %02d", i + 1), 9.5f, ToxiThemeSystem.ACCENT_ENDS[i], true);
             ordinal.setLetterSpacing(0.16f);
             content.addView(ordinal);
             TextView themeName = ToxiVisualSystem.text(activity, ToxiVisualSystem.THEME_NAMES[i], 19, Color.WHITE, true);
@@ -202,7 +202,7 @@ final class ThemeScreenController {
                 themeChanged = true;
             });
             ToxiVisualSystem.interactive(tile);
-            cards.addView(tile, activity.lpm(-1, ToxiVisualSystem.dp(164), 0, 0, 0, 10));
+            cards.addView(tile, activity.lpm(-1, ToxiVisualSystem.dp(180), 0, 0, 0, 10));
             tile.setAlpha(1f);
             tile.setTranslationY(0f);
         }
