@@ -620,7 +620,7 @@ final class NebulaHomeView {
     /** Every destination follows the one selected theme identity; section IDs never choose artwork. */
     static Drawable sectionWallpaper(MainActivity activity, int section) {
         syncPalette();
-        return new ThemeWallpaperDrawable(activity, themeWallpaperArtwork());
+        return new ThemeWallpaperDrawable(activity, themeArtwork());
     }
 
     /** Refresh all attached and lazily-created destinations from the same active theme profile. */
@@ -679,7 +679,11 @@ final class NebulaHomeView {
         ThemeWallpaperDrawable(MainActivity activity, int artworkResource) {
             BitmapFactory.Options options = new BitmapFactory.Options();
             options.inPreferredConfig = Bitmap.Config.RGB_565;
-            bitmap = BitmapFactory.decodeResource(activity.getResources(), artworkResource, options);
+            // Resolve the wide wallpaper for the active theme when the caller supplies
+            // the active poster identity; preserve explicit resources from other callers.
+            int activePoster = themeArtwork();
+            int resolvedArtwork = artworkResource == activePoster ? themeWallpaperArtwork() : artworkResource;
+            bitmap = BitmapFactory.decodeResource(activity.getResources(), resolvedArtwork, options);
             // Keep franchise artwork as atmosphere only; foreground UI owns visual priority.
             imagePaint.setAlpha(68);
             int top = Color.argb(190, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
