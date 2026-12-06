@@ -59,21 +59,18 @@ final class ThemeScreenController {
 
     /** Crisp glass perimeter with a restrained specular highlight and inset rim. */
     private static android.graphics.drawable.Drawable glassCardBackground() {
-        android.graphics.drawable.Drawable material = ToxiVisualSystem.surface(24, true);
         GradientDrawable specular = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0x58FFFFFF, 0x20FFFFFF, 0x06FFFFFF, 0x00FFFFFF});
+                new int[]{0x18FFFFFF, 0x08FFFFFF, 0x00FFFFFF, 0x00FFFFFF});
         specular.setCornerRadii(ToxiVisualSystem.profileCornerRadii(24f));
-        specular.setStroke(Math.max(1, ToxiVisualSystem.dp(0.8f)), 0x88FFFFFF);
+        specular.setStroke(Math.max(1, ToxiVisualSystem.dp(0.8f)), 0x66FFFFFF);
         GradientDrawable innerRim = new GradientDrawable();
         innerRim.setColor(Color.TRANSPARENT);
         innerRim.setCornerRadii(ToxiVisualSystem.profileCornerRadii(22f));
-        innerRim.setStroke(Math.max(1, ToxiVisualSystem.dp(0.55f)), 0x35FFFFFF);
+        innerRim.setStroke(Math.max(1, ToxiVisualSystem.dp(0.55f)), 0x25FFFFFF);
         android.graphics.drawable.LayerDrawable layers = new android.graphics.drawable.LayerDrawable(
-                new android.graphics.drawable.Drawable[]{material, specular, innerRim});
-        int outerInset = Math.max(1, ToxiVisualSystem.dp(1));
-        layers.setLayerInset(1, outerInset, outerInset, outerInset, outerInset);
+                new android.graphics.drawable.Drawable[]{specular, innerRim});
         int innerInset = Math.max(2, ToxiVisualSystem.dp(3));
-        layers.setLayerInset(2, innerInset, innerInset, innerInset, innerInset);
+        layers.setLayerInset(1, innerInset, innerInset, innerInset, innerInset);
         return layers;
     }
 
@@ -170,22 +167,12 @@ final class ThemeScreenController {
                 crest.addView(sigil, new FrameLayout.LayoutParams(-1, -1));
                 crest.setContentDescription(ToxiVisualSystem.THEME_NAMES[i] + " original theme crest");
             }
-            crest.setClipToOutline(true);
-            ToxiVisualSystem.clipRound(crest, 18f);
+            crest.setClipToOutline(false);
             FrameLayout.LayoutParams posterParams = new FrameLayout.LayoutParams(
                     posterWidth, -1, Gravity.END | Gravity.CENTER_VERTICAL);
             posterParams.setMargins(ToxiVisualSystem.dp(8), ToxiVisualSystem.dp(8),
                     ToxiVisualSystem.dp(8), ToxiVisualSystem.dp(8));
             tile.addView(crest, posterParams);
-            View wash = new View(activity);
-            android.graphics.drawable.GradientDrawable washGradient =
-                    new android.graphics.drawable.GradientDrawable(
-                            android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
-                            new int[]{Color.rgb(8, 12, 19), Color.rgb(8, 12, 19),
-                                    Color.argb(228, 8, 12, 19), Color.argb(0, 8, 12, 19)});
-            washGradient.setCornerRadii(ToxiVisualSystem.profileCornerRadii(24f));
-            wash.setBackground(washGradient);
-            tile.addView(wash, new FrameLayout.LayoutParams(-1, -1));
             LinearLayout content = new LinearLayout(activity);
             content.setOrientation(LinearLayout.VERTICAL);
             content.setGravity(Gravity.CENTER_VERTICAL);

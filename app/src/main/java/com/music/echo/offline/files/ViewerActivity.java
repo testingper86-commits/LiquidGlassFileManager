@@ -1208,11 +1208,11 @@ public class ViewerActivity extends ComponentActivity {
         card.addView(volumeHeader, volumeHeaderLp);
         ToxiProgressSeekBar volume = new ToxiProgressSeekBar(this);
         volume.setProgressColors(ToxiVisualSystem.signalTextColor(), ToxiVisualSystem.EDGE_STROKE);
-        audioVolume = getPreferences(MODE_PRIVATE).getInt("audio_volume", 100) / 100f;
+        audioVolume = getMediaVolumeFraction();
         volume.setMax(100); volume.setProgress(Math.round(audioVolume * 100));
         volValue.setText(Math.round(audioVolume * 100) + "%");
         volume.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            public void onProgressChanged(SeekBar seek, int value, boolean fromUser) { volValue.setText(value + "%"); if (fromUser) { audioVolume = value / 100f; getPreferences(MODE_PRIVATE).edit().putInt("audio_volume", value).apply(); if (mp != null) try { mp.setVolume(audioVolume, audioVolume); } catch (Exception ignored) {} } }
+            public void onProgressChanged(SeekBar seek, int value, boolean fromUser) { volValue.setText(value + "%"); if (fromUser) { audioVolume = value / 100f; AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE); int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC); am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(audioVolume * max), 0); audioVolume = getMediaVolumeFraction(); volValue.setText(Math.round(audioVolume * 100) + "%"); if (mp != null) try { mp.setVolume(1f, 1f); } catch (Exception ignored) {} } }
             public void onStartTrackingTouch(SeekBar seek) {} public void onStopTrackingTouch(SeekBar seek) {}
         });
         card.addView(volume, new LinearLayout.LayoutParams(-1, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(38))));
@@ -1274,7 +1274,7 @@ public class ViewerActivity extends ComponentActivity {
                 sb.setMax(m.getDuration());
                     int savedPosition = getPreferences(MODE_PRIVATE).getInt("audio_pos_" + f.getAbsolutePath(), 0);
                 if (savedPosition > 0 && savedPosition < m.getDuration() - 3000) { try { m.seekTo(savedPosition); } catch (Exception ignored) {} }
-                try { m.setVolume(audioVolume, audioVolume); } catch (Exception ignored) {}
+                try { m.setVolume(1f, 1f); } catch (Exception ignored) {}
                 try { if (Build.VERSION.SDK_INT >= 23) m.setPlaybackParams(new PlaybackParams().setSpeed(audioSpeed)); } catch (Exception ignored) {}
                 m.start();
                 ToxiMotion.setActive(art, true);
@@ -1768,7 +1768,7 @@ public class ViewerActivity extends ComponentActivity {
                 int pos = mp.getCurrentPosition();
                 getPreferences(MODE_PRIVATE).edit().putInt("audio_pos_" + paths.get(idx), pos).apply();
                 Intent service = new Intent(this, BackgroundAudioService.class).setAction(BackgroundAudioService.ACTION_START)
-                    .putExtra("path", paths.get(idx)).putExtra("position", pos).putExtra("queue", new java.util.ArrayList<>(paths)).putExtra("index", idx).putExtra("repeatAll", audioRepeatMode == 2).putExtra("repeatOne", audioRepeatMode == 1).putExtra("shuffle", audioShuffle).putExtra("sleepRemaining", Math.max(0L, sleepDeadlineElapsed - android.os.SystemClock.elapsedRealtime())).putExtra("volume", audioVolume);
+                    .putExtra("path", paths.get(idx)).putExtra("position", pos).putExtra("queue", new java.util.ArrayList<>(paths)).putExtra("index", idx).putExtra("repeatAll", audioRepeatMode == 2).putExtra("repeatOne", audioRepeatMode == 1).putExtra("shuffle", audioShuffle).putExtra("sleepRemaining", Math.max(0L, sleepDeadlineElapsed - android.os.SystemClock.elapsedRealtime())).putExtra("volume", 1.0f);
                 if (Build.VERSION.SDK_INT >= 26) startForegroundService(service); else startService(service);
                 backgroundAudioHandoff = true;
             }

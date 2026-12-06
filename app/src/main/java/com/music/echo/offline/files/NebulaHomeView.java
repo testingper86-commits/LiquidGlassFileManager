@@ -64,7 +64,13 @@ final class NebulaHomeView {
         VIOLET = ToxiIcons.mix(ToxiVisualSystem.ACCENT, ToxiVisualSystem.TEXT_PRIMARY, 0.28f);
         TEXT = ToxiVisualSystem.TEXT_PRIMARY;
         MUTED = ToxiVisualSystem.TEXT_SECONDARY;
-        int[] accents = {LIME, ICE, VIOLET, LIME, ICE, VIOLET, LIME};
+        int theme = ToxiThemeSystem.normalize(ToxiVisualSystem.THEME_INDEX);
+        int primary = ToxiThemeSystem.ACCENTS[theme];
+        int secondary = ToxiThemeSystem.ACCENT_ENDS[theme];
+        int chrome = ToxiThemeSystem.CHROME[theme];
+        int edge = ToxiThemeSystem.EDGES[theme];
+        int[] accents = {primary, secondary, chrome, edge, ToxiThemeSystem.MUTED[theme],
+                ToxiThemeSystem.SOFT_ACCENTS[theme], ToxiIcons.mix(primary, secondary, 0.5f)};
         System.arraycopy(accents, 0, ACCENTS, 0, ACCENTS.length);
     }
 
@@ -151,7 +157,8 @@ final class NebulaHomeView {
         String[] names = {"Images", "Videos", "Audio", "Documents"};
         String[] details = {"Visual library", "Motion library", "Sound library", "File library"};
         String[] glyphs = {"images", "clapperboard", "audio-lines", "files"};
-        int[] accents = {LIME, Color.rgb(255, 58, 139), Color.rgb(255, 207, 35), ICE};
+        int themeAccent = ToxiThemeSystem.ACCENTS[ToxiThemeSystem.normalize(ToxiVisualSystem.THEME_INDEX)];
+        int[] accents = {themeAccent, themeAccent, themeAccent, themeAccent};
         int[] cardArtworks = themeCategoryArtworks(ToxiVisualSystem.THEME_INDEX);
         int columns = gridColumns(a);
         int rowCount = (names.length + columns - 1) / columns;
@@ -249,9 +256,8 @@ final class NebulaHomeView {
     }
 
     /**
-     * Keeps each channel's focal point distinct when its source artwork is a multi-character
-     * composition. The matrix uses a stable normalized horizontal focus and recalculates on
-     * size changes, so different cards do not show the same center-cropped character.
+     * Fits the complete original cover inside its card. The matrix centers the full image
+     * without clipping characters, lettering, or edge details on any screen aspect ratio.
      */
     private static final class FocusedArtworkView extends AppCompatImageView {
         private final float focusX;
@@ -261,7 +267,7 @@ final class NebulaHomeView {
             super(context);
             float[] focus = {0.17f, 0.39f, 0.63f, 0.84f};
             focusX = focus[Math.max(0, Math.min(focus.length - 1, categoryIndex))];
-            setScaleType(ImageView.ScaleType.MATRIX);
+            setScaleType(ImageView.ScaleType.FIT_CENTER);
         }
 
         @Override protected void onSizeChanged(int w, int h, int oldw, int oldh) {
@@ -280,13 +286,11 @@ final class NebulaHomeView {
             float sourceWidth = drawable.getIntrinsicWidth();
             float sourceHeight = drawable.getIntrinsicHeight();
             if (sourceWidth <= 0f || sourceHeight <= 0f) return;
-            // Fill the complete card surface. Preserve the per-category focal point so
-            // character faces remain visible while only the unavoidable outer edges crop.
-            float scale = Math.max(getWidth() / sourceWidth, getHeight() / sourceHeight);
+            // Fit the entire source rectangle; empty space remains transparent to the card.
+            float scale = Math.min(getWidth() / sourceWidth, getHeight() / sourceHeight);
             float scaledWidth = sourceWidth * scale;
             float scaledHeight = sourceHeight * scale;
-            float dx = getWidth() * 0.5f - scaledWidth * focusX;
-            dx = Math.max(getWidth() - scaledWidth, Math.min(0f, dx));
+            float dx = (getWidth() - scaledWidth) * 0.5f;
             float dy = (getHeight() - scaledHeight) * 0.5f;
             cropMatrix.setScale(scale, scale);
             cropMatrix.postTranslate(dx, dy);
@@ -303,22 +307,11 @@ final class NebulaHomeView {
 
         FocusedArtworkView artwork = new FocusedArtworkView(a, categoryIndex);
         setCategoryArtwork(a, artwork, artworkResource);
-        artwork.setScaleType(ImageView.ScaleType.MATRIX);
-        // Keep character artwork legible without allowing it to overpower card labels.
-        artwork.setAlpha(ToxiVisualSystem.LIGHT_MODE ? 0.90f : 0.94f);
+        artwork.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        // Preserve the full original character cover without tinting or cropping.
+        artwork.setAlpha(1f);
         artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         card.addView(artwork, new FrameLayout.LayoutParams(-1, -1));
-
-        View shade = new View(a);
-        // A consistent dark scrim prevents bright source artwork from bleeding through
-        // text and keeps every theme's cards at the same contrast level.
-        GradientDrawable shadeDrawable = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{Color.argb(148, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND)),
-                        Color.argb(86, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND)),
-                        Color.argb(34, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND))});
-        shadeDrawable.setCornerRadii(ToxiVisualSystem.profileCornerRadii(22f));
-        shade.setBackground(shadeDrawable);
-        card.addView(shade, new FrameLayout.LayoutParams(-1, -1));
 
         LinearLayout content = new LinearLayout(a);
         content.setOrientation(LinearLayout.VERTICAL);
@@ -388,17 +381,10 @@ final class NebulaHomeView {
         int posterResource = themeArtwork();
         if (posterResource == 0) artwork.setImageDrawable(new ThemeWallpaperDrawable(a));
         else artwork.setImageResource(posterResource);
-        artwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        artwork.setAlpha(0.24f);
+        artwork.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        artwork.setAlpha(1f);
         artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         card.addView(artwork, new FrameLayout.LayoutParams(-1, -1));
-        View shade = new View(a);
-        GradientDrawable overlay = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{Color.argb(118, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND)),
-                        Color.argb(210, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND))});
-        overlay.setCornerRadii(ToxiVisualSystem.profileCornerRadii(20f));
-        shade.setBackground(overlay);
-        card.addView(shade, new FrameLayout.LayoutParams(-1, -1));
 
         LinearLayout row = new LinearLayout(a);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -728,15 +714,9 @@ final class NebulaHomeView {
     }
 
     private static int themeWallpaperArtwork() {
-        switch (ToxiThemeSystem.normalize(ToxiVisualSystem.THEME_INDEX)) {
-            case 3: return R.drawable.theme_wallpaper_dragonball;
-            case 5: return R.drawable.theme_wallpaper_marvel;
-            case 6: return R.drawable.theme_wallpaper_oggy;
-            case 7: return R.drawable.theme_wallpaper_animal;
-            case 8: return R.drawable.theme_wallpaper_transformers;
-            case 9: return R.drawable.theme_wallpaper_alien;
-            default: return themeArtwork();
-        }
+        // The original portrait poster is the single source of truth for the wallpaper.
+        // It is rendered with FIT_CENTER below, so every word and edge remains visible.
+        return themeArtwork();
     }
 
     static final class ThemeWallpaperDrawable extends Drawable {
@@ -760,26 +740,13 @@ final class NebulaHomeView {
             // Two-layer portrait treatment: a subdued full-bleed crop fills the viewport,
             // while the complete uncropped poster remains visible in the center. This avoids
             // stretching or sacrificing the source composition on tall phone displays.
-            imagePaint.setAlpha(132);
-            backdropPaint.setAlpha(58);
-            int top = Color.argb(116, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
-            int middle = Color.argb(142, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
-            int lower = Color.argb(166, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
-            shadePaint.setShader(new android.graphics.LinearGradient(0f, 0f, 0f, 1f,
-                    new int[]{top, middle, lower}, new float[]{0f, 0.55f, 1f}, android.graphics.Shader.TileMode.CLAMP));
+            imagePaint.setAlpha(255);
+            backdropPaint.setAlpha(0);
+            shadePaint.setAlpha(0);
         }
         @Override public void draw(Canvas canvas) {
             android.graphics.Rect bounds = getBounds();
             if (bitmap != null && !bitmap.isRecycled() && bitmap.getWidth() > 0 && bitmap.getHeight() > 0) {
-                float coverScale = Math.max(bounds.width() / (float) bitmap.getWidth(),
-                        bounds.height() / (float) bitmap.getHeight());
-                float coverWidth = bitmap.getWidth() * coverScale;
-                float coverHeight = bitmap.getHeight() * coverScale;
-                float coverLeft = bounds.left + (bounds.width() - coverWidth) * 0.5f;
-                float coverTop = bounds.top + (bounds.height() - coverHeight) * 0.5f;
-                canvas.drawBitmap(bitmap, null, new android.graphics.RectF(coverLeft, coverTop,
-                        coverLeft + coverWidth, coverTop + coverHeight), backdropPaint);
-
                 float fitScale = Math.min(bounds.width() / (float) bitmap.getWidth(),
                         bounds.height() / (float) bitmap.getHeight());
                 float fitWidth = bitmap.getWidth() * fitScale;
@@ -793,11 +760,6 @@ final class NebulaHomeView {
                 drawThemeMotif(canvas, bounds, ToxiThemeEngine.profile().motif, ToxiVisualSystem.ACCENT,
                         ToxiThemeSystem.ACCENT_ENDS[ToxiVisualSystem.THEME_INDEX]);
             }
-            canvas.save();
-            canvas.translate(bounds.left, bounds.top);
-            canvas.scale(1f, Math.max(1f, bounds.height()));
-            canvas.drawRect(0f, 0f, bounds.width(), 1f, shadePaint);
-            canvas.restore();
         }
         @Override public void setAlpha(int alpha) {
             imagePaint.setAlpha(alpha);
