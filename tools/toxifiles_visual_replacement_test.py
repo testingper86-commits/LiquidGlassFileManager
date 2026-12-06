@@ -34,7 +34,7 @@ for path in required:
         raise SystemExit(f"Missing current visual resource: {path.relative_to(ROOT)}")
 
 # Every anime theme must own four real Home category images.
-category_themes = ("onepiece", "naruto", "demon", "dragonball", "aot")
+category_themes = ("onepiece", "naruto", "demon", "dragonball", "aot", "marvel", "oggy", "animal", "transformers", "alien")
 category_kinds = ("images", "videos", "audio", "documents")
 for theme in category_themes:
     for kind in category_kinds:
@@ -209,16 +209,13 @@ if "setBackground(NebulaHomeView.sectionWallpaper(" in settings:
     raise SystemExit("Settings must not render a separate poster crop")
 if "setBackground(sectionWallpaper(a, 2))" in home:
     raise SystemExit("Tools must not render a separate poster crop")
-# The first five themes retain their curated raster artwork; the added five themes
-# must use generated, theme-aware category artwork without requiring new image files.
-for token in [
-    "default: return new int[]{-1, -2, -3, -4};",
-    "new ThemeCategoryDrawable(-resourceId - 1)",
-    "class ThemeCategoryDrawable",
-    "drawThemeMotif(canvas, b, ToxiThemeEngine.profile().motif, accent, secondary)",
-]:
-    if token not in home:
-        raise SystemExit(f"Asset-free category artwork fallback is missing: {token}")
+# All ten themes own four real, distinct WebP covers. Fallback drawing remains available
+# only as a defensive path; it is not the normal artwork source for any curated theme.
+for theme_slug in category_themes:
+    for category_kind in category_kinds:
+        artwork = RES / "drawable-nodpi" / f"home_category_{theme_slug}_{category_kind}.webp"
+        if not artwork.is_file() or artwork.stat().st_size < 1000:
+            raise SystemExit(f"Missing curated category artwork: {artwork.relative_to(ROOT)}")
 if len(re.findall(r'"[^"]+"', match.group(1))) != 10:
     raise SystemExit("All ten theme identities must remain registered")
 
@@ -236,11 +233,18 @@ for token in ["categoryCard(a, names[index]", "Visual library", "Motion library"
               "themeCategoryArtworks(ToxiVisualSystem.THEME_INDEX)", "home_category_onepiece_images", "home_category_naruto_images",
               "home_category_demon_images", "home_category_dragonball_images", "home_category_aot_images",
               "setCategoryArtwork(a, artwork, artworkResource)", "BitmapFactory.Options bounds", "bounds.inJustDecodeBounds = true", "decode.inSampleSize = sample",
-              "ImageView.ScaleType.CENTER_CROP", "05 CHANNELS", "\"Audio\"", "dp(a, 116)"]:
+              "ImageView.ScaleType.FIT_CENTER", "artwork.setAlpha(1f)", "float scale = Math.min(getWidth() / sourceWidth, getHeight() / sourceHeight)",
+              "05 CHANNELS", "\"Audio\"", "dp(a, 116)"]:
     if token not in home:
         raise SystemExit(f"Reference homepage composition is missing: {token}")
 if "a.openCategory(index)" not in home or "addStorage(a, host)" not in home:
     raise SystemExit("Home category actions and live storage overview must remain wired")
+if "shadeDrawable" in home or "artwork.setAlpha(0.24f)" in home:
+    raise SystemExit("Poster and category artwork must not be darkened by foreground scrims")
+if "return themeArtwork();" not in home[home.index("private static int themeWallpaperArtwork"):home.index("static final class ThemeWallpaperDrawable")]:
+    raise SystemExit("The active portrait theme poster must be the wallpaper source")
+if "poster.setScaleType(ImageView.ScaleType.FIT_CENTER)" not in screen or "new int[]{0x18FFFFFF, 0x08FFFFFF, 0x00FFFFFF, 0x00FFFFFF}" not in screen:
+    raise SystemExit("Theme posters must fit completely on a transparent theme-card surface")
 if "ToxiThemeIdentityView.create(a, 248" in home:
     raise SystemExit("Home must not reserve a separate anime identity banner")
 if "ToxiThemeIdentityView.create(a, 196" in home or '"Tools", 24' not in home:
