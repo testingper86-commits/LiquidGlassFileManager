@@ -80,9 +80,15 @@ final class ToxiThemeIdentityView extends FrameLayout {
             case 1: poster = R.drawable.theme_poster_naruto; break;
             case 2: poster = R.drawable.theme_poster_demon; break;
             case 3: poster = R.drawable.theme_poster_dragonball; break;
-            default: poster = R.drawable.theme_poster_aot; break;
+            default: poster = 0; break;
         }
-        artwork.setImageResource(poster);
+        if (poster != 0) {
+            artwork.setImageResource(poster);
+        } else {
+            // Themes without bundled character posters use their own profile artwork,
+            // never the previous theme's poster as an accidental fallback.
+            artwork.setImageDrawable(new NebulaHomeView.ThemeWallpaperDrawable((MainActivity) getContext()));
+        }
         title.setText(ToxiVisualSystem.THEME_NAMES[index]);
         description.setText(ToxiVisualSystem.themeDescription(index));
         eyebrow.setTextColor(ToxiVisualSystem.signalTextColor());
