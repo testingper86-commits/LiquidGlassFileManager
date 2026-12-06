@@ -159,7 +159,7 @@ final class ThemeScreenController {
             if (posterResource != 0) {
                 ImageView poster = new ImageView(activity);
                 poster.setImageResource(posterResource);
-                poster.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                poster.setScaleType(ImageView.ScaleType.FIT_CENTER);
                 poster.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 crest.addView(poster, new FrameLayout.LayoutParams(-1, -1));
                 crest.setContentDescription(ToxiVisualSystem.THEME_NAMES[i] + " character poster");
@@ -226,8 +226,10 @@ final class ThemeScreenController {
                 ToxiVisualSystem.feedback(v);
                 if (themeIndex == ToxiVisualSystem.THEME_INDEX) return;
                 ToxiVisualSystem.applyTheme(themeIndex, true);
-                updateSelection(themeIndex);
                 themeChanged = true;
+                // Refresh the whole app immediately so system Back cannot leave the
+                // previous theme's wallpaper and palette visible.
+                activity.recolor();
             });
             ToxiVisualSystem.interactive(tile);
             cards.addView(tile, activity.lpm(-1, ToxiVisualSystem.dp(180), 0, 0, 0, 10));

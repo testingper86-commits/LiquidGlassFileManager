@@ -280,12 +280,10 @@ final class NebulaHomeView {
             float sourceWidth = drawable.getIntrinsicWidth();
             float sourceHeight = drawable.getIntrinsicHeight();
             if (sourceWidth <= 0f || sourceHeight <= 0f) return;
-            float scale = Math.max(getWidth() / sourceWidth, getHeight() / sourceHeight);
+            float scale = Math.min(getWidth() / sourceWidth, getHeight() / sourceHeight);
             float scaledWidth = sourceWidth * scale;
             float scaledHeight = sourceHeight * scale;
-            float targetFocus = getWidth() * focusX;
-            float dx = getWidth() * 0.5f - targetFocus;
-            dx = Math.min(0f, Math.max(getWidth() - scaledWidth, dx));
+            float dx = (getWidth() - scaledWidth) * 0.5f;
             float dy = (getHeight() - scaledHeight) * 0.5f;
             cropMatrix.setScale(scale, scale);
             cropMatrix.postTranslate(dx, dy);
@@ -304,7 +302,7 @@ final class NebulaHomeView {
         setCategoryArtwork(a, artwork, artworkResource);
         artwork.setScaleType(ImageView.ScaleType.MATRIX);
         // Keep character artwork legible without allowing it to overpower card labels.
-        artwork.setAlpha(ToxiVisualSystem.LIGHT_MODE ? 0.78f : 0.82f);
+        artwork.setAlpha(ToxiVisualSystem.LIGHT_MODE ? 0.90f : 0.94f);
         artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         card.addView(artwork, new FrameLayout.LayoutParams(-1, -1));
 
@@ -312,9 +310,9 @@ final class NebulaHomeView {
         // A consistent dark scrim prevents bright source artwork from bleeding through
         // text and keeps every theme's cards at the same contrast level.
         GradientDrawable shadeDrawable = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{Color.argb(224, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND)),
-                        Color.argb(174, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND)),
-                        Color.argb(112, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND))});
+                new int[]{Color.argb(148, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND)),
+                        Color.argb(86, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND)),
+                        Color.argb(34, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND))});
         shadeDrawable.setCornerRadii(ToxiVisualSystem.profileCornerRadii(22f));
         shade.setBackground(shadeDrawable);
         card.addView(shade, new FrameLayout.LayoutParams(-1, -1));
@@ -755,17 +753,17 @@ final class NebulaHomeView {
             bitmap = BitmapFactory.decodeResource(activity.getResources(), resolvedArtwork, options);
             // Keep franchise artwork as atmosphere only; foreground UI owns visual priority.
             // Wallpaper is atmosphere only; it must never compete with scrolling content.
-            imagePaint.setAlpha(88);
-            int top = Color.argb(118, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
-            int middle = Color.argb(154, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
-            int lower = Color.argb(182, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
+            imagePaint.setAlpha(156);
+            int top = Color.argb(62, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
+            int middle = Color.argb(82, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
+            int lower = Color.argb(108, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
             shadePaint.setShader(new android.graphics.LinearGradient(0f, 0f, 0f, 1f,
                     new int[]{top, middle, lower}, new float[]{0f, 0.55f, 1f}, android.graphics.Shader.TileMode.CLAMP));
         }
         @Override public void draw(Canvas canvas) {
             android.graphics.Rect bounds = getBounds();
             if (bitmap != null && !bitmap.isRecycled() && bitmap.getWidth() > 0 && bitmap.getHeight() > 0) {
-                float scale = Math.max(bounds.width() / (float) bitmap.getWidth(), bounds.height() / (float) bitmap.getHeight());
+                float scale = Math.min(bounds.width() / (float) bitmap.getWidth(), bounds.height() / (float) bitmap.getHeight());
                 float width = bitmap.getWidth() * scale, height = bitmap.getHeight() * scale;
                 float left = bounds.left + (bounds.width() - width) * 0.5f, top = bounds.top + (bounds.height() - height) * 0.5f;
                 canvas.drawBitmap(bitmap, null, new android.graphics.RectF(left, top, left + width, top + height), imagePaint);
