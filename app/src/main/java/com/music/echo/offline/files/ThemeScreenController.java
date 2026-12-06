@@ -156,7 +156,7 @@ final class ThemeScreenController {
             if (posterResource != 0) {
                 ImageView poster = new ImageView(activity);
                 poster.setImageResource(posterResource);
-                poster.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                poster.setScaleType(ImageView.ScaleType.CENTER_CROP);
                 poster.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 crest.addView(poster, new FrameLayout.LayoutParams(-1, -1));
                 crest.setContentDescription(ToxiVisualSystem.THEME_NAMES[i] + " character poster");

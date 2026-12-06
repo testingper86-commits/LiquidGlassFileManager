@@ -259,42 +259,12 @@ final class NebulaHomeView {
      * Fits the complete original cover inside its card. The matrix centers the full image
      * without clipping characters, lettering, or edge details on any screen aspect ratio.
      */
+    /** Full-bleed category artwork with stable, centered edge-to-edge scaling. */
     private static final class FocusedArtworkView extends AppCompatImageView {
-        private final float focusX;
-        private final android.graphics.Matrix cropMatrix = new android.graphics.Matrix();
-
         FocusedArtworkView(MainActivity context, int categoryIndex) {
             super(context);
-            float[] focus = {0.17f, 0.39f, 0.63f, 0.84f};
-            focusX = focus[Math.max(0, Math.min(focus.length - 1, categoryIndex))];
-            setScaleType(ImageView.ScaleType.FIT_CENTER);
-        }
-
-        @Override protected void onSizeChanged(int w, int h, int oldw, int oldh) {
-            super.onSizeChanged(w, h, oldw, oldh);
-            updateCropMatrix();
-        }
-
-        @Override public void setImageDrawable(Drawable drawable) {
-            super.setImageDrawable(drawable);
-            updateCropMatrix();
-        }
-
-        private void updateCropMatrix() {
-            Drawable drawable = getDrawable();
-            if (drawable == null || getWidth() <= 0 || getHeight() <= 0) return;
-            float sourceWidth = drawable.getIntrinsicWidth();
-            float sourceHeight = drawable.getIntrinsicHeight();
-            if (sourceWidth <= 0f || sourceHeight <= 0f) return;
-            // Fit the entire source rectangle; empty space remains transparent to the card.
-            float scale = Math.min(getWidth() / sourceWidth, getHeight() / sourceHeight);
-            float scaledWidth = sourceWidth * scale;
-            float scaledHeight = sourceHeight * scale;
-            float dx = (getWidth() - scaledWidth) * 0.5f;
-            float dy = (getHeight() - scaledHeight) * 0.5f;
-            cropMatrix.setScale(scale, scale);
-            cropMatrix.postTranslate(dx, dy);
-            setImageMatrix(cropMatrix);
+            setScaleType(ImageView.ScaleType.CENTER_CROP);
+            setAdjustViewBounds(false);
         }
     }
 
@@ -307,8 +277,8 @@ final class NebulaHomeView {
 
         FocusedArtworkView artwork = new FocusedArtworkView(a, categoryIndex);
         setCategoryArtwork(a, artwork, artworkResource);
-        artwork.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        // Preserve the full original character cover without tinting or cropping.
+        artwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        // Fill the category card edge-to-edge using the source image orientation.
         artwork.setAlpha(1f);
         artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         card.addView(artwork, new FrameLayout.LayoutParams(-1, -1));
@@ -381,7 +351,7 @@ final class NebulaHomeView {
         int posterResource = themeArtwork();
         if (posterResource == 0) artwork.setImageDrawable(new ThemeWallpaperDrawable(a));
         else artwork.setImageResource(posterResource);
-        artwork.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        artwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
         artwork.setAlpha(1f);
         artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         card.addView(artwork, new FrameLayout.LayoutParams(-1, -1));
@@ -747,14 +717,16 @@ final class NebulaHomeView {
         @Override public void draw(Canvas canvas) {
             android.graphics.Rect bounds = getBounds();
             if (bitmap != null && !bitmap.isRecycled() && bitmap.getWidth() > 0 && bitmap.getHeight() > 0) {
-                float fitScale = Math.min(bounds.width() / (float) bitmap.getWidth(),
+                // Full-bleed theme wallpaper: cover the complete display bounds and
+                // center the crop so no empty bands or poster seams remain.
+                float coverScale = Math.max(bounds.width() / (float) bitmap.getWidth(),
                         bounds.height() / (float) bitmap.getHeight());
-                float fitWidth = bitmap.getWidth() * fitScale;
-                float fitHeight = bitmap.getHeight() * fitScale;
-                float fitLeft = bounds.left + (bounds.width() - fitWidth) * 0.5f;
-                float fitTop = bounds.top + (bounds.height() - fitHeight) * 0.5f;
-                canvas.drawBitmap(bitmap, null, new android.graphics.RectF(fitLeft, fitTop,
-                        fitLeft + fitWidth, fitTop + fitHeight), imagePaint);
+                float coverWidth = bitmap.getWidth() * coverScale;
+                float coverHeight = bitmap.getHeight() * coverScale;
+                float coverLeft = bounds.left + (bounds.width() - coverWidth) * 0.5f;
+                float coverTop = bounds.top + (bounds.height() - coverHeight) * 0.5f;
+                canvas.drawBitmap(bitmap, null, new android.graphics.RectF(coverLeft, coverTop,
+                        coverLeft + coverWidth, coverTop + coverHeight), imagePaint);
             } else {
                 canvas.drawColor(BACKGROUND);
                 drawThemeMotif(canvas, bounds, ToxiThemeEngine.profile().motif, ToxiVisualSystem.ACCENT,
