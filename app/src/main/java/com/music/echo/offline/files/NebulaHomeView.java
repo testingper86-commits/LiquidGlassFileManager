@@ -727,6 +727,7 @@ final class NebulaHomeView {
 
     private static int themeWallpaperArtwork() {
         switch (ToxiThemeSystem.normalize(ToxiVisualSystem.THEME_INDEX)) {
+            case 3: return R.drawable.theme_wallpaper_dragonball;
             case 5: return R.drawable.theme_wallpaper_marvel;
             case 6: return R.drawable.theme_wallpaper_oggy;
             case 7: return R.drawable.theme_wallpaper_animal;
