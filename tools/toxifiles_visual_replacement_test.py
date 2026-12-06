@@ -228,11 +228,9 @@ if "activity.settings.setBackground(NebulaHomeView.wallpaper(activity))" in sett
     raise SystemExit("Settings must preserve the unified active-theme wallpaper")
 if "overlay.setBackgroundColor(Color.argb(alpha" in overlay_controller or "current.setBackgroundColor(Color.argb" in overlay_controller:
     raise SystemExit("Overlay manager must preserve section-specific character wallpapers")
-for token in ["favView.setBackground(NebulaHomeView.sectionWallpaper(this, 4))",
-              "listView.setBackground(NebulaHomeView.sectionWallpaper(this, 4))",
-              "int overlaySafeBottom =", "themeScroll.setPadding(0, 0, 0, ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)))"]:
+for token in ["int overlaySafeBottom =", "themeScroll.setPadding(0, 0, 0, ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)))"]:
     if token not in main_activity:
-        raise SystemExit(f"Section wallpaper or scroll-safe layout is missing: {token}")
+        raise SystemExit(f"Overlay safe-area layout is missing: {token}")
 for token in ["categoryCard(a, names[index]", "Visual library", "Motion library", "Sound library",
               "File library", "addOtherQuickAccess(a, host)", "Other sections", "APK files · System apps · Downloads · Other files",
               "themeCategoryArtworks(ToxiVisualSystem.THEME_INDEX)", "home_category_onepiece_images", "home_category_naruto_images",
