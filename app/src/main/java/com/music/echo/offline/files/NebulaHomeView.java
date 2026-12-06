@@ -621,6 +621,7 @@ final class NebulaHomeView {
     /** Refresh all attached and lazily-created destinations from the same active theme profile. */
     static void applyThemeWallpapers(MainActivity activity) {
         if (activity == null) return;
+        if (activity.content != null) activity.content.setBackground(wallpaper(activity));
         // One wallpaper is rendered by the full-screen content surface. Every destination
         // remains transparent so scrolling and overlay transitions cannot create poster seams.
         if (activity.homeScroll != null) activity.homeScroll.setBackgroundColor(Color.TRANSPARENT);
