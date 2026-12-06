@@ -147,7 +147,7 @@ final class NebulaHomeView {
             int rowItems = Math.min(columns, names.length - row * columns);
             for (int col = 0; col < rowItems; col++) {
                 final int index = row * columns + col;
-                LinearLayout item = categoryCard(a, names[index], details[index], glyphs[index], accents[index], cardArtworks[index]);
+                LinearLayout item = categoryCard(a, names[index], details[index], glyphs[index], accents[index], cardArtworks[index], index);
                 item.setContentDescription(names[index] + ". " + details[index] + ". Open category.");
                 item.setFocusable(true);
                 item.setOnClickListener(v -> {
@@ -228,18 +228,63 @@ final class NebulaHomeView {
         }
     }
 
-    private static LinearLayout categoryCard(MainActivity a, String name, String detail, String glyph, int accent, int artworkResource) {
+    /**
+     * Keeps each channel's focal point distinct when its source artwork is a multi-character
+     * composition. The matrix uses a stable normalized horizontal focus and recalculates on
+     * size changes, so different cards do not show the same center-cropped character.
+     */
+    private static final class FocusedArtworkView extends ImageView {
+        private final float focusX;
+        private final android.graphics.Matrix cropMatrix = new android.graphics.Matrix();
+
+        FocusedArtworkView(MainActivity context, int categoryIndex) {
+            super(context);
+            float[] focus = {0.17f, 0.39f, 0.63f, 0.84f};
+            focusX = focus[Math.max(0, Math.min(focus.length - 1, categoryIndex))];
+            setScaleType(ImageView.ScaleType.MATRIX);
+        }
+
+        @Override protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+            super.onSizeChanged(w, h, oldw, oldh);
+            updateCropMatrix();
+        }
+
+        @Override public void setImageBitmap(Bitmap bitmap) {
+            super.setImageBitmap(bitmap);
+            updateCropMatrix();
+        }
+
+        private void updateCropMatrix() {
+            Drawable drawable = getDrawable();
+            if (drawable == null || getWidth() <= 0 || getHeight() <= 0) return;
+            float sourceWidth = drawable.getIntrinsicWidth();
+            float sourceHeight = drawable.getIntrinsicHeight();
+            if (sourceWidth <= 0f || sourceHeight <= 0f) return;
+            float scale = Math.max(getWidth() / sourceWidth, getHeight() / sourceHeight);
+            float scaledWidth = sourceWidth * scale;
+            float scaledHeight = sourceHeight * scale;
+            float targetFocus = getWidth() * focusX;
+            float dx = getWidth() * 0.5f - targetFocus;
+            dx = Math.min(0f, Math.max(getWidth() - scaledWidth, dx));
+            float dy = (getHeight() - scaledHeight) * 0.5f;
+            cropMatrix.setScale(scale, scale);
+            cropMatrix.postTranslate(dx, dy);
+            setImageMatrix(cropMatrix);
+        }
+    }
+
+    private static LinearLayout categoryCard(MainActivity a, String name, String detail, String glyph, int accent, int artworkResource, int categoryIndex) {
         FrameLayout card = new FrameLayout(a);
         card.setBackground(categoryGlassSurface(accent));
         ToxiVisualSystem.clipRound(card, 22f);
         card.setClipChildren(true);
         card.setClipToPadding(true);
 
-        ImageView artwork = new ImageView(a);
+        FocusedArtworkView artwork = new FocusedArtworkView(a, categoryIndex);
         setCategoryArtwork(a, artwork, artworkResource);
-        artwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        artwork.setScaleType(ImageView.ScaleType.MATRIX);
         // Keep character artwork legible without allowing it to overpower card labels.
-        artwork.setAlpha(ToxiVisualSystem.LIGHT_MODE ? 0.68f : 0.72f);
+        artwork.setAlpha(ToxiVisualSystem.LIGHT_MODE ? 0.78f : 0.82f);
         artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         card.addView(artwork, new FrameLayout.LayoutParams(-1, -1));
 
