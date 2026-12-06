@@ -280,10 +280,13 @@ final class NebulaHomeView {
             float sourceWidth = drawable.getIntrinsicWidth();
             float sourceHeight = drawable.getIntrinsicHeight();
             if (sourceWidth <= 0f || sourceHeight <= 0f) return;
-            float scale = Math.min(getWidth() / sourceWidth, getHeight() / sourceHeight);
+            // Fill the complete card surface. Preserve the per-category focal point so
+            // character faces remain visible while only the unavoidable outer edges crop.
+            float scale = Math.max(getWidth() / sourceWidth, getHeight() / sourceHeight);
             float scaledWidth = sourceWidth * scale;
             float scaledHeight = sourceHeight * scale;
-            float dx = (getWidth() - scaledWidth) * 0.5f;
+            float dx = getWidth() * 0.5f - scaledWidth * focusX;
+            dx = Math.max(getWidth() - scaledWidth, Math.min(0f, dx));
             float dy = (getHeight() - scaledHeight) * 0.5f;
             cropMatrix.setScale(scale, scale);
             cropMatrix.postTranslate(dx, dy);
@@ -739,6 +742,7 @@ final class NebulaHomeView {
     static final class ThemeWallpaperDrawable extends Drawable {
         private final Bitmap bitmap;
         private final Paint imagePaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        private final Paint backdropPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         private final Paint shadePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         ThemeWallpaperDrawable(MainActivity activity) {
             this(activity, themeArtwork());
@@ -753,20 +757,37 @@ final class NebulaHomeView {
             bitmap = BitmapFactory.decodeResource(activity.getResources(), resolvedArtwork, options);
             // Keep franchise artwork as atmosphere only; foreground UI owns visual priority.
             // Wallpaper is atmosphere only; it must never compete with scrolling content.
-            imagePaint.setAlpha(156);
-            int top = Color.argb(62, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
-            int middle = Color.argb(82, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
-            int lower = Color.argb(108, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
+            // Two-layer portrait treatment: a subdued full-bleed crop fills the viewport,
+            // while the complete uncropped poster remains visible in the center. This avoids
+            // stretching or sacrificing the source composition on tall phone displays.
+            imagePaint.setAlpha(132);
+            backdropPaint.setAlpha(58);
+            int top = Color.argb(116, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
+            int middle = Color.argb(142, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
+            int lower = Color.argb(166, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
             shadePaint.setShader(new android.graphics.LinearGradient(0f, 0f, 0f, 1f,
                     new int[]{top, middle, lower}, new float[]{0f, 0.55f, 1f}, android.graphics.Shader.TileMode.CLAMP));
         }
         @Override public void draw(Canvas canvas) {
             android.graphics.Rect bounds = getBounds();
             if (bitmap != null && !bitmap.isRecycled() && bitmap.getWidth() > 0 && bitmap.getHeight() > 0) {
-                float scale = Math.min(bounds.width() / (float) bitmap.getWidth(), bounds.height() / (float) bitmap.getHeight());
-                float width = bitmap.getWidth() * scale, height = bitmap.getHeight() * scale;
-                float left = bounds.left + (bounds.width() - width) * 0.5f, top = bounds.top + (bounds.height() - height) * 0.5f;
-                canvas.drawBitmap(bitmap, null, new android.graphics.RectF(left, top, left + width, top + height), imagePaint);
+                float coverScale = Math.max(bounds.width() / (float) bitmap.getWidth(),
+                        bounds.height() / (float) bitmap.getHeight());
+                float coverWidth = bitmap.getWidth() * coverScale;
+                float coverHeight = bitmap.getHeight() * coverScale;
+                float coverLeft = bounds.left + (bounds.width() - coverWidth) * 0.5f;
+                float coverTop = bounds.top + (bounds.height() - coverHeight) * 0.5f;
+                canvas.drawBitmap(bitmap, null, new android.graphics.RectF(coverLeft, coverTop,
+                        coverLeft + coverWidth, coverTop + coverHeight), backdropPaint);
+
+                float fitScale = Math.min(bounds.width() / (float) bitmap.getWidth(),
+                        bounds.height() / (float) bitmap.getHeight());
+                float fitWidth = bitmap.getWidth() * fitScale;
+                float fitHeight = bitmap.getHeight() * fitScale;
+                float fitLeft = bounds.left + (bounds.width() - fitWidth) * 0.5f;
+                float fitTop = bounds.top + (bounds.height() - fitHeight) * 0.5f;
+                canvas.drawBitmap(bitmap, null, new android.graphics.RectF(fitLeft, fitTop,
+                        fitLeft + fitWidth, fitTop + fitHeight), imagePaint);
             } else {
                 canvas.drawColor(BACKGROUND);
                 drawThemeMotif(canvas, bounds, ToxiThemeEngine.profile().motif, ToxiVisualSystem.ACCENT,
@@ -778,8 +799,18 @@ final class NebulaHomeView {
             canvas.drawRect(0f, 0f, bounds.width(), 1f, shadePaint);
             canvas.restore();
         }
-        @Override public void setAlpha(int alpha) { imagePaint.setAlpha(alpha); shadePaint.setAlpha(alpha); invalidateSelf(); }
-        @Override public void setColorFilter(ColorFilter filter) { imagePaint.setColorFilter(filter); shadePaint.setColorFilter(filter); invalidateSelf(); }
+        @Override public void setAlpha(int alpha) {
+            imagePaint.setAlpha(alpha);
+            backdropPaint.setAlpha(Math.round(alpha * 0.44f));
+            shadePaint.setAlpha(alpha);
+            invalidateSelf();
+        }
+        @Override public void setColorFilter(ColorFilter filter) {
+            imagePaint.setColorFilter(filter);
+            backdropPaint.setColorFilter(filter);
+            shadePaint.setColorFilter(filter);
+            invalidateSelf();
+        }
         @Override public int getOpacity() { return PixelFormat.OPAQUE; }
     }
 
