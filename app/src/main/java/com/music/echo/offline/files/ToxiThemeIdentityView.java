@@ -80,7 +80,13 @@ final class ToxiThemeIdentityView extends FrameLayout {
             case 1: poster = R.drawable.theme_poster_naruto; break;
             case 2: poster = R.drawable.theme_poster_demon; break;
             case 3: poster = R.drawable.theme_poster_dragonball; break;
-            default: poster = 0; break;
+            case 4: poster = R.drawable.theme_poster_aot; break;
+            case 5: poster = R.drawable.theme_poster_marvel; break;
+            case 6: poster = R.drawable.theme_poster_oggy; break;
+            case 7: poster = R.drawable.theme_poster_animal; break;
+            case 8: poster = R.drawable.theme_poster_transformers; break;
+            case 9: poster = R.drawable.theme_poster_alien; break;
+            default: poster = R.drawable.theme_poster_onepiece; break;
         }
         if (poster != 0) {
             artwork.setImageResource(poster);
