@@ -304,6 +304,9 @@ public class MainActivity extends ComponentActivity {
         FrameLayout.LayoutParams bp = (FrameLayout.LayoutParams) busyTv.getLayoutParams();
         bp.topMargin = ToxiVisualSystem.TOP_INSET + ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8));
         busyTv.setLayoutParams(bp);
+        // Reserve a consistent scroll tail for the floating dock, system gesture area and IME.
+        int overlaySafeBottom = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(128))
+                + ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.IME_INSET;
         homeScroll.setPadding(0, 0, 0, 0);
         if (homeScrollFooter != null) {
             ViewGroup.LayoutParams footerParams = homeScrollFooter.getLayoutParams();
@@ -315,9 +318,6 @@ public class MainActivity extends ComponentActivity {
                 + ToxiVisualSystem.IME_INSET);
         if (toolsScroll != null) toolsScroll.setPadding(0, 0, 0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(112))
                 + ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.IME_INSET);
-        // Reserve a consistent scroll tail for the floating dock, system gesture area and IME.
-        int overlaySafeBottom = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(128))
-                + ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.IME_INSET;
         aboutScroll.setPadding(0, 0, 0, overlaySafeBottom);
         recycleScroll.setPadding(0, 0, 0, overlaySafeBottom);
         vaultScroll.setPadding(0, 0, 0, overlaySafeBottom);
