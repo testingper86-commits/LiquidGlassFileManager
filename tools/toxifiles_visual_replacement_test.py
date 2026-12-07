@@ -237,7 +237,7 @@ if "activity.settings.setBackground(NebulaHomeView.wallpaper(activity))" in sett
     raise SystemExit("Settings must preserve the unified active-theme wallpaper")
 if "overlay.setBackgroundColor(Color.argb(alpha" in overlay_controller or "current.setBackgroundColor(Color.argb" in overlay_controller:
     raise SystemExit("Overlay manager must preserve section-specific character wallpapers")
-for token in ["int overlaySafeBottom =", "themeScroll.setPadding(0, 0, 0, ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)))"]:
+for token in ["int overlaySafeBottom = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(128))", "+ ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.IME_INSET;", "themeScroll.setPadding(0, 0, 0, overlaySafeBottom)"]:
     if token not in main_activity:
         raise SystemExit(f"Overlay safe-area layout is missing: {token}")
 for token in ["categoryCard(a, names[index]", "Visual library", "Motion library", "Sound library",
@@ -302,7 +302,7 @@ print("ToxiFiles visual replacement audit passed: ten themes, five curated WebP 
 # Dock and overlay safe-area regression contracts.
 main_activity_source = (JAVA / "MainActivity.java").read_text(encoding="utf-8")
 dock_source = (JAVA / "PrismNavigationDock.java").read_text(encoding="utf-8")
-if "int overlaySafeBottom = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(112))" not in main_activity_source:
+if "int overlaySafeBottom = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(128))" not in main_activity_source:
     raise SystemExit("About and secondary overlays must reserve the complete dock-safe bottom area")
 if ".withEndAction(() ->" not in dock_source or "if (!imeVisible && surface.getVisibility() == View.VISIBLE)" not in dock_source:
     raise SystemExit("Dock must reset its translated state after the IME hide animation")
