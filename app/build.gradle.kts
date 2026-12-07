@@ -8,7 +8,7 @@ extensions.configure<ApplicationExtension>("android") {
     enableKotlin = false
     namespace = "com.music.echo.offline"
     compileSdk = 36
-    defaultConfig { applicationId = "com.liquidfiles.offline"; minSdk = 26; targetSdk = 36; versionCode = 5; versionName = "1.4.0" }
+    defaultConfig { applicationId = "com.liquidfiles.offline"; minSdk = 26; targetSdk = 36; versionCode = 6; versionName = "1.5.0" }
     signingConfigs {
         if (!releaseStorePath.isNullOrBlank()) create("release") {
             storeFile = file(releaseStorePath); storePassword = releaseStorePassword
