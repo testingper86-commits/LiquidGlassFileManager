@@ -307,7 +307,7 @@ public class MainActivity extends ComponentActivity {
         homeScroll.setPadding(0, 0, 0, 0);
         if (homeScrollFooter != null) {
             ViewGroup.LayoutParams footerParams = homeScrollFooter.getLayoutParams();
-            footerParams.height = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(110)) + ToxiVisualSystem.BOTTOM_INSET;
+            footerParams.height = overlaySafeBottom;
             homeScrollFooter.setLayoutParams(footerParams);
         }
         // Reserve enough scrollable space for the bottom navigation and system gesture area.
@@ -315,12 +315,14 @@ public class MainActivity extends ComponentActivity {
                 + ToxiVisualSystem.IME_INSET);
         if (toolsScroll != null) toolsScroll.setPadding(0, 0, 0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(112))
                 + ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.IME_INSET);
-        int overlaySafeBottom = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(112)) + ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.IME_INSET;
+        // Reserve a consistent scroll tail for the floating dock, system gesture area and IME.
+        int overlaySafeBottom = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(128))
+                + ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.IME_INSET;
         aboutScroll.setPadding(0, 0, 0, overlaySafeBottom);
         recycleScroll.setPadding(0, 0, 0, overlaySafeBottom);
         vaultScroll.setPadding(0, 0, 0, overlaySafeBottom);
         dupScroll.setPadding(0, 0, 0, overlaySafeBottom);
-        themeScroll.setPadding(0, 0, 0, ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)));
+        themeScroll.setPadding(0, 0, 0, overlaySafeBottom);
         filesView.applyInsets(); favView.applyInsets(); listView.applyInsets();
     }
 

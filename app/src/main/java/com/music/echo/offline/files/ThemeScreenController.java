@@ -225,7 +225,7 @@ final class ThemeScreenController {
         }
         panel.addView(cards, new LinearLayout.LayoutParams(-1, -2));
         activity.themeScroll.setFillViewport(false);
-        activity.themeScroll.setClipToPadding(false);
+        activity.themeScroll.setClipToPadding(true);
         activity.themeScroll.setDescendantFocusability(android.view.ViewGroup.FOCUS_AFTER_DESCENDANTS);
         activity.themeScroll.addView(panel, new ScrollView.LayoutParams(-1, -2));
         panel.setAlpha(1f);
