@@ -129,31 +129,82 @@ final class ToxiIcons {
             p.setAlpha(ToxiThemeEngine.edgeAlpha(72));
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(0.8f * ToxiThemeEngine.profile().iconStroke / 2f);
-            switch (profile.geometry) {
-                case VOYAGE:
+            switch (profile.motif) {
+                case COMPASS:
                     canvas.drawArc(new RectF(1.5f,1.5f,22.5f,22.5f),205,58,false,p);
                     canvas.drawCircle(19.2f,4.8f,1.15f,p);
                     break;
-                case SHINOBI:
-                    canvas.drawLine(17.2f,2.5f,21.5f,6.8f,p);
-                    canvas.drawLine(18.8f,1.5f,22.5f,5.2f,p);
+                case SPIRAL: {
+                    Path spiral = new Path();
+                    spiral.moveTo(20.5f,5f);
+                    spiral.cubicTo(15f,1.5f,5f,3f,4f,10f);
+                    spiral.cubicTo(3f,17f,10f,21f,15f,18f);
+                    spiral.cubicTo(20f,15f,17f,9f,12f,10f);
+                    canvas.drawPath(spiral,p);
                     break;
-                case BREATHING:
+                }
+                case FLOW: {
                     Path wave = new Path();
-                    wave.moveTo(2.2f,19.8f); wave.cubicTo(7f,18f,8f,7f,14f,5f);
+                    wave.moveTo(2.2f,19.8f);
+                    wave.cubicTo(7f,18f,8f,7f,14f,5f);
                     wave.cubicTo(17f,4f,19f,6f,21.5f,3f);
                     canvas.drawPath(wave,p);
                     break;
-                case ULTRA:
+                }
+                case ORBIT:
                     canvas.drawCircle(12f,12f,10.3f,p);
                     canvas.drawCircle(12f,12f,1.1f,p);
                     break;
-                case FORTRESS:
+                case RAMPART:
                     canvas.drawLine(2f,3f,2f,8f,p);
                     canvas.drawLine(2f,3f,7f,3f,p);
                     canvas.drawLine(22f,16f,22f,21f,p);
                     canvas.drawLine(17f,21f,22f,21f,p);
                     break;
+                case STAR_SHIELD: {
+                    Path shield = new Path();
+                    shield.moveTo(12f,2f);
+                    shield.lineTo(20.5f,5.2f);
+                    shield.lineTo(19f,15f);
+                    shield.lineTo(12f,22f);
+                    shield.lineTo(5f,15f);
+                    shield.lineTo(3.5f,5.2f);
+                    shield.close();
+                    canvas.drawPath(shield,p);
+                    break;
+                }
+                case PLAYFUL_SWIRL:
+                    canvas.drawArc(new RectF(2f,2f,22f,22f),35f,260f,false,p);
+                    canvas.drawCircle(18.5f,5f,1.5f,p);
+                    canvas.drawCircle(5f,18.5f,1.1f,p);
+                    break;
+                case CLAW:
+                    canvas.drawLine(5f,21f,9f,4f,p);
+                    canvas.drawLine(11f,21f,14f,3f,p);
+                    canvas.drawLine(17f,21f,19f,6f,p);
+                    break;
+                case ENERGON_CIRCUIT:
+                    canvas.drawLine(3f,6f,9f,6f,p);
+                    canvas.drawLine(9f,6f,9f,12f,p);
+                    canvas.drawLine(9f,12f,16f,12f,p);
+                    canvas.drawLine(16f,12f,16f,19f,p);
+                    canvas.drawLine(16f,19f,22f,19f,p);
+                    canvas.drawCircle(3f,6f,1.2f,p);
+                    canvas.drawCircle(22f,19f,1.2f,p);
+                    break;
+                case XENO_HIVE: {
+                    Path cell = new Path();
+                    cell.moveTo(12f,2f);
+                    cell.lineTo(20.5f,7f);
+                    cell.lineTo(20.5f,17f);
+                    cell.lineTo(12f,22f);
+                    cell.lineTo(3.5f,17f);
+                    cell.lineTo(3.5f,7f);
+                    cell.close();
+                    canvas.drawPath(cell,p);
+                    canvas.drawCircle(12f,12f,2f,p);
+                    break;
+                }
             }
             p.setColor(originalColor);
             p.setAlpha(originalAlpha);
@@ -169,7 +220,7 @@ final class ToxiIcons {
         final int kind, color; final Paint fill=new Paint(Paint.ANTI_ALIAS_FLAG), edge=new Paint(Paint.ANTI_ALIAS_FLAG), sheen=new Paint(Paint.ANTI_ALIAS_FLAG); final SymbolDrawable glyph;
         FileTileDrawable(int kind){this.kind=kind;color=FileKinds.color(kind);glyph=new SymbolDrawable(FileKinds.glyph(kind),0xFFF4F7FA);edge.setStyle(Paint.Style.STROKE);edge.setStrokeWidth(1f);edge.setColor(Color.argb(ToxiThemeEngine.edgeAlpha(102),255,255,255));}
         @Override protected void onBoundsChange(Rect b){fill.setShader(new LinearGradient(b.left,b.top,b.right,b.bottom,new int[]{mix(color,0xFFFFFFFF,.18f),color,mix(color,0xFF000000,.2f)},null,Shader.TileMode.CLAMP));}
-        @Override public void draw(Canvas c){Rect b=getBounds();RectF r=new RectF(b);float rad=b.width()*.22f*ToxiThemeEngine.profile().cornerScale;c.drawRoundRect(r,rad,rad,fill);RectF top=new RectF(b.left+1,b.top+1,b.right-1,b.top+b.height()*.42f);sheen.setShader(new LinearGradient(0,top.top,0,top.bottom,new int[]{0x55FFFFFF,0x00FFFFFF},null,Shader.TileMode.CLAMP));c.drawRoundRect(top,rad*.8f,rad*.8f,sheen);c.drawRoundRect(r,rad,rad,edge);int inset=(int)(b.width()*.22f);glyph.setBounds(b.left+inset,b.top+inset,b.right-inset,b.bottom-inset);glyph.draw(c);}
+        @Override public void draw(Canvas c){Rect b=getBounds();RectF r=new RectF(b);float rad=b.width()*.22f;c.drawRoundRect(r,rad,rad,fill);RectF top=new RectF(b.left+1,b.top+1,b.right-1,b.top+b.height()*.42f);sheen.setShader(new LinearGradient(0,top.top,0,top.bottom,new int[]{0x55FFFFFF,0x00FFFFFF},null,Shader.TileMode.CLAMP));c.drawRoundRect(top,rad*.8f,rad*.8f,sheen);c.drawRoundRect(r,rad,rad,edge);int inset=(int)(b.width()*.22f);glyph.setBounds(b.left+inset,b.top+inset,b.right-inset,b.bottom-inset);glyph.draw(c);}
         @Override public void setAlpha(int a){fill.setAlpha(a);glyph.setAlpha(a);}
         @Override public void setColorFilter(ColorFilter f){fill.setColorFilter(f);glyph.setColorFilter(f);}
         @Override public int getOpacity(){return PixelFormat.TRANSLUCENT;}
