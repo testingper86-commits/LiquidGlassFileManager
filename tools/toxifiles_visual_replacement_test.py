@@ -237,7 +237,7 @@ if "activity.settings.setBackground(NebulaHomeView.wallpaper(activity))" in sett
     raise SystemExit("Settings must preserve the unified active-theme wallpaper")
 if "overlay.setBackgroundColor(Color.argb(alpha" in overlay_controller or "current.setBackgroundColor(Color.argb" in overlay_controller:
     raise SystemExit("Overlay manager must preserve section-specific character wallpapers")
-for token in ["content.setPadding(contentLeftInset + railInset, ToxiVisualSystem.TOP_INSET", "PrismNavigationDock.contentBottomInset(this)", "navigationController.isDockVisible()", "navigationController.isImeVisible()"]:
+for token in ["content.setPadding(contentLeftInset + railInset, 0, contentRightInset, 0)", "PrismNavigationDock.contentBottomInset(this)", "navigationController.isDockVisible()", "navigationController.isImeVisible()", "scroll.setClipToPadding(false)"]:
     if token not in main_activity:
         raise SystemExit(f"Overlay safe-area layout is missing: {token}")
 for token in ["categoryCard(a, names[index]", "Visual library", "Motion library", "Sound library",
@@ -245,7 +245,7 @@ for token in ["categoryCard(a, names[index]", "Visual library", "Motion library"
               "themeCategoryArtworks(ToxiVisualSystem.THEME_INDEX)", "home_category_onepiece_images", "home_category_naruto_images",
               "home_category_demon_images", "home_category_dragonball_images", "home_category_aot_images",
               "setCategoryArtwork(a, artwork, artworkResource)", "BitmapFactory.Options bounds", "bounds.inJustDecodeBounds = true", "decode.inSampleSize = sample",
-              "ImageView.ScaleType.CENTER_CROP", "artwork.setAlpha(1f)", "setAdjustViewBounds(false)",
+              "ImageView.ScaleType.FIT_CENTER", "artwork.setAlpha(1f)", "setAdjustViewBounds(false)",
               "05 CHANNELS", "\"Audio\"", "dp(a, 116)"]:
     if token not in home:
         raise SystemExit(f"Reference homepage composition is missing: {token}")
@@ -259,7 +259,7 @@ if "poster.setScaleType(ImageView.ScaleType.FIT_CENTER)" not in screen or "Gravi
     raise SystemExit("Theme posters must remain complete, undistorted portrait covers beside their names")
 if "float coverScale = Math.max(bounds.width() / (float) bitmap.getWidth()," not in home:
     raise SystemExit("Active theme wallpaper must cover the complete screen bounds")
-if "ImageView.ScaleType.CENTER_CROP" not in home or "poster.setScaleType(ImageView.ScaleType.FIT_CENTER)" not in screen:
+if "ImageView.ScaleType.FIT_CENTER" not in home or "poster.setScaleType(ImageView.ScaleType.FIT_CENTER)" not in screen:
     raise SystemExit("Theme and category artwork must preserve the complete source aspect ratio")
 if "ToxiThemeIdentityView.create(a, 248" in home:
     raise SystemExit("Home must not reserve a separate anime identity banner")
@@ -277,16 +277,16 @@ if "private final int fixedHeightPx" not in identity_view or "setMeasuredDimensi
     raise SystemExit("Anime identity poster must be constrained to its designed banner height in wrap-content screens")
 if "toolsScroll.setClipToPadding(true)" not in main_activity:
     raise SystemExit("Tools cards must be clipped to the bottom dock safe area")
-if "lv.setClipToPadding(true)" not in browser:
-    raise SystemExit("File rows must be clipped to the bottom dock safe area")
-if "Color.argb(26, Color.red(BACKGROUND)" not in home or "Color.argb(14, Color.red(PANEL)" not in home:
+if "lv.setClipToPadding(false)" not in browser or "bottomClearance + ToxiVisualSystem.dp(8)" not in browser:
+    raise SystemExit("File rows must draw under the transparent dock and retain scroll clearance")
+if "Color.argb(8, Color.red(BACKGROUND)" not in home or "Color.argb(4, Color.red(PANEL)" not in home:
     raise SystemExit("Navigation dock surface must remain visually transparent")
 if "PrismNavigationDock.contentStartInset(this)" not in main_activity or "static int contentStartInset(MainActivity activity)" not in navigation:
     raise SystemExit("Expanded navigation rail must reserve its own non-overlapping content edge")
 if "activity.applyInsets();" not in (JAVA / "MainNavigationController.java").read_text(encoding="utf-8"):
     raise SystemExit("Dock visibility changes must immediately resize the active content viewport")
-if "content.setPadding(contentLeftInset + railInset, ToxiVisualSystem.TOP_INSET" not in main_activity or "Parent viewport already excludes the dock" not in browser:
-    raise SystemExit("All destinations must use the parent viewport reservation instead of per-list dock padding")
+if "content.setPadding(contentLeftInset + railInset, 0, contentRightInset, 0)" not in main_activity or "applyScrollOverlayInsets(homeScroll, bottomClearance)" not in main_activity or "setPadding(0, ToxiVisualSystem.TOP_INSET, 0, 0)" not in browser:
+    raise SystemExit("All destinations must use full-height edge-to-edge scrolling with independent top and dock clearance")
 theme_screen = (JAVA / "ThemeScreenController.java").read_text(encoding="utf-8")
 for token in ["ToxiVisualSystem.THEME_NAMES", "ToxiVisualSystem.applyTheme", "activity.recolor()"]:
     if token not in theme_screen and token not in settings:
@@ -308,7 +308,7 @@ print("ToxiFiles visual replacement audit passed: ten themes, five curated WebP 
 # Dock and overlay safe-area regression contracts.
 main_activity_source = (JAVA / "MainActivity.java").read_text(encoding="utf-8")
 dock_source = (JAVA / "PrismNavigationDock.java").read_text(encoding="utf-8")
-if "content.setPadding(contentLeftInset + railInset, ToxiVisualSystem.TOP_INSET" not in main_activity_source or "ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.dp(12)" not in main_activity_source:
+if "content.setPadding(contentLeftInset + railInset, 0, contentRightInset, 0)" not in main_activity_source or "ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.dp(12)" not in main_activity_source or "applyScrollOverlayInsets(aboutScroll, bottomClearance)" not in main_activity_source:
     raise SystemExit("Every screen and overlay must reserve the correct system-safe content viewport")
 if ".withEndAction(() ->" not in dock_source or "if (!imeVisible && surface.getVisibility() == View.VISIBLE)" not in dock_source:
     raise SystemExit("Dock must reset its translated state after the IME hide animation")
