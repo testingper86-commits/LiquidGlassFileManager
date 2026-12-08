@@ -204,7 +204,7 @@ if "Everything\\nin its element." in home or "A calm, precise view of the conten
     raise SystemExit("Home must not render the removed hero headline or descriptor")
 for token in ["homeCompactTier(int screenHeightDp)", "homeCategoryCardHeightDp(int screenHeightDp)",
               "homeStoragePaddingDp(int screenHeightDp)", "homeOtherCardHeightDp(int screenHeightDp)",
-              "homeCategoryIconSizeDp(a.getResources().getConfiguration().screenHeightDp)",
+              "homeCategoryIconSizeDp(homeHeight)",
               "homeCategoryCardHeightDp(a.getResources().getConfiguration().screenHeightDp)"]:
     if token not in home:
         raise SystemExit(f"Single-screen Home responsive layout contract is missing: {token}")
