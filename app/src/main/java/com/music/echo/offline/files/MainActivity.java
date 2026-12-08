@@ -322,8 +322,7 @@ public class MainActivity extends ComponentActivity {
                 || scroll.getPaddingLeft() != 0 || scroll.getPaddingRight() != 0) {
             scroll.setPadding(0, safeTop, 0, safeBottom);
         }
-        // The shared vertical-scroll configuration owns the same clipping policy everywhere.
-        scroll.setClipToPadding(true);
+        // Clipping is configured once by configureVerticalScroll for every destination.
         scroll.setClipChildren(false);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setFillViewport(true);

@@ -289,8 +289,6 @@ if "scroll.setClipToPadding(true)" not in main_activity.split("private void appl
     raise SystemExit("Every vertical destination must use the shared clipped safe viewport")
 if "scroll.setClipToPadding(true)" not in main_activity.split("private void configureVerticalScroll", 1)[1].split("private void applyScrollOverlayInsets", 1)[0]:
     raise SystemExit("Vertical scroll configuration must enforce dock-safe clipping")
-
-    raise SystemExit("Tools cards must be clipped to the bottom dock safe area")
 if "scroll.setClipToPadding(false)" in main_activity.split("private void applyScrollOverlayInsets", 1)[1].split("void applyInsets", 1)[0]:
     raise SystemExit("Shared inset updates must preserve each section's configured clipping policy")
 if "lv.setClipToPadding(false)" not in browser or "bottomClearance + ToxiVisualSystem.dp(8)" not in browser:
