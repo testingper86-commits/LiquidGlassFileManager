@@ -220,7 +220,7 @@ final class NebulaHomeView {
             for (int col = 0; col < rowItems; col++) {
                 final int index = row * columns + col;
                 LinearLayout item = categoryCard(a, names[index], glyphs[index], accents[index], cardArtworks[index], index);
-                item.setContentDescription(names[index] + ". " + details[index] + ". Open category.");
+                item.setContentDescription(names[index] + ". Open category.");
                 item.setFocusable(true);
                 item.setOnClickListener(v -> {
                     ToxiVisualSystem.feedback(v);
@@ -442,9 +442,8 @@ final class NebulaHomeView {
         int quickIconSize = quickHeight - quickPadding * 2;
         iconWell.getLayoutParams().width = dp(a, quickIconSize);
         iconWell.getLayoutParams().height = dp(a, quickIconSize);
-        // Use the otherwise-empty lower Home viewport to position this final shortcut
-        // close to the dock. The flexible space belongs ABOVE the card, never below it:
-        // this keeps the dock-to-card gap compact without adding content or scroll range.
+        // Keep a small fixed separation before the final shortcut. Stretching this spacer
+        // to consume the remaining viewport creates the excessive gap above the dock.
         View quickAccessSpacer = new View(a);
         quickAccessSpacer.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         LinearLayout.LayoutParams spacerParams = new LinearLayout.LayoutParams(-1, 0);
@@ -457,8 +456,9 @@ final class NebulaHomeView {
             if (cardLayout instanceof LinearLayout.LayoutParams) {
                 bottomMargin = ((LinearLayout.LayoutParams) cardLayout).bottomMargin;
             }
-            int targetHeight = Math.max(0, host.getHeight() - card.getTop()
+            int availableHeight = Math.max(0, host.getHeight() - card.getTop()
                     - card.getHeight() - bottomMargin - host.getPaddingBottom());
+            int targetHeight = Math.min(availableHeight, dp(a, 8));
             ViewGroup.LayoutParams spacerLayout = quickAccessSpacer.getLayoutParams();
             if (spacerLayout.height != targetHeight) {
                 spacerLayout.height = targetHeight;

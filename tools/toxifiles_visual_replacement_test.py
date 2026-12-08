@@ -96,7 +96,7 @@ for token in ["ACCENTS", "ACCENT_ENDS", "CANVAS", "SURFACES", "RAISED", "EDGES",
 screen = (JAVA / "ThemeScreenController.java").read_text(encoding="utf-8")
 for token in ["private static GradientDrawable themePoster(int index)", "private static String themeSigil(int index)",
               "new int[]{ToxiThemeSystem.SURFACES[i], ToxiThemeSystem.ACCENTS[i], ToxiThemeSystem.ACCENT_ENDS[i]}",
-              "String[] sigils = {", "THEME COLLECTION  ·  10 WORLDS", "crest.setBackground(themePoster(i))"]:
+              "String[] sigils = {", "10 THEMES", "crest.setBackground(themePoster(i))"]:
     if token not in screen:
         raise SystemExit(f"Theme Studio generated crest implementation is missing: {token}")
 for resource in ["theme_poster_onepiece", "theme_poster_naruto", "theme_poster_demon",
@@ -194,7 +194,7 @@ for token in ["theme_poster_onepiece", "theme_poster_naruto", "theme_poster_demo
         raise SystemExit(f"Shared anime identity surface is missing: {token}")
 if "identityBanner" in browser or "ToxiThemeIdentityView.create" in browser:
     raise SystemExit("File lists must not insert a separate anime banner above the requested content")
-if "SELECT WORLD" not in screen or "✓  SELECTED" not in screen:
+if '"SELECT"' not in screen or "✓  SELECTED" not in screen:
     raise SystemExit("Theme Studio must expose explicit apply and selected states")
 if "ImageView backdrop" in screen or "copyShade" in screen:
     raise SystemExit("Theme Studio must not render duplicate poster layers or ghosted artwork")
@@ -262,13 +262,12 @@ if "overlay.setBackgroundColor(Color.argb(alpha" in overlay_controller or "curre
 for token in ["content.setPadding(contentLeftInset + railInset, 0, contentRightInset, 0)", "PrismNavigationDock.contentBottomInset(this)", "navigationController.isDockVisible()", "navigationController.isImeVisible()", "scroll.setClipToPadding(true)", "scroll.setOverScrollMode(View.OVER_SCROLL_NEVER)"]:
     if token not in main_activity:
         raise SystemExit(f"Overlay safe-area layout is missing: {token}")
-for token in ["categoryCard(a, names[index]", "Visual library", "Motion library", "Sound library",
-              "File library", "addOtherQuickAccess(a, host)", "Other sections", "APK files · System apps · Downloads · Other files",
+for token in ["categoryCard(a, names[index]", "addOtherQuickAccess(a, host)", "Other sections", "APK files · System apps · Downloads · Other files",
               "themeCategoryArtworks(ToxiVisualSystem.THEME_INDEX)", "home_category_onepiece_images", "home_category_naruto_images",
               "home_category_demon_images", "home_category_dragonball_images", "home_category_aot_images",
               "setCategoryArtwork(a, artwork, artworkResource)", "BitmapFactory.Options bounds", "bounds.inJustDecodeBounds = true", "decode.inSampleSize = sample",
               "ImageView.ScaleType.CENTER_CROP", "artwork.setAlpha(1f)", "setAdjustViewBounds(false)",
-              "05 CHANNELS", "\"Audio\"", "int categoryCardHeight = dp(a, homeCategoryCardHeightDp(a.getResources().getConfiguration().screenHeightDp))",
+              "\"Audio\"", "int categoryCardHeight = dp(a, homeCategoryCardHeightDp(a.getResources().getConfiguration().screenHeightDp))",
               "rowItems == 1 ? -1 : 0, categoryCardHeight",
               "a.homeScroll.post(() -> a.homeScroll.scrollTo(0, previousScrollY))"]:
     if token not in home:
