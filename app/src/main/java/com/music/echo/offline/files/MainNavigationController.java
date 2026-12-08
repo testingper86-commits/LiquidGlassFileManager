@@ -10,6 +10,7 @@ final class MainNavigationController {
     private final MainActivity activity;
     private PrismNavigationDock navigationBar;
     private boolean imeVisible;
+    private boolean dockVisible = true;
 
     MainNavigationController(MainActivity activity) {
         if (activity == null) throw new IllegalArgumentException("activity must not be null");
@@ -57,10 +58,12 @@ final class MainNavigationController {
     }
     void syncVisibility(boolean selecting) {
         if (navigationBar == null) return;
-        navigationBar.setVisible(activity.currentOverlay() == null && !selecting);
+        dockVisible = activity.currentOverlay() == null && !selecting;
+        navigationBar.setVisible(dockVisible);
         activity.applyInsets();
     }
     boolean isImeVisible() { return imeVisible; }
+    boolean isDockVisible() { return dockVisible; }
     void applyBottomInset() { if (navigationBar != null) { navigationBar.applyBottomInset(); navigationBar.setImeVisible(imeVisible); } }
     void setImeVisible(boolean visible) { imeVisible = visible; if (navigationBar != null) navigationBar.setImeVisible(visible); }
     void moveHighlight(int index) { if (navigationBar != null) navigationBar.moveHighlight(index); }

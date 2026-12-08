@@ -311,7 +311,7 @@ public class MainActivity extends ComponentActivity {
     void applyInsets() {
         // Keep the wallpaper edge-to-edge while constraining every screen to a safe viewport.
         boolean imeVisible = navigationController != null && navigationController.isImeVisible();
-        boolean dockVisible = currentOverlay() == null && !imeVisible;
+        boolean dockVisible = navigationController != null && navigationController.isDockVisible() && !imeVisible;
         int railInset = dockVisible ? PrismNavigationDock.contentStartInset(this) : 0;
         int bottomInset = imeVisible
                 ? ToxiVisualSystem.IME_INSET + ToxiVisualSystem.dp(12)
