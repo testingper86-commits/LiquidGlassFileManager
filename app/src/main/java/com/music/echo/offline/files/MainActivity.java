@@ -86,6 +86,8 @@ public class MainActivity extends ComponentActivity {
     final ClipboardController clipboard = new ClipboardController();
 
     FrameLayout root, content;
+    private int contentLeftInset;
+    private int contentRightInset;
     BgView bg;
     ScrollView homeScroll, toolsScroll, settingsScroll, aboutScroll, recycleScroll, vaultScroll, themeScroll;
     View homeScrollFooter;
@@ -265,10 +267,14 @@ public class MainActivity extends ComponentActivity {
                 android.graphics.Insets navigation = insets.getInsets(WindowInsets.Type.navigationBars() | WindowInsets.Type.displayCutout());
                 android.graphics.Insets ime = insets.getInsets(WindowInsets.Type.ime());
                 ToxiVisualSystem.TOP_INSET = in.top;
+                contentLeftInset = Math.max(0, in.left);
+                contentRightInset = Math.max(0, in.right);
                 ToxiVisualSystem.BOTTOM_INSET = Math.max(navigation.bottom, 0);
                 ToxiVisualSystem.IME_INSET = ime.bottom;
             } else {
                 ToxiVisualSystem.TOP_INSET = insets.getSystemWindowInsetTop();
+                contentLeftInset = insets.getSystemWindowInsetLeft();
+                contentRightInset = insets.getSystemWindowInsetRight();
                 ToxiVisualSystem.BOTTOM_INSET = insets.getSystemWindowInsetBottom();
                 ToxiVisualSystem.IME_INSET = 0;
             }
@@ -303,31 +309,30 @@ public class MainActivity extends ComponentActivity {
     }
 
     void applyInsets() {
-        // Apply each system inset exactly once: content owns top/cutout; the dock owns bottom bars.
-        content.setPadding(0, ToxiVisualSystem.TOP_INSET, 0, 0);
+        // Keep the wallpaper edge-to-edge while constraining every screen to a safe viewport.
+        boolean imeVisible = navigationController != null && navigationController.isImeVisible();
+        boolean dockVisible = currentOverlay() == null && !imeVisible;
+        int railInset = dockVisible ? PrismNavigationDock.contentStartInset(this) : 0;
+        int bottomInset = imeVisible
+                ? ToxiVisualSystem.IME_INSET + ToxiVisualSystem.dp(12)
+                : dockVisible ? PrismNavigationDock.contentBottomInset(this)
+                : ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.dp(12);
+        content.setPadding(contentLeftInset + railInset, ToxiVisualSystem.TOP_INSET,
+                contentRightInset, bottomInset);
         navigationController.applyBottomInset();
         FrameLayout.LayoutParams bp = (FrameLayout.LayoutParams) busyTv.getLayoutParams();
         bp.topMargin = ToxiVisualSystem.TOP_INSET + ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8));
         busyTv.setLayoutParams(bp);
-        // Keep the final home cards fully reachable above the floating dock and gesture bar.
-        homeScroll.setPadding(0, 0, 0, PrismNavigationDock.contentBottomInset(this)
-                + ToxiVisualSystem.IME_INSET);
-        homeScroll.setFillViewport(true);
-        homeScroll.setVerticalScrollBarEnabled(false);
-        homeScroll.setNestedScrollingEnabled(false);
-        // Reserve enough scrollable space for the bottom navigation and system gesture area.
-        settingsScroll.setPadding(0, 0, 0, PrismNavigationDock.contentBottomInset(this)
-                + ToxiVisualSystem.IME_INSET);
-        if (toolsScroll != null) toolsScroll.setPadding(0, 0, 0, PrismNavigationDock.contentBottomInset(this)
-                + ToxiVisualSystem.IME_INSET);
-        int overlaySafeBottom = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(128))
-                + ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.IME_INSET;
-        aboutScroll.setPadding(0, 0, 0, overlaySafeBottom);
-        recycleScroll.setPadding(0, 0, 0, overlaySafeBottom);
-        vaultScroll.setPadding(0, 0, 0, overlaySafeBottom);
-        dupScroll.setPadding(0, 0, 0, overlaySafeBottom);
-        themeScroll.setPadding(0, 0, 0, ToxiVisualSystem.dp(20)
-                + ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.IME_INSET);
+
+        // The parent viewport reserves dock/system space once; child scroll views do not.
+        homeScroll.setPadding(0, 0, 0, 0);
+        settingsScroll.setPadding(0, 0, 0, 0);
+        if (toolsScroll != null) toolsScroll.setPadding(0, 0, 0, 0);
+        aboutScroll.setPadding(0, 0, 0, 0);
+        recycleScroll.setPadding(0, 0, 0, 0);
+        vaultScroll.setPadding(0, 0, 0, 0);
+        dupScroll.setPadding(0, 0, 0, 0);
+        themeScroll.setPadding(0, 0, 0, 0);
         filesView.applyInsets(); favView.applyInsets(); listView.applyInsets();
     }
 

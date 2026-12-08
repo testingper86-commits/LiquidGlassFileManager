@@ -98,9 +98,8 @@ final class NebulaHomeView {
                 - (ToxiVisualSystem.TOP_INSET + ToxiVisualSystem.BOTTOM_INSET) / density
                 - 102f;
         float compact = Math.max(0.68f, Math.min(1f, (viewportDp - 360f) / 420f));
-        // Reserve the actual dock footprint so the last home card can scroll completely clear.
-        a.homeScroll.setPadding(0, 0, 0, PrismNavigationDock.contentBottomInset(a)
-                + ToxiVisualSystem.IME_INSET);
+        // The parent content viewport already reserves the dock and system bars.
+        a.homeScroll.setPadding(0, 0, 0, 0);
         a.homeScroll.setClipToPadding(true);
         host.setPadding(dp(a, 16), dp(a, Math.round(10f * compact)), dp(a, 16), 0);
         a.homeScroll.setBackgroundColor(Color.TRANSPARENT);
@@ -274,7 +273,7 @@ final class NebulaHomeView {
     private static final class FocusedArtworkView extends AppCompatImageView {
         FocusedArtworkView(MainActivity context, int categoryIndex) {
             super(context);
-            setScaleType(ImageView.ScaleType.FIT_CENTER);
+            setScaleType(ImageView.ScaleType.CENTER_CROP);
             setAdjustViewBounds(false);
         }
     }
@@ -288,8 +287,8 @@ final class NebulaHomeView {
 
         FocusedArtworkView artwork = new FocusedArtworkView(a, categoryIndex);
         setCategoryArtwork(a, artwork, artworkResource);
-        artwork.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        // Show the complete source cover at its original aspect ratio; never crop or stretch.
+        artwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        // Fill each rounded cover card edge-to-edge without distorting the source image.
         artwork.setAlpha(1f);
         artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         card.addView(artwork, new FrameLayout.LayoutParams(-1, -1));
@@ -363,7 +362,7 @@ final class NebulaHomeView {
         int posterResource = themeArtwork();
         if (posterResource == 0) artwork.setImageDrawable(new ThemeWallpaperDrawable(a));
         else artwork.setImageResource(posterResource);
-        artwork.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        artwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
         artwork.setAlpha(1f);
         artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         card.addView(artwork, new FrameLayout.LayoutParams(-1, -1));
@@ -863,9 +862,10 @@ final class NebulaHomeView {
 
     static GradientDrawable navigationSurface() {
         syncPalette();
-        int top = Color.argb(150, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
-        int bottom = Color.argb(112, Color.red(PANEL), Color.green(PANEL), Color.blue(PANEL));
-        int edge = Color.argb(138, Color.red(BORDER), Color.green(BORDER), Color.blue(BORDER));
+        // Transparent glass keeps the wallpaper visible through the dock.
+        int top = Color.argb(26, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
+        int bottom = Color.argb(14, Color.red(PANEL), Color.green(PANEL), Color.blue(PANEL));
+        int edge = Color.argb(92, Color.red(BORDER), Color.green(BORDER), Color.blue(BORDER));
         GradientDrawable glass = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{top, bottom});
         glass.setCornerRadius(ToxiVisualSystem.dp(ToxiThemeEngine.radius(25)));

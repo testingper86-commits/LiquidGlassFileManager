@@ -146,8 +146,7 @@ final class BrowserView extends FrameLayout {
         // Clip rows to the reserved dock inset so the last visible row cannot sit beneath navigation.
         lv.setClipToPadding(true);
         lv.setPadding(0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(4)), 0,
-                overlay ? ToxiVisualSystem.dp(16) + ToxiVisualSystem.BOTTOM_INSET
-                        : PrismNavigationDock.contentBottomInset(a) + ToxiVisualSystem.IME_INSET);
+                ToxiVisualSystem.dp(8));
         lv.setVerticalScrollBarEnabled(false);
         lv.setSelector(new ColorDrawable(Color.TRANSPARENT));
         lv.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
@@ -244,7 +243,7 @@ final class BrowserView extends FrameLayout {
         selBar.addView(selBtn(ToxiIcons.MORE, "More", this::selMore));
         FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(-1, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(68)), Gravity.BOTTOM);
         bl.setMargins(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(16)), 0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(16)),
-                ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)) + ToxiVisualSystem.BOTTOM_INSET);
+                ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)));
         addView(selBar, bl);
 
         pasteBtn = ToxiVisualSystem.text(a, "Paste here", 14, ToxiVisualSystem.TEXT_PRIMARY, true);
@@ -255,7 +254,7 @@ final class BrowserView extends FrameLayout {
         pasteBtn.setOnClickListener(v -> paste());
         FrameLayout.LayoutParams pb = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END);
         pb.setMargins(0, 0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(20)),
-                ToxiVisualSystem.dp(ToxiThemeEngine.spacing(100)) + ToxiVisualSystem.BOTTOM_INSET);
+                ToxiVisualSystem.dp(ToxiThemeEngine.spacing(16)));
         addView(pasteBtn, pb);
 
         updateHeader();
@@ -280,14 +279,13 @@ final class BrowserView extends FrameLayout {
     }
 
     void applyInsets() {
-        lv.setPadding(0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(4)), 0,
-                overlay ? ToxiVisualSystem.dp(16) + ToxiVisualSystem.BOTTOM_INSET
-                        : PrismNavigationDock.contentBottomInset(a) + ToxiVisualSystem.IME_INSET);
+        // Parent viewport already excludes the dock, system bars and display cutout.
+        lv.setPadding(0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(4)), 0, ToxiVisualSystem.dp(8));
         FrameLayout.LayoutParams selectionParams = (FrameLayout.LayoutParams) selBar.getLayoutParams();
-        selectionParams.bottomMargin = ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12));
+        selectionParams.bottomMargin = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12));
         selBar.setLayoutParams(selectionParams);
         FrameLayout.LayoutParams pasteParams = (FrameLayout.LayoutParams) pasteBtn.getLayoutParams();
-        pasteParams.bottomMargin = ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.dp(ToxiThemeEngine.spacing(100));
+        pasteParams.bottomMargin = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(16));
         pasteBtn.setLayoutParams(pasteParams);
     }
 

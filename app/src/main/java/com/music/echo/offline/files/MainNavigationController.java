@@ -56,8 +56,11 @@ final class MainNavigationController {
         activity.finish();
     }
     void syncVisibility(boolean selecting) {
-        if (navigationBar != null) navigationBar.setVisible(activity.currentOverlay() == null && !selecting);
+        if (navigationBar == null) return;
+        navigationBar.setVisible(activity.currentOverlay() == null && !selecting);
+        activity.applyInsets();
     }
+    boolean isImeVisible() { return imeVisible; }
     void applyBottomInset() { if (navigationBar != null) { navigationBar.applyBottomInset(); navigationBar.setImeVisible(imeVisible); } }
     void setImeVisible(boolean visible) { imeVisible = visible; if (navigationBar != null) navigationBar.setImeVisible(visible); }
     void moveHighlight(int index) { if (navigationBar != null) navigationBar.moveHighlight(index); }

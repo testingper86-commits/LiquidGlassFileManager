@@ -184,12 +184,18 @@ final class PrismNavigationDock {
                 + NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(DOCK_BOTTOM_GAP_DP));
     }
 
-    /** Bottom clearance for independently scrolling content under the floating dock. */
+    /** Reserve the dock footprint in the parent viewport, not inside each child scroll view. */
     static int contentBottomInset(MainActivity activity) {
         int dockHeight = NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(DOCK_HEIGHT_DP));
         int dockMargin = Math.max(ToxiVisualSystem.BOTTOM_INSET, NebulaHomeView.dp(activity, 6))
                 + NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(DOCK_BOTTOM_GAP_DP));
         return dockHeight + dockMargin + NebulaHomeView.dp(activity, 12);
+    }
+
+    /** Reserve the expanded navigation rail on wide displays. */
+    static int contentStartInset(MainActivity activity) {
+        if (activity.getResources().getConfiguration().screenWidthDp < 700) return 0;
+        return NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(100));
     }
 
     void applyBottomInset() {
