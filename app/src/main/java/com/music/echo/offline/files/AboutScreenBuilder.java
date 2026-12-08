@@ -28,7 +28,8 @@ final class AboutScreenBuilder {
     static void populate(Activity activity, LinearLayout about, Runnable onBack, String fallbackVersionName) {
         new AboutScreenBuilder(activity, about, onBack).build();
     }
-    private int dp(float value) { return ToxiVisualSystem.dp(ToxiThemeEngine.spacing(value)); }
+    private static final float CONTENT_SCALE = 1.16f;
+    private int dp(float value) { return ToxiVisualSystem.dp(ToxiThemeEngine.spacing(value * CONTENT_SCALE)); }
     private LinearLayout.LayoutParams lp(int w, int h, int l, int t, int r, int b) {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(w, h);
         p.setMargins(dp(l), dp(t), dp(r), dp(b)); return p;
@@ -112,7 +113,7 @@ final class AboutScreenBuilder {
         int tint=accent?Color.argb(ToxiVisualSystem.LIGHT_MODE?24:54,Color.red(ToxiVisualSystem.ACCENT),Color.green(ToxiVisualSystem.ACCENT),Color.blue(ToxiVisualSystem.ACCENT)):Color.argb(ToxiVisualSystem.LIGHT_MODE?18:38,255,255,255);
         GradientDrawable d=new GradientDrawable(); d.setColor(tint); d.setCornerRadius(dp(radius)); d.setStroke(dp(1),ToxiVisualSystem.EDGE_STROKE); return d;
     }
-    private TextView txt(String value,float size,int color,boolean bold) { TextView v=ToxiVisualSystem.text(activity,value,size,color,bold); v.setIncludeFontPadding(false); return v; }
+    private TextView txt(String value,float size,int color,boolean bold) { TextView v=ToxiVisualSystem.text(activity,value,size * 1.10f,color,bold); v.setIncludeFontPadding(false); return v; }
     private void open(String destination) {
         Uri uri=Uri.parse(destination); String scheme=uri.getScheme();
         boolean web="https".equalsIgnoreCase(scheme)&&uri.getHost()!=null;

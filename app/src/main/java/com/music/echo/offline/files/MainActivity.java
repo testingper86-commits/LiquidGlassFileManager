@@ -308,31 +308,45 @@ public class MainActivity extends ComponentActivity {
         scroll.setNestedScrollingEnabled(false);
     }
 
+    private void applyScrollOverlayInsets(ScrollView scroll, int bottomClearance) {
+        if (scroll == null) return;
+        // Scroll content starts below the status/cutout area, but can draw into that
+        // transparent padding while scrolling. The bottom padding creates enough range
+        // to move the final item fully above the floating dock without shrinking the page.
+        scroll.setPadding(0, ToxiVisualSystem.TOP_INSET, 0, Math.max(0, bottomClearance));
+        scroll.setClipToPadding(false);
+        scroll.setClipChildren(false);
+    }
+
     void applyInsets() {
-        // Keep the wallpaper edge-to-edge while constraining every screen to a safe viewport.
         boolean imeVisible = navigationController != null && navigationController.isImeVisible();
         boolean dockVisible = navigationController != null && navigationController.isDockVisible() && !imeVisible;
         int railInset = dockVisible ? PrismNavigationDock.contentStartInset(this) : 0;
-        int bottomInset = imeVisible
-                ? ToxiVisualSystem.IME_INSET + ToxiVisualSystem.dp(12)
-                : dockVisible ? PrismNavigationDock.contentBottomInset(this)
-                : ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.dp(12);
-        content.setPadding(contentLeftInset + railInset, ToxiVisualSystem.TOP_INSET,
-                contentRightInset, bottomInset);
+        int systemBottom = imeVisible ? ToxiVisualSystem.IME_INSET : ToxiVisualSystem.BOTTOM_INSET;
+
+        // Keep the entire content canvas full-height. Only hardware cutouts and system
+        // navigation/IME are reserved here; the floating dock stays above scrolling content.
+        content.setPadding(contentLeftInset + railInset, 0, contentRightInset, Math.max(0, systemBottom));
+        content.setClipChildren(false);
+        content.setClipToPadding(false);
         navigationController.applyBottomInset();
+
         FrameLayout.LayoutParams bp = (FrameLayout.LayoutParams) busyTv.getLayoutParams();
         bp.topMargin = ToxiVisualSystem.TOP_INSET + ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8));
         busyTv.setLayoutParams(bp);
 
-        // The parent viewport reserves dock/system space once; child scroll views do not.
-        homeScroll.setPadding(0, 0, 0, 0);
-        settingsScroll.setPadding(0, 0, 0, 0);
-        if (toolsScroll != null) toolsScroll.setPadding(0, 0, 0, 0);
-        aboutScroll.setPadding(0, 0, 0, 0);
-        recycleScroll.setPadding(0, 0, 0, 0);
-        vaultScroll.setPadding(0, 0, 0, 0);
-        dupScroll.setPadding(0, 0, 0, 0);
-        themeScroll.setPadding(0, 0, 0, 0);
+        int bottomClearance = imeVisible
+                ? ToxiVisualSystem.IME_INSET + ToxiVisualSystem.dp(12)
+                : dockVisible ? PrismNavigationDock.contentBottomInset(this)
+                : ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.dp(12);
+        applyScrollOverlayInsets(homeScroll, bottomClearance);
+        applyScrollOverlayInsets(toolsScroll, bottomClearance);
+        applyScrollOverlayInsets(settingsScroll, bottomClearance);
+        applyScrollOverlayInsets(aboutScroll, bottomClearance);
+        applyScrollOverlayInsets(recycleScroll, bottomClearance);
+        applyScrollOverlayInsets(vaultScroll, bottomClearance);
+        applyScrollOverlayInsets(dupScroll, bottomClearance);
+        applyScrollOverlayInsets(themeScroll, bottomClearance);
         filesView.applyInsets(); favView.applyInsets(); listView.applyInsets();
     }
 

@@ -143,8 +143,8 @@ final class BrowserView extends FrameLayout {
         lv = new ListView(a);
         lv.setDivider(null);
         lv.setDividerHeight(0);
-        // Clip rows to the reserved dock inset so the last visible row cannot sit beneath navigation.
-        lv.setClipToPadding(true);
+        // Rows draw beneath the translucent dock; bottom inset remains scrollable.
+        lv.setClipToPadding(false);
         lv.setPadding(0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(4)), 0,
                 ToxiVisualSystem.dp(8));
         lv.setVerticalScrollBarEnabled(false);
@@ -279,8 +279,16 @@ final class BrowserView extends FrameLayout {
     }
 
     void applyInsets() {
-        // Parent viewport already excludes the dock, system bars and display cutout.
-        lv.setPadding(0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(4)), 0, ToxiVisualSystem.dp(8));
+        // BrowserView is a full-screen overlay surface: keep its header below the status
+        // area, while list rows can scroll underneath the translucent dock.
+        setPadding(0, ToxiVisualSystem.TOP_INSET, 0, 0);
+        boolean dockVisible = !overlay && a.currentOverlay() == null
+                && a.tab == 1 && !ToxiVisualSystem.IME_VISIBLE;
+        int bottomClearance = dockVisible ? PrismNavigationDock.contentBottomInset(a)
+                : ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.dp(12);
+        lv.setClipToPadding(false);
+        lv.setPadding(0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(4)), 0,
+                bottomClearance + ToxiVisualSystem.dp(8));
         FrameLayout.LayoutParams selectionParams = (FrameLayout.LayoutParams) selBar.getLayoutParams();
         selectionParams.bottomMargin = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12));
         selBar.setLayoutParams(selectionParams);

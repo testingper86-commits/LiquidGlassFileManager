@@ -273,7 +273,7 @@ final class NebulaHomeView {
     private static final class FocusedArtworkView extends AppCompatImageView {
         FocusedArtworkView(MainActivity context, int categoryIndex) {
             super(context);
-            setScaleType(ImageView.ScaleType.CENTER_CROP);
+            setScaleType(ImageView.ScaleType.FIT_CENTER);
             setAdjustViewBounds(false);
         }
     }
@@ -287,8 +287,8 @@ final class NebulaHomeView {
 
         FocusedArtworkView artwork = new FocusedArtworkView(a, categoryIndex);
         setCategoryArtwork(a, artwork, artworkResource);
-        artwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        // Fill each rounded cover card edge-to-edge without distorting the source image.
+        artwork.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        // Preserve the complete source aspect ratio; never crop or stretch cover artwork.
         artwork.setAlpha(1f);
         artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         card.addView(artwork, new FrameLayout.LayoutParams(-1, -1));
@@ -362,7 +362,7 @@ final class NebulaHomeView {
         int posterResource = themeArtwork();
         if (posterResource == 0) artwork.setImageDrawable(new ThemeWallpaperDrawable(a));
         else artwork.setImageResource(posterResource);
-        artwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        artwork.setScaleType(ImageView.ScaleType.FIT_CENTER);
         artwork.setAlpha(1f);
         artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         card.addView(artwork, new FrameLayout.LayoutParams(-1, -1));
