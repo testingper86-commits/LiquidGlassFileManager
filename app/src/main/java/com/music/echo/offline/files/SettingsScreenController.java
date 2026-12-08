@@ -54,11 +54,6 @@ final class SettingsScreenController {
         });
         activity.settings.addView(activity.section("Appearance"));
         activity.settings.addView(activity.row(ToxiIcons.PALETTE, "Theme", ToxiVisualSystem.THEME_NAMES[ToxiVisualSystem.THEME_INDEX], null, v -> activity.openThemeScreen()), activity.lpm(-1, -2, 16, 0, 16, 10));
-        activity.settings.addView(activity.switchRow(ToxiIcons.PALETTE, "Light appearance", "Use a bright, high-clarity surface palette", "light", false, () -> {
-            ToxiVisualSystem.refresh(activity);
-            activity.setTheme(ToxiVisualSystem.LIGHT_MODE ? R.style.AppTheme_Light : R.style.AppTheme);
-            activity.recolor();
-        }), activity.lpm(-1, -2, 16, 0, 16, 10));
         activity.settings.addView(activity.row(ToxiIcons.INFO, "Font style", new String[]{"System Sans", "Rounded", "Serif", "Monospace"}[ToxiVisualSystem.PREFERENCES.getInt("font_family", 0)], null, v -> activity.fontDialog()), activity.lpm(-1, -2, 16, 0, 16, 10));
 
 
@@ -66,7 +61,6 @@ final class SettingsScreenController {
         activity.settings.addView(activity.switchRow(ToxiIcons.EYE, "Show hidden files", "Files and folders starting with a dot", "hidden", false, () -> activity.filesView.reload()), activity.lpm(-1, -2, 16, 0, 16, 10));
         activity.settings.addView(activity.switchRow(ToxiIcons.OPEN, "Open files in ToxiFiles", "Built-in viewer for photos, video, audio, PDF and text", "inapp", true, null), activity.lpm(-1, -2, 16, 0, 16, 10));
         activity.settings.addView(activity.switchRow(ToxiIcons.TRASH, "Confirm before deleting", null, "confirm", true, null), activity.lpm(-1, -2, 16, 0, 16, 10));
-        activity.settings.addView(activity.row(ToxiIcons.SORT, "Default sort", null, null, v -> activity.filesView.sortDialog()), activity.lpm(-1, -2, 16, 0, 16, 10));
 
         activity.settings.addView(activity.section("Storage Access"));
         activity.settings.addView(activity.row(ToxiIcons.DATABASE, "Storage permission", activity.hasAccess() ? "Allowed · manage access" : "Not allowed · tap to fix", null, v -> {
@@ -78,7 +72,6 @@ final class SettingsScreenController {
                 activity.startActivity(manage);
             } catch (Exception e) { ToxiVisualSystem.toast(activity, "Open Android Settings > Apps > ToxiFiles > Permissions"); }
         }), activity.lpm(-1, -2, 16, 0, 16, 10));
-        activity.settings.addView(activity.row(ToxiIcons.REFRESH, "Rescan storage", "Refresh categories and search", null, v -> { Indexer.I.dirty = true; activity.startIndex(); ToxiVisualSystem.toast(activity, "Scanning\u2026"); }), activity.lpm(-1, -2, 16, 0, 16, 10));
 
         activity.settings.addView(activity.section("Recycle Bin"));
         activity.settings.addView(activity.switchRow(ToxiIcons.TRASH, "Move deleted files to Recycle Bin", "Keep deleted files here before permanent removal", "recyclebin", true, null), activity.lpm(-1, -2, 16, 0, 16, 10));
@@ -92,23 +85,11 @@ final class SettingsScreenController {
             if (ToxiVisualSystem.booleanPreference("applock_on", false) && !AppLock.hasPin(activity)) { ToxiVisualSystem.toast(activity, "Set an App Lock PIN first"); ToxiVisualSystem.setBooleanPreference("applock_on", false); activity.buildSettings(); }
         }), activity.lpm(-1, -2, 16, 0, 16, 10));
 
-        String defFolder = ToxiVisualSystem.PREFERENCES.getString("default_folder", null);
-        activity.settings.addView(activity.row(ToxiIcons.FOLDER, "Starting folder", defFolder != null ? defFolder : "Internal storage root (choose a folder in Files to set another)", null, v -> {
-            if (defFolder == null) { ToxiVisualSystem.toast(activity, "Open a folder in Files, then choose Set as default start folder from its action menu"); return; }
-            ToxiVisualSystem.dialogBuilder(activity).setTitle("Reset default folder?").setMessage("Will start from Internal storage root again.")
-                    .setNegativeButton("Cancel", null)
-                    .setPositiveButton("Reset", (d, w) -> { ToxiVisualSystem.PREFERENCES.edit().remove("default_folder").apply(); activity.buildSettings(); }).show();
-        }), activity.lpm(-1, -2, 16, 0, 16, 10));
-
 
         activity.settings.addView(activity.section("Secure Vault"));
         activity.settings.addView(activity.row(ToxiIcons.LOCK, Vault.hasPin(activity) ? "Change Vault PIN" : "Set Vault PIN", "AES-256 encrypted, key held in Android Keystore", null, v -> activity.setVaultPin()), activity.lpm(-1, -2, 16, 0, 16, 10));
         View vaultRow = activity.row(ToxiIcons.FOLDER, "Open Vault", "Checking items…", null, v -> activity.promptVaultPin());
         activity.settings.addView(vaultRow, activity.lpm(-1, -2, 16, 0, 16, 10));
-
-        activity.settings.addView(activity.section("Wi-Fi Transfer"));
-        activity.settings.addView(activity.row(ToxiIcons.WIFI, "Receive via Wi-Fi", "Both devices must be on the same Wi-Fi network", null, v -> activity.receiveViaWifi()), activity.lpm(-1, -2, 16, 0, 16, 10));
-        activity.settings.addView(activity.row(ToxiIcons.WIFI, "Send via Wi-Fi", "Select files in Files, then choose Send via Wi-Fi from the file action menu", null, v -> ToxiVisualSystem.toast(activity, "Select files in Files first, then choose Send via Wi-Fi from the file action menu")), activity.lpm(-1, -2, 16, 0, 16, 10));
 
         activity.settings.addView(activity.section("SD Card & USB Storage"));
         activity.settings.addView(activity.row(ToxiIcons.CLOUD, "Browse other storage", "Browse SD cards, USB drives or cloud documents; import files and copy files out", null, v -> activity.openOtherStorage()), activity.lpm(-1, -2, 16, 0, 16, 10));
