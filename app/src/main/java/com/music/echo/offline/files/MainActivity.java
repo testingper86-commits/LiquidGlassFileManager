@@ -61,6 +61,10 @@ import androidx.activity.ComponentActivity;
 public class MainActivity extends ComponentActivity {
     private static final class HomeViewport extends ScrollView {
         HomeViewport(Context context) { super(context); }
+        @Override public boolean onInterceptTouchEvent(android.view.MotionEvent event) {
+            // Home is a fixed, one-screen dashboard. Never steal gestures from its cards.
+            return false;
+        }
         @Override public boolean onTouchEvent(android.view.MotionEvent event) {
             return false;
         }
