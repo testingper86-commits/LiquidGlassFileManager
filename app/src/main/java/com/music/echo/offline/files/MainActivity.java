@@ -170,15 +170,12 @@ public class MainActivity extends ComponentActivity {
         // forward during a fling on Android versions using the stretch effect.
         homeScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         homeScroll.setVerticalScrollBarEnabled(false);
-        homeScroll.setClipToPadding(false);
         home = new LinearLayout(this);
         home.setOrientation(LinearLayout.VERTICAL);
         homeScroll.addView(home, new ScrollView.LayoutParams(-1, -2));
         toolsScroll = new ScrollView(this);
         configureVerticalScroll(toolsScroll);
         toolsScroll.setVerticalScrollBarEnabled(false);
-        // Tool cards must stop at the dock-safe viewport; bottom padding remains scrollable.
-        toolsScroll.setClipToPadding(true);
         toolsScroll.setFillViewport(true);
         tools = new LinearLayout(this);
         tools.setOrientation(LinearLayout.VERTICAL);
@@ -188,19 +185,15 @@ public class MainActivity extends ComponentActivity {
         settingsScroll.setVerticalScrollBarEnabled(false);
         settingsScroll.setFillViewport(true);
         settingsScroll.setBackgroundColor(Color.TRANSPARENT);
-        // Keep Settings rows inside the scroll viewport; the bottom navigation overlays the screen root.
-        settingsScroll.setClipToPadding(false);
         settings = new LinearLayout(this);
         settings.setOrientation(LinearLayout.VERTICAL);
         settingsScroll.addView(settings, new FrameLayout.LayoutParams(-1, -2));
         themeScroll = new ScrollView(this);
         configureVerticalScroll(themeScroll);
         themeScroll.setVerticalScrollBarEnabled(false);
-        themeScroll.setClipToPadding(false);
         aboutScroll = new ScrollView(this);
         configureVerticalScroll(aboutScroll);
         aboutScroll.setVerticalScrollBarEnabled(false);
-        aboutScroll.setClipToPadding(false);
         about = new LinearLayout(this);
         about.setOrientation(LinearLayout.VERTICAL);
         aboutScroll.setFillViewport(true);
@@ -208,21 +201,18 @@ public class MainActivity extends ComponentActivity {
         recycleScroll = new ScrollView(this);
         configureVerticalScroll(recycleScroll);
         recycleScroll.setVerticalScrollBarEnabled(false);
-        recycleScroll.setClipToPadding(false);
         recycle = new LinearLayout(this);
         recycle.setOrientation(LinearLayout.VERTICAL);
         recycleScroll.addView(recycle, new FrameLayout.LayoutParams(-1, -2));
         vaultScroll = new ScrollView(this);
         configureVerticalScroll(vaultScroll);
         vaultScroll.setVerticalScrollBarEnabled(false);
-        vaultScroll.setClipToPadding(false);
         vault = new LinearLayout(this);
         vault.setOrientation(LinearLayout.VERTICAL);
         vaultScroll.addView(vault, new FrameLayout.LayoutParams(-1, -2));
         dupScroll = new ScrollView(this);
         configureVerticalScroll(dupScroll);
         dupScroll.setVerticalScrollBarEnabled(false);
-        dupScroll.setClipToPadding(false);
         dup = new LinearLayout(this);
         dup.setOrientation(LinearLayout.VERTICAL);
         dupScroll.addView(dup, new FrameLayout.LayoutParams(-1, -2));
@@ -261,6 +251,12 @@ public class MainActivity extends ComponentActivity {
 
         setContentView(root);
         applySystemBarAppearance();
+        // Establish a safe first-frame baseline before Android dispatches actual insets.
+        // The WindowInsets callback below replaces these resource fallbacks with exact values.
+        ToxiVisualSystem.TOP_INSET = Math.max(ToxiVisualSystem.TOP_INSET,
+                systemInsetDimension("status_bar_height"));
+        ToxiVisualSystem.BOTTOM_INSET = Math.max(ToxiVisualSystem.BOTTOM_INSET,
+                systemInsetDimension("navigation_bar_height"));
         root.setOnApplyWindowInsetsListener((v, insets) -> {
             if (Build.VERSION.SDK_INT >= 30) {
                 android.graphics.Insets in = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
@@ -296,12 +292,18 @@ public class MainActivity extends ComponentActivity {
         ui.postDelayed(() -> crashReports.maybeOfferCrashReport(), 2200);
     }
 
+    private int systemInsetDimension(String resourceName) {
+        int resourceId = getResources().getIdentifier(resourceName, "dimen", "android");
+        return resourceId > 0 ? getResources().getDimensionPixelSize(resourceId) : 0;
+    }
+
     private void configureVerticalScroll(ScrollView scroll) {
         scroll.setFillViewport(true);
         scroll.setSmoothScrollingEnabled(true);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        scroll.setClipToPadding(false);
+        // Every destination clips content to the same system-bar and dock-safe viewport.
+        scroll.setClipToPadding(true);
         scroll.setClipChildren(false);
         scroll.setFocusable(true);
         scroll.setFocusableInTouchMode(true);
@@ -312,17 +314,16 @@ public class MainActivity extends ComponentActivity {
 
     private void applyScrollOverlayInsets(ScrollView scroll, int bottomClearance) {
         if (scroll == null) return;
-        // Scroll content starts below the status/cutout area, but can draw into that
-        // transparent padding while scrolling. The bottom padding creates enough range
-        // to move the final item fully above the floating dock without shrinking the page.
+        // System bars and the floating dock reserve a clipped safe viewport on every
+        // destination. Bottom padding remains scrollable so the final item clears the dock.
         int safeTop = Math.max(0, ToxiVisualSystem.TOP_INSET);
         int safeBottom = Math.max(0, bottomClearance);
         if (scroll.getPaddingTop() != safeTop || scroll.getPaddingBottom() != safeBottom
                 || scroll.getPaddingLeft() != 0 || scroll.getPaddingRight() != 0) {
             scroll.setPadding(0, safeTop, 0, safeBottom);
         }
-        // Preserve each destination's clipping policy: Tools clips at the dock-safe viewport,
-        // while the other pages can draw into their transparent dock clearance.
+        // The shared vertical-scroll configuration owns the same clipping policy everywhere.
+        scroll.setClipToPadding(true);
         scroll.setClipChildren(false);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setFillViewport(true);

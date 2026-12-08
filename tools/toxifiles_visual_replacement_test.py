@@ -243,7 +243,7 @@ if "activity.settings.setBackground(NebulaHomeView.wallpaper(activity))" in sett
     raise SystemExit("Settings must preserve the unified active-theme wallpaper")
 if "overlay.setBackgroundColor(Color.argb(alpha" in overlay_controller or "current.setBackgroundColor(Color.argb" in overlay_controller:
     raise SystemExit("Overlay manager must preserve section-specific character wallpapers")
-for token in ["content.setPadding(contentLeftInset + railInset, 0, contentRightInset, 0)", "PrismNavigationDock.contentBottomInset(this)", "navigationController.isDockVisible()", "navigationController.isImeVisible()", "scroll.setClipToPadding(false)", "scroll.setOverScrollMode(View.OVER_SCROLL_NEVER)"]:
+for token in ["content.setPadding(contentLeftInset + railInset, 0, contentRightInset, 0)", "PrismNavigationDock.contentBottomInset(this)", "navigationController.isDockVisible()", "navigationController.isImeVisible()", "scroll.setClipToPadding(true)", "scroll.setOverScrollMode(View.OVER_SCROLL_NEVER)"]:
     if token not in main_activity:
         raise SystemExit(f"Overlay safe-area layout is missing: {token}")
 for token in ["categoryCard(a, names[index]", "Visual library", "Motion library", "Sound library",
@@ -283,7 +283,13 @@ if any(token in creator_profile for token in ["NovaBoard", "CodeNest", "Anime Wa
     raise SystemExit("About screen must not contain unrelated projects, interests or legacy branding")
 if "private final int fixedHeightPx" not in identity_view or "setMeasuredDimension(measuredWidth, measuredHeight)" not in identity_view:
     raise SystemExit("Anime identity poster must be constrained to its designed banner height in wrap-content screens")
-if "toolsScroll.setClipToPadding(true)" not in main_activity:
+if "systemInsetDimension(\"status_bar_height\")" not in main_activity or "systemInsetDimension(\"navigation_bar_height\")" not in main_activity:
+    raise SystemExit("First-frame system-bar safe-area fallback is missing")
+if "scroll.setClipToPadding(true)" not in main_activity.split("private void applyScrollOverlayInsets", 1)[0]:
+    raise SystemExit("Every vertical destination must use the shared clipped safe viewport")
+if "scroll.setClipToPadding(true)" not in main_activity.split("private void configureVerticalScroll", 1)[1].split("private void applyScrollOverlayInsets", 1)[0]:
+    raise SystemExit("Vertical scroll configuration must enforce dock-safe clipping")
+
     raise SystemExit("Tools cards must be clipped to the bottom dock safe area")
 if "scroll.setClipToPadding(false)" in main_activity.split("private void applyScrollOverlayInsets", 1)[1].split("void applyInsets", 1)[0]:
     raise SystemExit("Shared inset updates must preserve each section's configured clipping policy")
