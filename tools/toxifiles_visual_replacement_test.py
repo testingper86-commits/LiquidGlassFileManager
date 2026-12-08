@@ -200,6 +200,16 @@ if "ImageView backdrop" in screen or "copyShade" in screen:
     raise SystemExit("Theme Studio must not render duplicate poster layers or ghosted artwork")
 if "new ThemeWallpaperDrawable(a)" not in home or "categoryGlassSurface(accent)" not in home:
     raise SystemExit("Home must use full-page active-theme artwork and theme-adaptive premium glass cards")
+if "Everything\\nin its element." in home or "A calm, precise view of the content on this device." in home:
+    raise SystemExit("Home must not render the removed hero headline or descriptor")
+for token in ["homeCompactTier(int screenHeightDp)", "homeCategoryCardHeightDp(int screenHeightDp)",
+              "homeStoragePaddingDp(int screenHeightDp)", "homeOtherCardHeightDp(int screenHeightDp)",
+              "homeCategoryIconSizeDp(a.getResources().getConfiguration().screenHeightDp)",
+              "homeCategoryCardHeightDp(a.getResources().getConfiguration().screenHeightDp)"]:
+    if token not in home:
+        raise SystemExit(f"Single-screen Home responsive layout contract is missing: {token}")
+if "homeDashboardFitsWithoutHeroCopyAndUsesThemeLockedResponsiveMetrics" not in theme_test:
+    raise SystemExit("Ten-theme single-screen Home regression test is missing")
 # All destinations must use the active theme artwork; section IDs cannot hard-code a franchise.
 if "return new ThemeWallpaperDrawable(activity, themeArtwork());" not in home:
     raise SystemExit("Every section wallpaper must resolve from the currently selected theme")

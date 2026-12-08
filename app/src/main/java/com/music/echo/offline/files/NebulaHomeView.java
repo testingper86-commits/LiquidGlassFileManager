@@ -81,6 +81,57 @@ final class NebulaHomeView {
         return new ThemeWallpaperDrawable(a);
     }
 
+    /** Screen-height tiers only compress spacing; theme identity never changes layout metrics. */
+    static int homeCompactTier(int screenHeightDp) {
+        if (screenHeightDp <= 680) return 2;
+        if (screenHeightDp <= 780) return 1;
+        return 0;
+    }
+
+    static int homeOuterVerticalPaddingDp(int screenHeightDp) {
+        return homeCompactTier(screenHeightDp) == 2 ? 5 : homeCompactTier(screenHeightDp) == 1 ? 7 : 10;
+    }
+
+    static int homeHeaderVerticalPaddingDp(int screenHeightDp) {
+        return homeCompactTier(screenHeightDp) == 2 ? 8 : homeCompactTier(screenHeightDp) == 1 ? 10 : 12;
+    }
+
+    static int homeHeaderBottomGapDp(int screenHeightDp) {
+        return homeCompactTier(screenHeightDp) == 2 ? 6 : homeCompactTier(screenHeightDp) == 1 ? 9 : 12;
+    }
+
+    static int homeCategoryCardHeightDp(int screenHeightDp) {
+        return homeCompactTier(screenHeightDp) == 2 ? 88 : homeCompactTier(screenHeightDp) == 1 ? 100 : 112;
+    }
+
+    static int homeCategoryContentPaddingDp(int screenHeightDp) {
+        return homeCompactTier(screenHeightDp) == 2 ? 8 : homeCompactTier(screenHeightDp) == 1 ? 10 : 12;
+    }
+
+    static int homeCategoryIconSizeDp(int screenHeightDp) {
+        return homeCompactTier(screenHeightDp) == 2 ? 38 : homeCompactTier(screenHeightDp) == 1 ? 42 : 46;
+    }
+
+    static int homeGridRowGapDp(int screenHeightDp) {
+        return homeCompactTier(screenHeightDp) == 2 ? 6 : homeCompactTier(screenHeightDp) == 1 ? 8 : 10;
+    }
+
+    static int homeStoragePaddingDp(int screenHeightDp) {
+        return homeCompactTier(screenHeightDp) == 2 ? 10 : homeCompactTier(screenHeightDp) == 1 ? 12 : 15;
+    }
+
+    static int homeStorageProgressTopGapDp(int screenHeightDp) {
+        return homeCompactTier(screenHeightDp) == 2 ? 7 : homeCompactTier(screenHeightDp) == 1 ? 9 : 12;
+    }
+
+    static int homeStorageProgressBottomGapDp(int screenHeightDp) {
+        return homeCompactTier(screenHeightDp) == 2 ? 5 : homeCompactTier(screenHeightDp) == 1 ? 7 : 9;
+    }
+
+    static int homeOtherCardHeightDp(int screenHeightDp) {
+        return homeCompactTier(screenHeightDp) == 2 ? 48 : homeCompactTier(screenHeightDp) == 1 ? 52 : 58;
+    }
+
     static void buildHome(MainActivity a, LinearLayout host) {
         syncPalette();
         host.removeAllViews();
@@ -98,12 +149,15 @@ final class NebulaHomeView {
         // One canonical layout grid is shared by all ten themes. Theme artwork and
         // accent colors may change; spacing, typography and card geometry never do.
         // MainActivity owns system-bar and dock scroll insets independently of this content.
-        host.setPadding(dp(a, 16), dp(a, 12), dp(a, 16), dp(a, 12));
+        int homeTier = homeCompactTier(a.getResources().getConfiguration().screenHeightDp);
+        host.setPadding(dp(a, 16), dp(a, homeOuterVerticalPaddingDp(a.getResources().getConfiguration().screenHeightDp)),
+                dp(a, 16), dp(a, homeOuterVerticalPaddingDp(a.getResources().getConfiguration().screenHeightDp)));
         a.homeScroll.setBackgroundColor(Color.TRANSPARENT);
         host.setBackgroundColor(Color.TRANSPARENT);
         LinearLayout mast = new LinearLayout(a);
         mast.setGravity(Gravity.CENTER_VERTICAL);
-        mast.setPadding(dp(a, 14), dp(a, 12), dp(a, 14), dp(a, 12));
+        mast.setPadding(dp(a, 14), dp(a, homeHeaderVerticalPaddingDp(a.getResources().getConfiguration().screenHeightDp)),
+                dp(a, 14), dp(a, homeHeaderVerticalPaddingDp(a.getResources().getConfiguration().screenHeightDp)));
         int headerBase = PANEL_ALT;
         GradientDrawable headerGlass = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 new int[]{
@@ -129,13 +183,8 @@ final class NebulaHomeView {
         live.setBackground(background(PANEL_ALT, BORDER, 18));
         live.setPadding(dp(a, 12), dp(a, 9), dp(a, 12), dp(a, 9));
         mast.addView(live);
-        host.addView(mast, margins(a, -1, -2, 0, 0, 0, 12));
-
-        TextView headline = text(a, "Everything\nin its element.", 29, TEXT, true);
-        headline.setLineSpacing(dp(a, 1), 0.98f);
-        host.addView(headline, margins(a, -1, -2, 0, 0, 0, 7));
-        TextView descriptor = text(a, "A calm, precise view of the content on this device.", 13.5f, MUTED, false);
-        host.addView(descriptor, margins(a, -1, -2, 0, 0, 0, 16));
+        host.addView(mast, margins(a, -1, -2, 0, 0, 0,
+                homeHeaderBottomGapDp(a.getResources().getConfiguration().screenHeightDp)));
 
         if (!a.hasAccess()) {
             LinearLayout access = panel(a, 22);
@@ -188,7 +237,7 @@ final class NebulaHomeView {
                 // Convert the canonical 112dp card height exactly once. The previous
                 // implementation converted an already-pixel value a second time, making
                 // cards several times taller than their row on high-density phones.
-                int categoryCardHeight = dp(a, 112);
+                int categoryCardHeight = dp(a, homeCategoryCardHeightDp(a.getResources().getConfiguration().screenHeightDp));
                 LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
                         rowItems == 1 ? -1 : 0, categoryCardHeight, rowItems == 1 ? 0f : 1f);
                 if (rowItems > 1) {
@@ -199,8 +248,8 @@ final class NebulaHomeView {
                 gridRow.addView(item, cardLp);
                 animateHomeCard(a, item, index);
             }
-            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1, dp(a, 112));
-            rowLp.bottomMargin = dp(a, 10);
+            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1, dp(a, homeCategoryCardHeightDp(a.getResources().getConfiguration().screenHeightDp)));
+            rowLp.bottomMargin = dp(a, homeGridRowGapDp(a.getResources().getConfiguration().screenHeightDp));
             host.addView(gridRow, rowLp);
         }
         addOtherQuickAccess(a, host);
@@ -299,7 +348,10 @@ final class NebulaHomeView {
         LinearLayout content = new LinearLayout(a);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setGravity(Gravity.TOP);
-        content.setPadding(dp(a, 13), dp(a, 12), dp(a, 13), dp(a, 11));
+        int homeHeight = a.getResources().getConfiguration().screenHeightDp;
+        int categoryPadding = homeCategoryContentPaddingDp(homeHeight);
+        content.setPadding(dp(a, categoryPadding), dp(a, categoryPadding),
+                dp(a, categoryPadding), dp(a, Math.max(7, categoryPadding - 1)));
         LinearLayout iconLine = new LinearLayout(a);
         iconLine.setGravity(Gravity.CENTER_VERTICAL);
         FrameLayout iconWell = new FrameLayout(a);
@@ -307,8 +359,9 @@ final class NebulaHomeView {
                 Color.argb(170, Color.red(accent), Color.green(accent), Color.blue(accent)), 14));
         Glyph icon = new Glyph(a, glyph, accent);
         iconWell.addView(icon, new FrameLayout.LayoutParams(dp(a, 27), dp(a, 27), Gravity.CENTER));
-        iconLine.addView(iconWell, new LinearLayout.LayoutParams(dp(a, 46), dp(a, 46)));
-        content.addView(iconLine, new LinearLayout.LayoutParams(-1, dp(a, 46)));
+        int categoryIconSize = homeCategoryIconSizeDp(homeHeight);
+        iconLine.addView(iconWell, new LinearLayout.LayoutParams(dp(a, categoryIconSize), dp(a, categoryIconSize)));
+        content.addView(iconLine, new LinearLayout.LayoutParams(-1, dp(a, categoryIconSize)));
         View spacer = new View(a);
         content.addView(spacer, new LinearLayout.LayoutParams(1, 0, 1f));
         LinearLayout bottomLine = new LinearLayout(a);
@@ -394,7 +447,14 @@ final class NebulaHomeView {
         card.setFocusable(true);
         card.setOnClickListener(v -> { ToxiVisualSystem.feedback(v); a.showOtherSections(); });
         ToxiVisualSystem.interactive(card);
-        host.addView(card, margins(a, -1, dp(a, 58), 0, 2, 0, 2));
+        int screenHeightDp = a.getResources().getConfiguration().screenHeightDp;
+        int quickHeight = homeOtherCardHeightDp(screenHeightDp);
+        int quickPadding = homeCompactTier(screenHeightDp) == 2 ? 7 : homeCompactTier(screenHeightDp) == 1 ? 9 : 12;
+        row.setPadding(dp(a, 15), dp(a, quickPadding), dp(a, 15), dp(a, quickPadding));
+        int quickIconSize = quickHeight - quickPadding * 2;
+        iconWell.getLayoutParams().width = dp(a, quickIconSize);
+        iconWell.getLayoutParams().height = dp(a, quickIconSize);
+        host.addView(card, margins(a, -1, dp(a, quickHeight), 0, 2, 0, 2));
     }
 
     private static int gridColumns(MainActivity a) {
@@ -573,8 +633,8 @@ final class NebulaHomeView {
         progress.setProgressBackgroundTintList(ColorStateList.valueOf(BORDER));
         progress.setIndeterminate(false);
         LinearLayout.LayoutParams progressLp = new LinearLayout.LayoutParams(-1, dp(a, 8));
-        progressLp.topMargin = dp(a, 12);
-        progressLp.bottomMargin = dp(a, 9);
+        progressLp.topMargin = dp(a, homeStorageProgressTopGapDp(a.getResources().getConfiguration().screenHeightDp));
+        progressLp.bottomMargin = dp(a, homeStorageProgressBottomGapDp(a.getResources().getConfiguration().screenHeightDp));
         card.addView(progress, progressLp);
 
         LinearLayout values = new LinearLayout(a);

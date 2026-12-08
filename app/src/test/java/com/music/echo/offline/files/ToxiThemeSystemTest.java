@@ -6,6 +6,33 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 public final class ToxiThemeSystemTest {
+    @Test public void homeDashboardFitsWithoutHeroCopyAndUsesThemeLockedResponsiveMetrics() {
+        assertEquals("The large-screen layout retains the original card geometry", 112,
+                NebulaHomeView.homeCategoryCardHeightDp(900));
+        assertEquals("Medium screens use compact category cards", 100,
+                NebulaHomeView.homeCategoryCardHeightDp(760));
+        assertEquals("Short screens use the compact category layout", 88,
+                NebulaHomeView.homeCategoryCardHeightDp(640));
+        assertEquals(58, NebulaHomeView.homeOtherCardHeightDp(900));
+        assertEquals(52, NebulaHomeView.homeOtherCardHeightDp(760));
+        assertEquals(48, NebulaHomeView.homeOtherCardHeightDp(640));
+        int[] categoryHeights = new int[10];
+        int[] storagePaddings = new int[10];
+        for (int theme = 0; theme < 10; theme++) {
+            ToxiThemeEngine.activate(theme);
+            categoryHeights[theme] = NebulaHomeView.homeCategoryCardHeightDp(640);
+            storagePaddings[theme] = NebulaHomeView.homeStoragePaddingDp(640);
+        }
+        for (int theme = 1; theme < 10; theme++) {
+            assertEquals("Home card height must not vary by theme", categoryHeights[0], categoryHeights[theme]);
+            assertEquals("Home storage spacing must not vary by theme", storagePaddings[0], storagePaddings[theme]);
+        }
+        assertEquals(2, NebulaHomeView.homeCompactTier(640));
+        assertEquals(1, NebulaHomeView.homeCompactTier(760));
+        assertEquals(0, NebulaHomeView.homeCompactTier(900));
+        ToxiThemeEngine.activate(0);
+    }
+
     @Test public void exposesAllTenRequestedThemeIdentitiesInOrder() {
         assertEquals(10, ToxiThemeSystem.NAMES.length);
         assertEquals("One Piece · Grand Voyage", ToxiThemeSystem.NAMES[0]);
