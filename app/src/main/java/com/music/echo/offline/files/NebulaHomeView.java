@@ -182,7 +182,7 @@ final class NebulaHomeView {
                 });
                 ToxiVisualSystem.interactive(item);
                 LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
-                        rowItems == 1 ? -1 : 0, dp(a, Math.round(116f * compact)), rowItems == 1 ? 0f : 1f);
+                        rowItems == 1 ? -1 : 0, dp(a, 116), rowItems == 1 ? 0f : 1f);
                 if (rowItems > 1) {
                     if (col == 0) cardLp.rightMargin = dp(a, 6);
                     else if (col == rowItems - 1) cardLp.leftMargin = dp(a, 6);
