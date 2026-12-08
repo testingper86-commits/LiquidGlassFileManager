@@ -171,9 +171,6 @@ final class NebulaHomeView {
         TextView word = text(a, "TOXIFILES", 22, TEXT, true);
         word.setLetterSpacing(0.16f);
         identity.addView(word);
-        TextView edition = text(a, "PERSONAL FILESPACE", 9.5f, MUTED, true);
-        edition.setLetterSpacing(0.15f);
-        identity.addView(edition, margins(a, -2, -2, 0, 5, 0, 0));
         mast.addView(identity, new LinearLayout.LayoutParams(0, -2, 1f));
         TextView live = text(a, "●  LOCAL", 9, LIME, true);
         live.setLetterSpacing(0.08f);
@@ -186,7 +183,7 @@ final class NebulaHomeView {
         if (!a.hasAccess()) {
             LinearLayout access = panel(a, 22);
             access.addView(text(a, "Connect your device storage", 17, TEXT, true));
-            access.addView(text(a, "Grant access to reveal your files, folders and storage intelligence.", 12, MUTED, false), margins(a, -1, -2, 0, 8, 0, 15));
+            access.addView(text(a, "Grant access to browse your files and folders.", 12, MUTED, false), margins(a, -1, -2, 0, 8, 0, 15));
             TextView grant = actionText(a, "AUTHORIZE STORAGE  ↗", LIME);
             grant.setGravity(Gravity.CENTER);
             grant.setBackground(background(PANEL_ALT, BORDER, 15));
@@ -452,6 +449,22 @@ final class NebulaHomeView {
         iconWell.getLayoutParams().width = dp(a, quickIconSize);
         iconWell.getLayoutParams().height = dp(a, quickIconSize);
         host.addView(card, margins(a, -1, dp(a, quickHeight), 0, 2, 0, 2));
+        // Fill the remaining visible Home viewport so the last section sits naturally
+        // above the navigation dock instead of leaving a dead visual gap. The spacer
+        // is recalculated after layout and does not add scroll range beyond the viewport.
+        View viewportFill = new View(a);
+        viewportFill.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams fillParams = new LinearLayout.LayoutParams(-1, 0);
+        host.addView(viewportFill, fillParams);
+        host.post(() -> {
+            int remaining = host.getHeight() - viewportFill.getTop() - host.getPaddingBottom();
+            ViewGroup.LayoutParams params = viewportFill.getLayoutParams();
+            int targetHeight = Math.max(0, remaining);
+            if (params.height != targetHeight) {
+                params.height = targetHeight;
+                viewportFill.setLayoutParams(params);
+            }
+        });
     }
 
     private static int gridColumns(MainActivity a) {
@@ -617,7 +630,6 @@ final class NebulaHomeView {
         TextView storageLabel = text(a, "STORAGE OVERVIEW", 9.5f, ICE, true);
         storageLabel.setLetterSpacing(0.06f);
         copy.addView(storageLabel);
-        copy.addView(text(a, capacity.label, 17.5f, TEXT, true), margins(a, -1, -2, 0, 5, 0, 0));
         top.addView(copy, new LinearLayout.LayoutParams(0, -2, 1f));
         TextView pct = text(a, total > 0 ? percent + "%" : "--", 27, LIME, true);
         top.addView(pct);
