@@ -186,7 +186,7 @@ final class NebulaHomeView {
                     a.openCategory(index);
                 });
                 ToxiVisualSystem.interactive(item);
-                int categoryCardHeight = Math.max(104, Math.round(116f * compact));
+                int categoryCardHeight = Math.max(dp(a, 104), Math.round(dp(a, 116) * compact));
                 LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
                         rowItems == 1 ? -1 : 0, dp(a, categoryCardHeight), rowItems == 1 ? 0f : 1f);
                 if (rowItems > 1) {
