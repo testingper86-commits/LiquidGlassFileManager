@@ -63,14 +63,14 @@ final class PrismNavigationDock {
             LinearLayout item = new LinearLayout(activity);
             item.setGravity(Gravity.CENTER);
             item.setOrientation(LinearLayout.VERTICAL);
-            item.setMinimumWidth(ToxiVisualSystem.dp(ToxiThemeEngine.touchTarget(48)));
-            item.setMinimumHeight(ToxiVisualSystem.dp(ToxiThemeEngine.touchTarget(48)));
-            item.setPadding(NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(2)), NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(2)),
-                    NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(2)), NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(2)));
+            item.setMinimumWidth(NebulaHomeView.dp(activity, 48));
+            item.setMinimumHeight(NebulaHomeView.dp(activity, 48));
+            item.setPadding(NebulaHomeView.dp(activity, 2), NebulaHomeView.dp(activity, 2),
+                    NebulaHomeView.dp(activity, 2), NebulaHomeView.dp(activity, 2));
             glyphs[i] = new NebulaHomeView.Glyph(activity, symbols[i], NebulaHomeView.TEXT);
             glyphs[i].setContentDescription(TAB_NAMES[i]);
             item.addView(glyphs[i], new LinearLayout.LayoutParams(
-                    NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(24)), NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(24))));
+                    NebulaHomeView.dp(activity, 24), NebulaHomeView.dp(activity, 24)));
             labels[i] = new TextView(activity);
             labels[i].setText(TAB_NAMES[i]);
             labels[i].setTextSize(9.5f);
@@ -78,7 +78,7 @@ final class PrismNavigationDock {
             labels[i].setTypeface(Typeface.create(ToxiVisualSystem.fontFamily(), Typeface.BOLD));
             labels[i].setTextColor(ToxiVisualSystem.TEXT_SECONDARY);
             LinearLayout.LayoutParams label = new LinearLayout.LayoutParams(-2, -2);
-            label.topMargin = NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(5));
+            label.topMargin = NebulaHomeView.dp(activity, 5);
             item.addView(labels[i], label);
             item.setContentDescription(TAB_NAMES[i]);
             item.setFocusable(true);
@@ -123,7 +123,7 @@ final class PrismNavigationDock {
         tabGroup.setOrientation(rail ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         tabGroup.setGravity(Gravity.CENTER);
         tabGroup.setBaselineAligned(false);
-        int inset = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(6));
+        int inset = ToxiVisualSystem.dp(6);
         surface.setPadding(inset, inset, inset, inset);
         for (View item : items) {
             if (item == null) continue;
@@ -135,12 +135,12 @@ final class PrismNavigationDock {
         surface.addView(tabGroup, new FrameLayout.LayoutParams(-1, -1));
         FrameLayout.LayoutParams params;
         if (rail) {
-            params = new FrameLayout.LayoutParams(NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(76)),
-                    NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(316)), Gravity.START | Gravity.CENTER_VERTICAL);
-            params.setMargins(NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(12)), 0, 0, 0);
+            params = new FrameLayout.LayoutParams(NebulaHomeView.dp(activity, 76),
+                    NebulaHomeView.dp(activity, 316), Gravity.START | Gravity.CENTER_VERTICAL);
+            params.setMargins(NebulaHomeView.dp(activity, 12), 0, 0, 0);
         } else {
-            params = new FrameLayout.LayoutParams(-1, NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(DOCK_HEIGHT_DP)), Gravity.BOTTOM);
-            int sideInset = NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(DOCK_SIDE_INSET_DP));
+            params = new FrameLayout.LayoutParams(-1, NebulaHomeView.dp(activity, DOCK_HEIGHT_DP), Gravity.BOTTOM);
+            int sideInset = NebulaHomeView.dp(activity, DOCK_SIDE_INSET_DP);
             params.setMargins(sideInset, 0, sideInset, dockBottomMargin());
         }
         if (surface.getParent() == root) root.removeView(surface);
@@ -181,21 +181,21 @@ final class PrismNavigationDock {
 
     private int dockBottomMargin() {
         return Math.max(ToxiVisualSystem.BOTTOM_INSET, NebulaHomeView.dp(activity, 6))
-                + NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(DOCK_BOTTOM_GAP_DP));
+                + NebulaHomeView.dp(activity, DOCK_BOTTOM_GAP_DP);
     }
 
     /** Reserve the dock footprint in the parent viewport, not inside each child scroll view. */
     static int contentBottomInset(MainActivity activity) {
-        int dockHeight = NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(DOCK_HEIGHT_DP));
+        int dockHeight = NebulaHomeView.dp(activity, DOCK_HEIGHT_DP);
         int dockMargin = Math.max(ToxiVisualSystem.BOTTOM_INSET, NebulaHomeView.dp(activity, 6))
-                + NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(DOCK_BOTTOM_GAP_DP));
+                + NebulaHomeView.dp(activity, DOCK_BOTTOM_GAP_DP);
         return dockHeight + dockMargin + NebulaHomeView.dp(activity, 12);
     }
 
     /** Reserve the expanded navigation rail on wide displays. */
     static int contentStartInset(MainActivity activity) {
         if (activity.getResources().getConfiguration().screenWidthDp < 700) return 0;
-        return NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(100));
+        return NebulaHomeView.dp(activity, 100);
     }
 
     void applyBottomInset() {

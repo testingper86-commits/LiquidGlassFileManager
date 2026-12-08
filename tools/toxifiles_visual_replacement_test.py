@@ -245,7 +245,7 @@ for token in ["categoryCard(a, names[index]", "Visual library", "Motion library"
               "themeCategoryArtworks(ToxiVisualSystem.THEME_INDEX)", "home_category_onepiece_images", "home_category_naruto_images",
               "home_category_demon_images", "home_category_dragonball_images", "home_category_aot_images",
               "setCategoryArtwork(a, artwork, artworkResource)", "BitmapFactory.Options bounds", "bounds.inJustDecodeBounds = true", "decode.inSampleSize = sample",
-              "ImageView.ScaleType.FIT_CENTER", "artwork.setAlpha(1f)", "setAdjustViewBounds(false)",
+              "ImageView.ScaleType.CENTER_CROP", "artwork.setAlpha(1f)", "setAdjustViewBounds(false)",
               "05 CHANNELS", "\"Audio\"", "int categoryCardHeight = dp(a, 112)",
               "rowItems == 1 ? -1 : 0, categoryCardHeight",
               "a.homeScroll.post(() -> a.homeScroll.scrollTo(0, previousScrollY))"]:
@@ -261,7 +261,7 @@ if "poster.setScaleType(ImageView.ScaleType.FIT_CENTER)" not in screen or "Gravi
     raise SystemExit("Theme posters must remain complete, undistorted portrait covers beside their names")
 if "float coverScale = Math.max(bounds.width() / (float) bitmap.getWidth()," not in home:
     raise SystemExit("Active theme wallpaper must cover the complete screen bounds")
-if "ImageView.ScaleType.CENTER_CROP" in home or "ImageView.ScaleType.FIT_CENTER" not in home or "poster.setScaleType(ImageView.ScaleType.FIT_CENTER)" not in screen:
+if "ImageView.ScaleType.CENTER_CROP" not in home or "poster.setScaleType(ImageView.ScaleType.FIT_CENTER)" not in screen:
     raise SystemExit("Theme and category artwork must preserve the complete source aspect ratio")
 if "ToxiThemeIdentityView.create(a, 248" in home:
     raise SystemExit("Home must not reserve a separate anime identity banner")

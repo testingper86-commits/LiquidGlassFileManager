@@ -89,6 +89,10 @@ final class NebulaHomeView {
         final int previousScrollY = a.homeScroll.getScrollY();
         a.homeScroll.setFillViewport(true);
         a.homeScroll.setVerticalScrollBarEnabled(false);
+        a.homeScroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
+        a.homeScroll.setClipToPadding(false);
+        a.homeScroll.setClipChildren(false);
+        a.homeScroll.setNestedScrollingEnabled(false);
         a.homeScrollFooter = null;
         host.setOrientation(LinearLayout.VERTICAL);
         // One canonical layout grid is shared by all ten themes. Theme artwork and
@@ -287,8 +291,8 @@ final class NebulaHomeView {
 
         FocusedArtworkView artwork = new FocusedArtworkView(a, categoryIndex);
         setCategoryArtwork(a, artwork, artworkResource);
-        artwork.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        // Show the complete original cover, preserving its aspect ratio without cropping or stretching.
+        artwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        // Cover-fit: fill the card bounds while preserving source aspect ratio; never stretch.
         artwork.setAlpha(1f);
         artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         card.addView(artwork, new FrameLayout.LayoutParams(-1, -1));
@@ -362,7 +366,7 @@ final class NebulaHomeView {
         int posterResource = themeArtwork();
         if (posterResource == 0) artwork.setImageDrawable(new ThemeWallpaperDrawable(a));
         else artwork.setImageResource(posterResource);
-        artwork.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        artwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
         artwork.setAlpha(1f);
         artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         card.addView(artwork, new FrameLayout.LayoutParams(-1, -1));
@@ -630,7 +634,7 @@ final class NebulaHomeView {
     }
 
     private static int dpRadius(int value) {
-        return Math.max(1, ToxiVisualSystem.dp(ToxiThemeEngine.radius(value)));
+        return Math.max(1, ToxiVisualSystem.dp(value));
     }
 
     private static LinearLayout panel(MainActivity a, int radius) {
@@ -648,9 +652,9 @@ final class NebulaHomeView {
                 new int[]{Color.argb(Math.min(86, alpha + 20), Color.red(base), Color.green(base), Color.blue(base)),
                         Color.argb(alpha, Color.red(base), Color.green(base), Color.blue(base)),
                         Color.argb(Math.max(24, alpha - 12), Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND))});
-        glass.setCornerRadius(ToxiVisualSystem.dp(ToxiThemeEngine.radius(radius)));
+        glass.setCornerRadius(ToxiVisualSystem.dp(radius));
         int edge = Color.argb(ToxiThemeEngine.edgeAlpha(210), Color.red(BORDER), Color.green(BORDER), Color.blue(BORDER));
-        glass.setStroke(Math.max(1, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(1f))), edge);
+        glass.setStroke(Math.max(1, ToxiVisualSystem.dp(1f)), edge);
         return glass;
     }
 
@@ -866,7 +870,7 @@ final class NebulaHomeView {
         // content remain visible through the entire navigation footprint on every theme.
         GradientDrawable glass = new GradientDrawable();
         glass.setColor(Color.TRANSPARENT);
-        glass.setCornerRadius(ToxiVisualSystem.dp(ToxiThemeEngine.radius(25)));
+        glass.setCornerRadius(ToxiVisualSystem.dp(25));
         return glass;
     }
 
@@ -875,8 +879,8 @@ final class NebulaHomeView {
         GradientDrawable active = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{Color.argb(48, Color.red(LIME), Color.green(LIME), Color.blue(LIME)),
                         Color.argb(22, Color.red(ICE), Color.green(ICE), Color.blue(ICE))});
-        active.setCornerRadius(ToxiVisualSystem.dp(ToxiThemeEngine.radius(18)));
-        active.setStroke(Math.max(1, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(1f))),
+        active.setCornerRadius(ToxiVisualSystem.dp(18));
+        active.setStroke(Math.max(1, ToxiVisualSystem.dp(1f)),
                 Color.argb(190, Color.red(LIME), Color.green(LIME), Color.blue(LIME)));
         return active;
     }
@@ -886,8 +890,8 @@ final class NebulaHomeView {
     private static GradientDrawable background(int color, int stroke, int radius) {
         GradientDrawable d = new GradientDrawable();
         d.setColor(color);
-        d.setCornerRadius(ToxiVisualSystem.dp(ToxiThemeEngine.radius(radius)));
-        d.setStroke(Math.max(1, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(1f))), stroke);
+        d.setCornerRadius(ToxiVisualSystem.dp(radius));
+        d.setStroke(Math.max(1, ToxiVisualSystem.dp(1f)), stroke);
         return d;
     }
 
@@ -898,7 +902,9 @@ final class NebulaHomeView {
     }
 
     static int dp(MainActivity a, float value) {
-        return Math.round(ToxiThemeEngine.spacing(value) * a.getResources().getDisplayMetrics().density);
+        // Layout dimensions are structural, not theme tokens. Keeping density conversion
+        // independent of spacingScale locks Home geometry across all ten visual themes.
+        return Math.round(value * a.getResources().getDisplayMetrics().density);
     }
 
     private static String formatSize(long bytes) {

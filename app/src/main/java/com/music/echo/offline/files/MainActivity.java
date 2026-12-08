@@ -301,11 +301,13 @@ public class MainActivity extends ComponentActivity {
         scroll.setSmoothScrollingEnabled(true);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
-        scroll.setClipToPadding(true);
+        scroll.setClipToPadding(false);
+        scroll.setClipChildren(false);
         scroll.setFocusable(true);
         scroll.setFocusableInTouchMode(true);
         scroll.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
         scroll.setNestedScrollingEnabled(false);
+        scroll.setScrollContainer(true);
     }
 
     private void applyScrollOverlayInsets(ScrollView scroll, int bottomClearance) {
@@ -313,9 +315,16 @@ public class MainActivity extends ComponentActivity {
         // Scroll content starts below the status/cutout area, but can draw into that
         // transparent padding while scrolling. The bottom padding creates enough range
         // to move the final item fully above the floating dock without shrinking the page.
-        scroll.setPadding(0, ToxiVisualSystem.TOP_INSET, 0, Math.max(0, bottomClearance));
+        int safeTop = Math.max(0, ToxiVisualSystem.TOP_INSET);
+        int safeBottom = Math.max(0, bottomClearance);
+        if (scroll.getPaddingTop() != safeTop || scroll.getPaddingBottom() != safeBottom
+                || scroll.getPaddingLeft() != 0 || scroll.getPaddingRight() != 0) {
+            scroll.setPadding(0, safeTop, 0, safeBottom);
+        }
         scroll.setClipToPadding(false);
         scroll.setClipChildren(false);
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.setFillViewport(true);
     }
 
     void applyInsets() {
