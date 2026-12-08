@@ -110,6 +110,8 @@ jobs:
           java-version: "17"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
       - name: Install Android SDK packages
         shell: bash
         run: |
@@ -132,9 +134,9 @@ jobs:
       - name: Verify media lifecycle regressions
         run: python3 tools/video_lifecycle_regression_test.py
       - name: Run Android unit tests and lint
-        run: ./gradlew --no-daemon :core:test :foundation:testDebugUnitTest :foundation:lintDebug :app:testDebugUnitTest :app:lintDebug
+        run: bash tools/gradle_retry.sh :core:test :foundation:testDebugUnitTest :foundation:lintDebug :app:testDebugUnitTest :app:lintDebug
       - name: Build debug APK
-        run: ./gradlew --no-daemon assembleDebug
+        run: bash tools/gradle_retry.sh assembleDebug
       - name: Verify debug APK signature and package
         shell: bash
         run: |
@@ -182,7 +184,7 @@ jobs:
           } >> "$GITHUB_ENV"
       - name: Build unsigned universal release APK
         if: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.release_signed }}
-        run: ./gradlew --no-daemon assembleRelease
+        run: bash tools/gradle_retry.sh assembleRelease
       - name: Build signed universal release APK
         if: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.release_signed }}
         run: ./gradlew --no-daemon assembleRelease
