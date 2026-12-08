@@ -204,7 +204,7 @@ public class MainActivity extends ComponentActivity {
         about = new LinearLayout(this);
         about.setOrientation(LinearLayout.VERTICAL);
         aboutScroll.setFillViewport(true);
-        aboutScroll.addView(about, new FrameLayout.LayoutParams(-1, -1));
+        aboutScroll.addView(about, new ScrollView.LayoutParams(-1, -2));
         recycleScroll = new ScrollView(this);
         configureVerticalScroll(recycleScroll);
         recycleScroll.setVerticalScrollBarEnabled(false);
@@ -322,10 +322,8 @@ public class MainActivity extends ComponentActivity {
         boolean imeVisible = navigationController != null && navigationController.isImeVisible();
         boolean dockVisible = navigationController != null && navigationController.isDockVisible() && !imeVisible;
         int railInset = dockVisible ? PrismNavigationDock.contentStartInset(this) : 0;
-        int systemBottom = imeVisible ? ToxiVisualSystem.IME_INSET : ToxiVisualSystem.BOTTOM_INSET;
-
-        // Keep the entire content canvas full-height. Only hardware cutouts and system
-        // navigation/IME are reserved here; the floating dock stays above scrolling content.
+        // Keep the entire content canvas full-height. System bars and the floating dock
+        // are handled by each scrollable destination's safe scroll range.
         // Scroll views own the safe scroll range; the canvas itself remains edge-to-edge.
         content.setPadding(contentLeftInset + railInset, 0, contentRightInset, 0);
         content.setClipChildren(false);
