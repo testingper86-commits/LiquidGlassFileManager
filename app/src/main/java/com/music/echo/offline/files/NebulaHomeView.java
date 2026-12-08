@@ -863,9 +863,9 @@ final class NebulaHomeView {
     static GradientDrawable navigationSurface() {
         syncPalette();
         // Transparent glass keeps the wallpaper visible through the dock.
-        int top = Color.argb(26, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
-        int bottom = Color.argb(14, Color.red(PANEL), Color.green(PANEL), Color.blue(PANEL));
-        int edge = Color.argb(92, Color.red(BORDER), Color.green(BORDER), Color.blue(BORDER));
+        int top = Color.argb(8, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
+        int bottom = Color.argb(4, Color.red(PANEL), Color.green(PANEL), Color.blue(PANEL));
+        int edge = Color.argb(48, Color.red(BORDER), Color.green(BORDER), Color.blue(BORDER));
         GradientDrawable glass = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{top, bottom});
         glass.setCornerRadius(ToxiVisualSystem.dp(ToxiThemeEngine.radius(25)));

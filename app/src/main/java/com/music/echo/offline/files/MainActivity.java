@@ -326,7 +326,8 @@ public class MainActivity extends ComponentActivity {
 
         // Keep the entire content canvas full-height. Only hardware cutouts and system
         // navigation/IME are reserved here; the floating dock stays above scrolling content.
-        content.setPadding(contentLeftInset + railInset, 0, contentRightInset, Math.max(0, systemBottom));
+        // Scroll views own the safe scroll range; the canvas itself remains edge-to-edge.
+        content.setPadding(contentLeftInset + railInset, 0, contentRightInset, 0);
         content.setClipChildren(false);
         content.setClipToPadding(false);
         navigationController.applyBottomInset();
@@ -528,6 +529,8 @@ public class MainActivity extends ComponentActivity {
     void selectTab(int i) { navigationController.selectTab(i); }
 
     View currentOverlay() { return overlayController == null ? null : overlayController.current(); }
+
+    boolean isImeVisible() { return navigationController != null && navigationController.isImeVisible(); }
 
     void showOverlay(View v) { overlayController.show(v); }
 

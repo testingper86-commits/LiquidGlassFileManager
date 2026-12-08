@@ -283,17 +283,19 @@ final class BrowserView extends FrameLayout {
         // area, while list rows can scroll underneath the translucent dock.
         setPadding(0, ToxiVisualSystem.TOP_INSET, 0, 0);
         boolean dockVisible = !overlay && a.currentOverlay() == null
-                && a.tab == 1 && !ToxiVisualSystem.IME_VISIBLE;
-        int bottomClearance = dockVisible ? PrismNavigationDock.contentBottomInset(a)
+                && a.tab == 1 && !a.isImeVisible();
+        int bottomClearance = a.isImeVisible()
+                ? ToxiVisualSystem.IME_INSET + ToxiVisualSystem.dp(12)
+                : dockVisible ? PrismNavigationDock.contentBottomInset(a)
                 : ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.dp(12);
         lv.setClipToPadding(false);
         lv.setPadding(0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(4)), 0,
                 bottomClearance + ToxiVisualSystem.dp(8));
         FrameLayout.LayoutParams selectionParams = (FrameLayout.LayoutParams) selBar.getLayoutParams();
-        selectionParams.bottomMargin = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12));
+        selectionParams.bottomMargin = bottomClearance + ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12));
         selBar.setLayoutParams(selectionParams);
         FrameLayout.LayoutParams pasteParams = (FrameLayout.LayoutParams) pasteBtn.getLayoutParams();
-        pasteParams.bottomMargin = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(16));
+        pasteParams.bottomMargin = bottomClearance + ToxiVisualSystem.dp(ToxiThemeEngine.spacing(16));
         pasteBtn.setLayoutParams(pasteParams);
     }
 
