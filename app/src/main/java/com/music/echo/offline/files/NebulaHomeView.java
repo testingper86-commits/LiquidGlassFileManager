@@ -494,7 +494,7 @@ final class NebulaHomeView {
                 animateHomeCard(a, card, index);
             }
             LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1, dp(a, 132));
-            rowLp.bottomMargin = dp(a, Math.round(6f * compact));
+            rowLp.bottomMargin = dp(a, 6);
             host.addView(line, rowLp);
         }
         View footer = new View(a);
