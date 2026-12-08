@@ -32,7 +32,7 @@ final class ToxiThemeIdentityView extends FrameLayout {
         ToxiVisualSystem.clipRound(this, 20f);
         artwork = new ImageView(context);
         artwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        artwork.setAlpha(0.92f);
+        artwork.setAlpha(ToxiVisualSystem.LIGHT_MODE ? 0.60f : 0.42f);
         addView(artwork, new FrameLayout.LayoutParams(-1, -1));
         overlay = new ViewOverlay(context);
         addView(overlay, new FrameLayout.LayoutParams(-1, -1));

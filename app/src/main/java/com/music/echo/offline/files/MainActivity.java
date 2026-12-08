@@ -59,6 +59,20 @@ import org.json.JSONObject;
 import androidx.activity.ComponentActivity;
 
 public class MainActivity extends ComponentActivity {
+    private static final class HomeViewport extends ScrollView {
+        HomeViewport(Context context) { super(context); }
+        @Override public boolean onTouchEvent(android.view.MotionEvent event) {
+            return false;
+        }
+        @Override public boolean onGenericMotionEvent(android.view.MotionEvent event) {
+            return false;
+        }
+        @Override public void fling(int velocityY) { }
+        @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+            return super.dispatchTouchEvent(event);
+        }
+    }
+
     private CrashReportController crashReports;
     private StoragePermissionController storagePermissions;
     private AppLockLifecycleController appLockLifecycle;
@@ -152,7 +166,7 @@ public class MainActivity extends ComponentActivity {
         content.setBackground(NebulaHomeView.wallpaper(this));
         root.addView(content, new FrameLayout.LayoutParams(-1, -1));
 
-        homeScroll = new ScrollView(this);
+        homeScroll = new HomeViewport(this);
         configureVerticalScroll(homeScroll);
         homeScroll.setFillViewport(true);
         homeScroll.setSmoothScrollingEnabled(true);
@@ -304,20 +318,17 @@ public class MainActivity extends ComponentActivity {
         FrameLayout.LayoutParams bp = (FrameLayout.LayoutParams) busyTv.getLayoutParams();
         bp.topMargin = ToxiVisualSystem.TOP_INSET + ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8));
         busyTv.setLayoutParams(bp);
-        // Reserve a consistent scroll tail for the floating dock, system gesture area and IME.
-        int overlaySafeBottom = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(128))
-                + ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.IME_INSET;
+        // Home is a fixed viewport. Independently scrollable destinations retain their own safe bottom inset.
         homeScroll.setPadding(0, 0, 0, 0);
-        if (homeScrollFooter != null) {
-            ViewGroup.LayoutParams footerParams = homeScrollFooter.getLayoutParams();
-            footerParams.height = overlaySafeBottom;
-            homeScrollFooter.setLayoutParams(footerParams);
-        }
+        homeScroll.setFillViewport(true);
+        homeScroll.setVerticalScrollBarEnabled(false);
         // Reserve enough scrollable space for the bottom navigation and system gesture area.
         settingsScroll.setPadding(0, 0, 0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(112)) + ToxiVisualSystem.BOTTOM_INSET
                 + ToxiVisualSystem.IME_INSET);
         if (toolsScroll != null) toolsScroll.setPadding(0, 0, 0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(112))
                 + ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.IME_INSET);
+        int overlaySafeBottom = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(128))
+                + ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.IME_INSET;
         aboutScroll.setPadding(0, 0, 0, overlaySafeBottom);
         recycleScroll.setPadding(0, 0, 0, overlaySafeBottom);
         vaultScroll.setPadding(0, 0, 0, overlaySafeBottom);

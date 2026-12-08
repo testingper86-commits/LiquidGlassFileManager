@@ -157,8 +157,12 @@ final class ThemeScreenController {
                 ImageView poster = new ImageView(activity);
                 poster.setImageResource(posterResource);
                 poster.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                poster.setAlpha(ToxiVisualSystem.LIGHT_MODE ? 0.68f : 0.52f);
                 poster.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 crest.addView(poster, new FrameLayout.LayoutParams(-1, -1));
+                View posterScrim = new View(activity);
+                posterScrim.setBackgroundColor(Color.argb(64, 0, 0, 0));
+                crest.addView(posterScrim, new FrameLayout.LayoutParams(-1, -1));
                 crest.setContentDescription(ToxiVisualSystem.THEME_NAMES[i] + " character poster");
             } else {
                 crest.setBackground(themePoster(i));
@@ -167,7 +171,9 @@ final class ThemeScreenController {
                 crest.addView(sigil, new FrameLayout.LayoutParams(-1, -1));
                 crest.setContentDescription(ToxiVisualSystem.THEME_NAMES[i] + " original theme crest");
             }
-            crest.setClipToOutline(false);
+            crest.setClipToOutline(true);
+            crest.setClipChildren(true);
+            crest.setClipToPadding(true);
             FrameLayout.LayoutParams posterParams = new FrameLayout.LayoutParams(
                     posterWidth, -1, Gravity.END | Gravity.CENTER_VERTICAL);
             posterParams.setMargins(ToxiVisualSystem.dp(8), ToxiVisualSystem.dp(8),
@@ -179,6 +185,9 @@ final class ThemeScreenController {
             int textRightInset = posterWidth + ToxiVisualSystem.dp(8);
             content.setPadding(ToxiVisualSystem.dp(17), ToxiVisualSystem.dp(14),
                     textRightInset, ToxiVisualSystem.dp(14));
+            content.setBackgroundColor(Color.argb(164, 8, 12, 14));
+            content.setClipChildren(true);
+            content.setClipToPadding(true);
             TextView ordinal = ToxiVisualSystem.text(activity, String.format(java.util.Locale.US, "WORLD  %02d", i + 1), 9.5f, ToxiThemeSystem.ACCENT_ENDS[i], true);
             ordinal.setLetterSpacing(0.16f);
             content.addView(ordinal);
@@ -219,7 +228,7 @@ final class ThemeScreenController {
                 activity.recolor();
             });
             ToxiVisualSystem.interactive(tile);
-            cards.addView(tile, activity.lpm(-1, ToxiVisualSystem.dp(180), 0, 0, 0, 10));
+            cards.addView(tile, activity.lpm(-1, ToxiVisualSystem.dp(164), 0, 0, 0, 10));
             tile.setAlpha(1f);
             tile.setTranslationY(0f);
         }

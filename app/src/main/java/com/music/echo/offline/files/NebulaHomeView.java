@@ -87,11 +87,16 @@ final class NebulaHomeView {
         // Rebuilding after a theme switch or returning to Home must never retain a stale
         // scroll offset that leaves the heading clipped above the viewport.
         a.homeScroll.scrollTo(0, 0);
+        a.homeScroll.setFillViewport(true);
+        a.homeScroll.setVerticalScrollBarEnabled(false);
         a.homeScrollFooter = null;
         host.setOrientation(LinearLayout.VERTICAL);
         // Root content already consumes the Android status-bar and display-cutout inset.
         // Add a deliberate gap and a glass surface so the identity stays legible over the artwork.
-        host.setPadding(dp(a, 16), dp(a, 22), dp(a, 16), 0);
+        float viewportDp = a.getResources().getDisplayMetrics().heightPixels
+                / a.getResources().getDisplayMetrics().density;
+        float compact = Math.max(0.68f, Math.min(1f, (viewportDp - 72f) / 780f));
+        host.setPadding(dp(a, 16), dp(a, Math.round(10f * compact)), dp(a, 16), 0);
         a.homeScroll.setBackgroundColor(Color.TRANSPARENT);
         host.setBackgroundColor(Color.TRANSPARENT);
         LinearLayout mast = new LinearLayout(a);
@@ -122,13 +127,13 @@ final class NebulaHomeView {
         live.setBackground(background(PANEL_ALT, BORDER, 18));
         live.setPadding(dp(a, 12), dp(a, 9), dp(a, 12), dp(a, 9));
         mast.addView(live);
-        host.addView(mast, margins(a, -1, -2, 0, 0, 0, 15));
+        host.addView(mast, margins(a, -1, -2, 0, 0, 0, Math.round(8 * compact)));
 
-        TextView headline = text(a, "Everything\nin its element.", 33, TEXT, true);
+        TextView headline = text(a, "Everything\nin its element.", Math.round(29f * compact), TEXT, true);
         headline.setLineSpacing(dp(a, 1), 0.98f);
         host.addView(headline, margins(a, -1, -2, 0, 0, 0, 7));
         TextView descriptor = text(a, "A calm, precise view of the content on this device.", 13.5f, MUTED, false);
-        host.addView(descriptor, margins(a, -1, -2, 0, 0, 0, 16));
+        host.addView(descriptor, margins(a, -1, -2, 0, 0, 0, Math.round(8 * compact)));
 
         if (!a.hasAccess()) {
             LinearLayout access = panel(a, 22);
@@ -152,7 +157,7 @@ final class NebulaHomeView {
         sectionTitle.setLetterSpacing(0.14f);
         section.addView(sectionTitle, new LinearLayout.LayoutParams(0, -2, 1f));
         section.addView(text(a, "05 CHANNELS", 8.5f, MUTED, true));
-        host.addView(section, margins(a, -1, -2, 0, 3, 0, 13));
+        host.addView(section, margins(a, -1, -2, 0, 2, 0, Math.round(8 * compact)));
 
         String[] names = {"Images", "Videos", "Audio", "Documents"};
         String[] details = {"Visual library", "Motion library", "Sound library", "File library"};
@@ -177,7 +182,7 @@ final class NebulaHomeView {
                 });
                 ToxiVisualSystem.interactive(item);
                 LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
-                        rowItems == 1 ? -1 : 0, dp(a, 104), rowItems == 1 ? 0f : 1f);
+                        rowItems == 1 ? -1 : 0, dp(a, Math.round(86f * compact)), rowItems == 1 ? 0f : 1f);
                 if (rowItems > 1) {
                     if (col == 0) cardLp.rightMargin = dp(a, 6);
                     else if (col == rowItems - 1) cardLp.leftMargin = dp(a, 6);
@@ -186,15 +191,13 @@ final class NebulaHomeView {
                 gridRow.addView(item, cardLp);
                 animateHomeCard(a, item, index);
             }
-            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1, dp(a, 116));
-            rowLp.bottomMargin = dp(a, 12);
+            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1, dp(a, Math.round(94f * compact)));
+            rowLp.bottomMargin = dp(a, Math.round(6f * compact));
             host.addView(gridRow, rowLp);
         }
         addOtherQuickAccess(a, host);
-        a.homeScrollFooter = new View(a);
-        a.homeScrollFooter.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        host.addView(a.homeScrollFooter, new LinearLayout.LayoutParams(-1,
-                dp(a, 110) + ToxiVisualSystem.BOTTOM_INSET));
+        // The floating dock overlays the home viewport; no artificial scroll tail is needed.
+        a.homeScrollFooter = null;
     }
 
 
@@ -279,9 +282,12 @@ final class NebulaHomeView {
         setCategoryArtwork(a, artwork, artworkResource);
         artwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
         // Fill the category card edge-to-edge using the source image orientation.
-        artwork.setAlpha(1f);
+        artwork.setAlpha(ToxiVisualSystem.LIGHT_MODE ? 0.48f : 0.34f);
         artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         card.addView(artwork, new FrameLayout.LayoutParams(-1, -1));
+        View readabilityScrim = new View(a);
+        readabilityScrim.setBackgroundColor(Color.argb(ToxiVisualSystem.LIGHT_MODE ? 52 : 104, 0, 0, 0));
+        card.addView(readabilityScrim, new FrameLayout.LayoutParams(-1, -1));
 
         LinearLayout content = new LinearLayout(a);
         content.setOrientation(LinearLayout.VERTICAL);
@@ -352,9 +358,12 @@ final class NebulaHomeView {
         if (posterResource == 0) artwork.setImageDrawable(new ThemeWallpaperDrawable(a));
         else artwork.setImageResource(posterResource);
         artwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        artwork.setAlpha(1f);
+        artwork.setAlpha(ToxiVisualSystem.LIGHT_MODE ? 0.42f : 0.30f);
         artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         card.addView(artwork, new FrameLayout.LayoutParams(-1, -1));
+        View scrim = new View(a);
+        scrim.setBackgroundColor(Color.argb(112, 0, 0, 0));
+        card.addView(scrim, new FrameLayout.LayoutParams(-1, -1));
 
         LinearLayout row = new LinearLayout(a);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -379,7 +388,7 @@ final class NebulaHomeView {
         card.setFocusable(true);
         card.setOnClickListener(v -> { ToxiVisualSystem.feedback(v); a.showOtherSections(); });
         ToxiVisualSystem.interactive(card);
-        host.addView(card, margins(a, -1, dp(a, 70), 0, 3, 0, 4));
+        host.addView(card, margins(a, -1, dp(a, 58), 0, 2, 0, 2));
     }
 
     private static int gridColumns(MainActivity a) {
@@ -489,7 +498,7 @@ final class NebulaHomeView {
                 animateHomeCard(a, card, index);
             }
             LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1, dp(a, 132));
-            rowLp.bottomMargin = dp(a, 12);
+            rowLp.bottomMargin = dp(a, Math.round(6f * compact));
             host.addView(line, rowLp);
         }
         View footer = new View(a);
@@ -543,7 +552,7 @@ final class NebulaHomeView {
         card.setFocusable(true);
         card.setOnClickListener(v -> a.openStorageAnalyzer());
         ToxiVisualSystem.interactive(card);
-        host.addView(card, margins(a, -1, -2, 0, 0, 0, 16));
+        host.addView(card, margins(a, -1, -2, 0, 0, 0, 9));
     }
 
     private static final class StorageCapacity {
