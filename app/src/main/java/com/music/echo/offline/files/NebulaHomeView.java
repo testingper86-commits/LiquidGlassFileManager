@@ -449,21 +449,27 @@ final class NebulaHomeView {
         int quickIconSize = quickHeight - quickPadding * 2;
         iconWell.getLayoutParams().width = dp(a, quickIconSize);
         iconWell.getLayoutParams().height = dp(a, quickIconSize);
+        // Use the otherwise-empty lower Home viewport to position this final shortcut
+        // close to the dock. The flexible space belongs ABOVE the card, never below it:
+        // this keeps the dock-to-card gap compact without adding content or scroll range.
+        View quickAccessSpacer = new View(a);
+        quickAccessSpacer.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams spacerParams = new LinearLayout.LayoutParams(-1, 0);
+        host.addView(quickAccessSpacer, spacerParams);
         host.addView(card, margins(a, -1, dp(a, quickHeight), 0, 2, 0, 2));
-        // Fill the remaining visible Home viewport so the last section sits naturally
-        // above the navigation dock instead of leaving a dead visual gap. The spacer
-        // is recalculated after layout and does not add scroll range beyond the viewport.
-        View viewportFill = new View(a);
-        viewportFill.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        LinearLayout.LayoutParams fillParams = new LinearLayout.LayoutParams(-1, 0);
-        host.addView(viewportFill, fillParams);
         host.post(() -> {
-            int remaining = host.getHeight() - viewportFill.getTop() - host.getPaddingBottom();
-            ViewGroup.LayoutParams params = viewportFill.getLayoutParams();
-            int targetHeight = Math.max(0, remaining);
-            if (params.height != targetHeight) {
-                params.height = targetHeight;
-                viewportFill.setLayoutParams(params);
+            if (host.getHeight() <= 0 || card.getHeight() <= 0) return;
+            int bottomMargin = 0;
+            ViewGroup.LayoutParams cardLayout = card.getLayoutParams();
+            if (cardLayout instanceof LinearLayout.LayoutParams) {
+                bottomMargin = ((LinearLayout.LayoutParams) cardLayout).bottomMargin;
+            }
+            int targetHeight = Math.max(0, host.getHeight() - card.getTop()
+                    - card.getHeight() - bottomMargin - host.getPaddingBottom());
+            ViewGroup.LayoutParams spacerLayout = quickAccessSpacer.getLayoutParams();
+            if (spacerLayout.height != targetHeight) {
+                spacerLayout.height = targetHeight;
+                quickAccessSpacer.setLayoutParams(spacerLayout);
             }
         });
     }
