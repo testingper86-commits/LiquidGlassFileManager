@@ -88,8 +88,7 @@ final class BrowserView extends FrameLayout {
         header = new LinearLayout(a);
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(4)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(4)));
-        back = ToxiVisualSystem.iconButton(a, ToxiIcons.BACK, ToxiVisualSystem.TEXT_PRIMARY);
-        back.setOnClickListener(v -> { if (selecting) endSelect(); else if (!handleBack()) a.closeOverlay(); });
+        back = ToxiVisualSystem.backButton(a, v -> { if (selecting) endSelect(); else if (!handleBack()) a.closeOverlay(); });
         title = ToxiVisualSystem.text(a, "", 24, ToxiVisualSystem.TEXT_PRIMARY, true);
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
@@ -149,10 +148,14 @@ final class BrowserView extends FrameLayout {
                 ToxiVisualSystem.dp(8));
         lv.setVerticalScrollBarEnabled(false);
         lv.setSelector(new ColorDrawable(Color.TRANSPARENT));
-        lv.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
+        lv.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        lv.setScrollingCacheEnabled(false);
+        lv.setAnimationCacheEnabled(false);
+        lv.setCacheColorHint(Color.TRANSPARENT);
+        lv.setSmoothScrollbarEnabled(true);
         lv.setFocusable(true);
         lv.setFocusableInTouchMode(true);
-        lv.setNestedScrollingEnabled(true);
+        lv.setNestedScrollingEnabled(false);
         col.addView(lv, new LinearLayout.LayoutParams(-1, 0, 1f));
         ToxiVisualSystem.revealChildren(col);
 

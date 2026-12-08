@@ -433,6 +433,22 @@ final class ToxiVisualSystem {
         return view;
     }
 
+    /** Shared, fixed-geometry Back control for every full-screen section. */
+    static ImageView backButton(Context context, View.OnClickListener listener) {
+        ImageView button = iconButton(context, ToxiIcons.BACK, TEXT_PRIMARY);
+        int target = dp(48);
+        int inset = dp(12);
+        button.setImageDrawable(ToxiIcons.symbol(ToxiIcons.BACK, TEXT_PRIMARY));
+        button.setPadding(inset, inset, inset, inset);
+        button.setMinimumWidth(target);
+        button.setMinimumHeight(target);
+        button.setBackground(accentSurface(16));
+        button.setScaleType(ImageView.ScaleType.CENTER);
+        button.setContentDescription("Back");
+        button.setOnClickListener(listener);
+        return button;
+    }
+
     static void styleSeekBar(android.widget.SeekBar seekBar) {
         if (seekBar == null || Build.VERSION.SDK_INT < 21) return;
         seekBar.setProgressTintList(ColorStateList.valueOf(signalTextColor()));

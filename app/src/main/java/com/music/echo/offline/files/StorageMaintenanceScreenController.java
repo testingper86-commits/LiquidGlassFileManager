@@ -55,9 +55,7 @@ final class StorageMaintenanceScreenController {
         LinearLayout header = new LinearLayout(activity);
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)), 0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)), 0);
-        ImageView back = ToxiVisualSystem.iconButton(activity, ToxiIcons.BACK, ToxiVisualSystem.TEXT_PRIMARY);
-        back.setContentDescription("Back");
-        back.setOnClickListener(view -> activity.closeOverlay());
+        ImageView back = ToxiVisualSystem.backButton(activity, view -> activity.closeOverlay());
         header.addView(back, new LinearLayout.LayoutParams(ToxiVisualSystem.dp(ToxiThemeEngine.touchTarget(48)), ToxiVisualSystem.dp(ToxiThemeEngine.touchTarget(48))));
         header.addView(ToxiVisualSystem.text(activity, "Duplicate Files", 22, ToxiVisualSystem.TEXT_PRIMARY, true),
                 new LinearLayout.LayoutParams(0, -2, 1f));

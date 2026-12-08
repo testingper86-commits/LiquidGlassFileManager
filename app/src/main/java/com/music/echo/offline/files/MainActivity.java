@@ -170,7 +170,7 @@ public class MainActivity extends ComponentActivity {
         // forward during a fling on Android versions using the stretch effect.
         homeScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         homeScroll.setVerticalScrollBarEnabled(false);
-        homeScroll.setClipToPadding(true);
+        homeScroll.setClipToPadding(false);
         home = new LinearLayout(this);
         home.setOrientation(LinearLayout.VERTICAL);
         homeScroll.addView(home, new ScrollView.LayoutParams(-1, -2));
@@ -178,7 +178,7 @@ public class MainActivity extends ComponentActivity {
         configureVerticalScroll(toolsScroll);
         toolsScroll.setVerticalScrollBarEnabled(false);
         // Clip to the reserved dock inset; otherwise tool cards draw underneath the floating navigation.
-        toolsScroll.setClipToPadding(true);
+        toolsScroll.setClipToPadding(false);
         toolsScroll.setFillViewport(true);
         tools = new LinearLayout(this);
         tools.setOrientation(LinearLayout.VERTICAL);
@@ -189,18 +189,18 @@ public class MainActivity extends ComponentActivity {
         settingsScroll.setFillViewport(true);
         settingsScroll.setBackgroundColor(Color.TRANSPARENT);
         // Keep Settings rows inside the scroll viewport; the bottom navigation overlays the screen root.
-        settingsScroll.setClipToPadding(true);
+        settingsScroll.setClipToPadding(false);
         settings = new LinearLayout(this);
         settings.setOrientation(LinearLayout.VERTICAL);
         settingsScroll.addView(settings, new FrameLayout.LayoutParams(-1, -2));
         themeScroll = new ScrollView(this);
         configureVerticalScroll(themeScroll);
         themeScroll.setVerticalScrollBarEnabled(false);
-        themeScroll.setClipToPadding(true);
+        themeScroll.setClipToPadding(false);
         aboutScroll = new ScrollView(this);
         configureVerticalScroll(aboutScroll);
         aboutScroll.setVerticalScrollBarEnabled(false);
-        aboutScroll.setClipToPadding(true);
+        aboutScroll.setClipToPadding(false);
         about = new LinearLayout(this);
         about.setOrientation(LinearLayout.VERTICAL);
         aboutScroll.setFillViewport(true);
@@ -208,21 +208,21 @@ public class MainActivity extends ComponentActivity {
         recycleScroll = new ScrollView(this);
         configureVerticalScroll(recycleScroll);
         recycleScroll.setVerticalScrollBarEnabled(false);
-        recycleScroll.setClipToPadding(true);
+        recycleScroll.setClipToPadding(false);
         recycle = new LinearLayout(this);
         recycle.setOrientation(LinearLayout.VERTICAL);
         recycleScroll.addView(recycle, new FrameLayout.LayoutParams(-1, -2));
         vaultScroll = new ScrollView(this);
         configureVerticalScroll(vaultScroll);
         vaultScroll.setVerticalScrollBarEnabled(false);
-        vaultScroll.setClipToPadding(true);
+        vaultScroll.setClipToPadding(false);
         vault = new LinearLayout(this);
         vault.setOrientation(LinearLayout.VERTICAL);
         vaultScroll.addView(vault, new FrameLayout.LayoutParams(-1, -2));
         dupScroll = new ScrollView(this);
         configureVerticalScroll(dupScroll);
         dupScroll.setVerticalScrollBarEnabled(false);
-        dupScroll.setClipToPadding(true);
+        dupScroll.setClipToPadding(false);
         dup = new LinearLayout(this);
         dup.setOrientation(LinearLayout.VERTICAL);
         dupScroll.addView(dup, new FrameLayout.LayoutParams(-1, -2));
@@ -300,7 +300,7 @@ public class MainActivity extends ComponentActivity {
         scroll.setFillViewport(true);
         scroll.setSmoothScrollingEnabled(true);
         scroll.setVerticalScrollBarEnabled(false);
-        scroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
+        scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         scroll.setClipToPadding(false);
         scroll.setClipChildren(false);
         scroll.setFocusable(true);

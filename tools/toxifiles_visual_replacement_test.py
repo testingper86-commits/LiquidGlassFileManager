@@ -237,7 +237,7 @@ if "activity.settings.setBackground(NebulaHomeView.wallpaper(activity))" in sett
     raise SystemExit("Settings must preserve the unified active-theme wallpaper")
 if "overlay.setBackgroundColor(Color.argb(alpha" in overlay_controller or "current.setBackgroundColor(Color.argb" in overlay_controller:
     raise SystemExit("Overlay manager must preserve section-specific character wallpapers")
-for token in ["content.setPadding(contentLeftInset + railInset, 0, contentRightInset, 0)", "PrismNavigationDock.contentBottomInset(this)", "navigationController.isDockVisible()", "navigationController.isImeVisible()", "scroll.setClipToPadding(false)"]:
+for token in ["content.setPadding(contentLeftInset + railInset, 0, contentRightInset, 0)", "PrismNavigationDock.contentBottomInset(this)", "navigationController.isDockVisible()", "navigationController.isImeVisible()", "scroll.setClipToPadding(false)", "scroll.setOverScrollMode(View.OVER_SCROLL_NEVER)"]:
     if token not in main_activity:
         raise SystemExit(f"Overlay safe-area layout is missing: {token}")
 for token in ["categoryCard(a, names[index]", "Visual library", "Motion library", "Sound library",

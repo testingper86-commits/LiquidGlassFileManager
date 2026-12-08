@@ -38,15 +38,15 @@ final class MainNavigationController {
         }
         View selected = screens[index];
         if (index == 0) {
-            activity.buildHome();
-            activity.homeScroll.post(() -> activity.homeScroll.scrollTo(0, 0));
+            if (activity.home.getChildCount() == 0) activity.buildHome();
         } else if (index == 1 && activity.filesView.cur == null) {
             String configured = ToxiVisualSystem.PREFERENCES.getString("default_folder", null);
             File start = configured != null && new File(configured).isDirectory()
                     ? new File(configured) : Environment.getExternalStorageDirectory();
             activity.filesView.showDir(start);
-        } else if (index == 2) activity.buildTools();
-        else activity.buildSettings();
+        } else if (index == 2) {
+            if (activity.tools.getChildCount() == 0) activity.buildTools();
+        } else if (activity.settings.getChildCount() == 0) activity.buildSettings();
         ToxiVisualSystem.animateSection(selected);
     }
     void handleBackNavigation() {

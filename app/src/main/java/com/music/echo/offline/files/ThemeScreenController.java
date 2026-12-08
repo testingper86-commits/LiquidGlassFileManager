@@ -102,18 +102,17 @@ final class ThemeScreenController {
         panel.setPadding(ToxiVisualSystem.dp(16), ToxiVisualSystem.dp(6), ToxiVisualSystem.dp(16), ToxiVisualSystem.dp(16));
         LinearLayout header = new LinearLayout(activity);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        ImageView back = ToxiVisualSystem.iconButton(activity, ToxiIcons.BACK, ToxiVisualSystem.TEXT_PRIMARY);
-        int backTarget = ToxiVisualSystem.dp(ToxiThemeEngine.touchTarget(48));
+        int backTarget = ToxiVisualSystem.dp(48);
+        ImageView back = ToxiVisualSystem.backButton(activity, v -> {
+            activity.closeOverlay();
+            if (themeChanged) { themeChanged = false; activity.recolor(); }
+        });
         back.setContentDescription("Back");
         back.setScaleType(ImageView.ScaleType.CENTER);
         back.setFocusable(true);
         back.setClickable(true);
         back.setMinimumWidth(backTarget);
         back.setMinimumHeight(backTarget);
-        back.setOnClickListener(v -> {
-            activity.closeOverlay();
-            if (themeChanged) { themeChanged = false; activity.recolor(); }
-        });
         LinearLayout.LayoutParams backParams = new LinearLayout.LayoutParams(backTarget, backTarget);
         backParams.gravity = Gravity.CENTER_VERTICAL;
         header.addView(back, backParams);
@@ -234,7 +233,7 @@ final class ThemeScreenController {
         }
         panel.addView(cards, new LinearLayout.LayoutParams(-1, -2));
         activity.themeScroll.setFillViewport(false);
-        activity.themeScroll.setClipToPadding(true);
+        activity.themeScroll.setClipToPadding(false);
         activity.themeScroll.setDescendantFocusability(android.view.ViewGroup.FOCUS_AFTER_DESCENDANTS);
         activity.themeScroll.addView(panel, new ScrollView.LayoutParams(-1, -2));
         panel.setAlpha(1f);

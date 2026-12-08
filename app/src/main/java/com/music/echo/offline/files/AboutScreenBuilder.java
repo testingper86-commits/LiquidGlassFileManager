@@ -41,8 +41,7 @@ final class AboutScreenBuilder {
     }
     private void header() {
         LinearLayout row = new LinearLayout(activity); row.setGravity(Gravity.CENTER_VERTICAL);
-        ImageView back = ToxiVisualSystem.iconButton(activity, ToxiIcons.BACK, ToxiVisualSystem.TEXT_PRIMARY);
-        back.setContentDescription("Back"); back.setOnClickListener(v -> onBack.run());
+        ImageView back = ToxiVisualSystem.backButton(activity, v -> onBack.run());
         row.addView(back, new LinearLayout.LayoutParams(dp(42), dp(42)));
         LinearLayout labels = new LinearLayout(activity); labels.setOrientation(LinearLayout.VERTICAL); labels.setPadding(dp(10),0,0,0);
         TextView title = txt("ABOUT",15,ToxiVisualSystem.TEXT_PRIMARY,true); title.setLetterSpacing(.12f); labels.addView(title);
