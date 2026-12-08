@@ -245,8 +245,10 @@ for token in ["categoryCard(a, names[index]", "Visual library", "Motion library"
               "themeCategoryArtworks(ToxiVisualSystem.THEME_INDEX)", "home_category_onepiece_images", "home_category_naruto_images",
               "home_category_demon_images", "home_category_dragonball_images", "home_category_aot_images",
               "setCategoryArtwork(a, artwork, artworkResource)", "BitmapFactory.Options bounds", "bounds.inJustDecodeBounds = true", "decode.inSampleSize = sample",
-              "ImageView.ScaleType.CENTER_CROP", "artwork.setAlpha(1f)", "setAdjustViewBounds(false)",
-              "05 CHANNELS", "\"Audio\"", "dp(a, 116)"]:
+              "ImageView.ScaleType.FIT_CENTER", "artwork.setAlpha(1f)", "setAdjustViewBounds(false)",
+              "05 CHANNELS", "\"Audio\"", "int categoryCardHeight = dp(a, 112)",
+              "rowItems == 1 ? -1 : 0, categoryCardHeight",
+              "a.homeScroll.post(() -> a.homeScroll.scrollTo(0, previousScrollY))"]:
     if token not in home:
         raise SystemExit(f"Reference homepage composition is missing: {token}")
 if "a.openCategory(index)" not in home or "addStorage(a, host)" not in home:
@@ -259,7 +261,7 @@ if "poster.setScaleType(ImageView.ScaleType.FIT_CENTER)" not in screen or "Gravi
     raise SystemExit("Theme posters must remain complete, undistorted portrait covers beside their names")
 if "float coverScale = Math.max(bounds.width() / (float) bitmap.getWidth()," not in home:
     raise SystemExit("Active theme wallpaper must cover the complete screen bounds")
-if "ImageView.ScaleType.CENTER_CROP" not in home or "poster.setScaleType(ImageView.ScaleType.FIT_CENTER)" not in screen:
+if "ImageView.ScaleType.CENTER_CROP" in home or "ImageView.ScaleType.FIT_CENTER" not in home or "poster.setScaleType(ImageView.ScaleType.FIT_CENTER)" not in screen:
     raise SystemExit("Theme and category artwork must preserve the complete source aspect ratio")
 if "ToxiThemeIdentityView.create(a, 248" in home:
     raise SystemExit("Home must not reserve a separate anime identity banner")
@@ -279,13 +281,13 @@ if "toolsScroll.setClipToPadding(true)" not in main_activity:
     raise SystemExit("Tools cards must be clipped to the bottom dock safe area")
 if "lv.setClipToPadding(false)" not in browser or "bottomClearance + ToxiVisualSystem.dp(8)" not in browser:
     raise SystemExit("File rows must draw under the transparent dock and retain scroll clearance")
-if "Color.argb(8, Color.red(BACKGROUND)" not in home or "Color.argb(4, Color.red(PANEL)" not in home:
+if "glass.setColor(Color.TRANSPARENT)" not in home or "surface.setElevation(0f)" not in navigation:
     raise SystemExit("Navigation dock surface must remain visually transparent")
 if "PrismNavigationDock.contentStartInset(this)" not in main_activity or "static int contentStartInset(MainActivity activity)" not in navigation:
     raise SystemExit("Expanded navigation rail must reserve its own non-overlapping content edge")
 if "activity.applyInsets();" not in (JAVA / "MainNavigationController.java").read_text(encoding="utf-8"):
     raise SystemExit("Dock visibility changes must immediately resize the active content viewport")
-if "content.setPadding(contentLeftInset + railInset, 0, contentRightInset, 0)" not in main_activity or "applyScrollOverlayInsets(homeScroll, bottomClearance)" not in main_activity or "setPadding(0, ToxiVisualSystem.TOP_INSET, 0, 0)" not in browser or "a.applyInsets();" not in home.split("static void buildHome", 1)[1].split("private static int[] themeCategoryArtworks", 1)[0] or "homeScroll.setClipToPadding(true)" in home:
+if "content.setPadding(contentLeftInset + railInset, 0, contentRightInset, 0)" not in main_activity or "applyScrollOverlayInsets(homeScroll, bottomClearance)" not in main_activity or "setPadding(0, ToxiVisualSystem.TOP_INSET, 0, 0)" not in browser or "a.applyInsets();" not in home.split("static void buildHome", 1)[1].split("private static int[] themeCategoryArtworks", 1)[0] or "homeScroll.setClipToPadding(true)" in home or "float compact" in home or "dp(a, categoryCardHeight)" in home:
     raise SystemExit("All destinations must use full-height edge-to-edge scrolling with independent top and dock clearance")
 theme_screen = (JAVA / "ThemeScreenController.java").read_text(encoding="utf-8")
 for token in ["ToxiVisualSystem.THEME_NAMES", "ToxiVisualSystem.applyTheme", "activity.recolor()"]:

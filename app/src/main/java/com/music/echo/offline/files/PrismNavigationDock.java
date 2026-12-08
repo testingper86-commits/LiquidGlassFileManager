@@ -55,7 +55,7 @@ final class PrismNavigationDock {
         surface.setClipChildren(false);
         surface.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         applySurfaceRipple();
-        surface.setElevation(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(5)));
+        surface.setElevation(0f);
         // Selection is rendered on the tab itself; no moving overlay can cover labels or taps.
         String[] symbols = {"house", "folder", "grid", "settings"};
         for (int i = 0; i < TAB_COUNT; i++) {

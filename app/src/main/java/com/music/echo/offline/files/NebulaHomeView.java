@@ -84,24 +84,17 @@ final class NebulaHomeView {
     static void buildHome(MainActivity a, LinearLayout host) {
         syncPalette();
         host.removeAllViews();
-        // Rebuilding after a theme switch or returning to Home must never retain a stale
-        // scroll offset that leaves the heading clipped above the viewport.
-        a.homeScroll.scrollTo(0, 0);
+        // Preserve the user's position when indexing, storage updates or theme changes
+        // rebuild this shared layout. A theme must never reset or shift Home geometry.
+        final int previousScrollY = a.homeScroll.getScrollY();
         a.homeScroll.setFillViewport(true);
         a.homeScroll.setVerticalScrollBarEnabled(false);
         a.homeScrollFooter = null;
         host.setOrientation(LinearLayout.VERTICAL);
-        // Root content already consumes the Android status-bar and display-cutout inset.
-        // Add a deliberate gap and a glass surface so the identity stays legible over the artwork.
-        float density = a.getResources().getDisplayMetrics().density;
-        float viewportDp = a.getResources().getDisplayMetrics().heightPixels / density
-                - (ToxiVisualSystem.TOP_INSET + ToxiVisualSystem.BOTTOM_INSET) / density
-                - 102f;
-        float compact = Math.max(0.68f, Math.min(1f, (viewportDp - 360f) / 420f));
-        // The parent content viewport already reserves the dock and system bars.
-        // Keep edge-to-edge scroll padding managed by MainActivity.applyInsets().
-        // The shared insets are reapplied after rebuilding this page below.
-        host.setPadding(dp(a, 16), dp(a, Math.round(10f * compact)), dp(a, 16), 0);
+        // One canonical layout grid is shared by all ten themes. Theme artwork and
+        // accent colors may change; spacing, typography and card geometry never do.
+        // MainActivity owns system-bar and dock scroll insets independently of this content.
+        host.setPadding(dp(a, 16), dp(a, 12), dp(a, 16), dp(a, 12));
         a.homeScroll.setBackgroundColor(Color.TRANSPARENT);
         host.setBackgroundColor(Color.TRANSPARENT);
         LinearLayout mast = new LinearLayout(a);
@@ -132,13 +125,13 @@ final class NebulaHomeView {
         live.setBackground(background(PANEL_ALT, BORDER, 18));
         live.setPadding(dp(a, 12), dp(a, 9), dp(a, 12), dp(a, 9));
         mast.addView(live);
-        host.addView(mast, margins(a, -1, -2, 0, 0, 0, Math.round(8 * compact)));
+        host.addView(mast, margins(a, -1, -2, 0, 0, 0, 12));
 
-        TextView headline = text(a, "Everything\nin its element.", Math.round(29f * compact), TEXT, true);
+        TextView headline = text(a, "Everything\nin its element.", 29, TEXT, true);
         headline.setLineSpacing(dp(a, 1), 0.98f);
         host.addView(headline, margins(a, -1, -2, 0, 0, 0, 7));
         TextView descriptor = text(a, "A calm, precise view of the content on this device.", 13.5f, MUTED, false);
-        host.addView(descriptor, margins(a, -1, -2, 0, 0, 0, Math.round(8 * compact)));
+        host.addView(descriptor, margins(a, -1, -2, 0, 0, 0, 16));
 
         if (!a.hasAccess()) {
             LinearLayout access = panel(a, 22);
@@ -153,6 +146,7 @@ final class NebulaHomeView {
             access.addView(grant, new LinearLayout.LayoutParams(-1, -2));
             host.addView(access);
             a.applyInsets();
+            a.homeScroll.post(() -> a.homeScroll.scrollTo(0, previousScrollY));
             return;
         }
 
@@ -163,7 +157,7 @@ final class NebulaHomeView {
         sectionTitle.setLetterSpacing(0.14f);
         section.addView(sectionTitle, new LinearLayout.LayoutParams(0, -2, 1f));
         section.addView(text(a, "05 CHANNELS", 8.5f, MUTED, true));
-        host.addView(section, margins(a, -1, -2, 0, 2, 0, Math.round(8 * compact)));
+        host.addView(section, margins(a, -1, -2, 0, 2, 0, 10));
 
         String[] names = {"Images", "Videos", "Audio", "Documents"};
         String[] details = {"Visual library", "Motion library", "Sound library", "File library"};
@@ -187,9 +181,12 @@ final class NebulaHomeView {
                     a.openCategory(index);
                 });
                 ToxiVisualSystem.interactive(item);
-                int categoryCardHeight = Math.max(dp(a, 104), Math.round(dp(a, 116) * compact));
+                // Convert the canonical 112dp card height exactly once. The previous
+                // implementation converted an already-pixel value a second time, making
+                // cards several times taller than their row on high-density phones.
+                int categoryCardHeight = dp(a, 112);
                 LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
-                        rowItems == 1 ? -1 : 0, dp(a, categoryCardHeight), rowItems == 1 ? 0f : 1f);
+                        rowItems == 1 ? -1 : 0, categoryCardHeight, rowItems == 1 ? 0f : 1f);
                 if (rowItems > 1) {
                     if (col == 0) cardLp.rightMargin = dp(a, 6);
                     else if (col == rowItems - 1) cardLp.leftMargin = dp(a, 6);
@@ -198,9 +195,8 @@ final class NebulaHomeView {
                 gridRow.addView(item, cardLp);
                 animateHomeCard(a, item, index);
             }
-            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1,
-                    dp(a, Math.max(112, Math.round(124f * compact))));
-            rowLp.bottomMargin = dp(a, Math.round(6f * compact));
+            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1, dp(a, 112));
+            rowLp.bottomMargin = dp(a, 10);
             host.addView(gridRow, rowLp);
         }
         addOtherQuickAccess(a, host);
@@ -208,6 +204,7 @@ final class NebulaHomeView {
         // resets the shared dock padding and clips the final quick-access row beneath it.
         a.homeScrollFooter = null;
         a.applyInsets();
+        a.homeScroll.post(() -> a.homeScroll.scrollTo(0, previousScrollY));
     }
 
 
@@ -276,7 +273,7 @@ final class NebulaHomeView {
     private static final class FocusedArtworkView extends AppCompatImageView {
         FocusedArtworkView(MainActivity context, int categoryIndex) {
             super(context);
-            setScaleType(ImageView.ScaleType.CENTER_CROP);
+            setScaleType(ImageView.ScaleType.FIT_CENTER);
             setAdjustViewBounds(false);
         }
     }
@@ -290,8 +287,8 @@ final class NebulaHomeView {
 
         FocusedArtworkView artwork = new FocusedArtworkView(a, categoryIndex);
         setCategoryArtwork(a, artwork, artworkResource);
-        artwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        // Uniform center-crop fills the complete card without distorting source proportions.
+        artwork.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        // Show the complete original cover, preserving its aspect ratio without cropping or stretching.
         artwork.setAlpha(1f);
         artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         card.addView(artwork, new FrameLayout.LayoutParams(-1, -1));
@@ -865,14 +862,11 @@ final class NebulaHomeView {
 
     static GradientDrawable navigationSurface() {
         syncPalette();
-        // Transparent glass keeps the wallpaper visible through the dock.
-        int top = Color.argb(8, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND));
-        int bottom = Color.argb(4, Color.red(PANEL), Color.green(PANEL), Color.blue(PANEL));
-        int edge = Color.argb(48, Color.red(BORDER), Color.green(BORDER), Color.blue(BORDER));
-        GradientDrawable glass = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{top, bottom});
+        // The dock has no backdrop, tint or enclosing border: wallpaper and scrolling
+        // content remain visible through the entire navigation footprint on every theme.
+        GradientDrawable glass = new GradientDrawable();
+        glass.setColor(Color.TRANSPARENT);
         glass.setCornerRadius(ToxiVisualSystem.dp(ToxiThemeEngine.radius(25)));
-        glass.setStroke(Math.max(1, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(1f))), edge);
         return glass;
     }
 
