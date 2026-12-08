@@ -99,8 +99,8 @@ final class NebulaHomeView {
                 - 102f;
         float compact = Math.max(0.68f, Math.min(1f, (viewportDp - 360f) / 420f));
         // The parent content viewport already reserves the dock and system bars.
-        a.homeScroll.setPadding(0, 0, 0, 0);
-        a.homeScroll.setClipToPadding(true);
+        // Keep edge-to-edge scroll padding managed by MainActivity.applyInsets().
+        // The shared insets are reapplied after rebuilding this page below.
         host.setPadding(dp(a, 16), dp(a, Math.round(10f * compact)), dp(a, 16), 0);
         a.homeScroll.setBackgroundColor(Color.TRANSPARENT);
         host.setBackgroundColor(Color.TRANSPARENT);
@@ -152,6 +152,7 @@ final class NebulaHomeView {
             ToxiVisualSystem.interactive(grant);
             access.addView(grant, new LinearLayout.LayoutParams(-1, -2));
             host.addView(access);
+            a.applyInsets();
             return;
         }
 
@@ -203,8 +204,10 @@ final class NebulaHomeView {
             host.addView(gridRow, rowLp);
         }
         addOtherQuickAccess(a, host);
-        // The floating dock overlays the home viewport; no artificial scroll tail is needed.
+        // Reapply safe scroll clearance after rebuilding. Without this, the Home builder
+        // resets the shared dock padding and clips the final quick-access row beneath it.
         a.homeScrollFooter = null;
+        a.applyInsets();
     }
 
 
@@ -273,7 +276,7 @@ final class NebulaHomeView {
     private static final class FocusedArtworkView extends AppCompatImageView {
         FocusedArtworkView(MainActivity context, int categoryIndex) {
             super(context);
-            setScaleType(ImageView.ScaleType.FIT_CENTER);
+            setScaleType(ImageView.ScaleType.CENTER_CROP);
             setAdjustViewBounds(false);
         }
     }
@@ -287,8 +290,8 @@ final class NebulaHomeView {
 
         FocusedArtworkView artwork = new FocusedArtworkView(a, categoryIndex);
         setCategoryArtwork(a, artwork, artworkResource);
-        artwork.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        // Preserve the complete source aspect ratio; never crop or stretch cover artwork.
+        artwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        // Uniform center-crop fills the complete card without distorting source proportions.
         artwork.setAlpha(1f);
         artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         card.addView(artwork, new FrameLayout.LayoutParams(-1, -1));
