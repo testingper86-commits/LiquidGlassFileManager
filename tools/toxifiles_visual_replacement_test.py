@@ -109,6 +109,7 @@ for resource in ["theme_poster_onepiece", "theme_poster_naruto", "theme_poster_d
         raise SystemExit(f"Original theme poster is not a real WebP: {poster.relative_to(ROOT)}")
 # Full application-wide anime theme acceptance gate.
 theme_engine = (JAVA / "ToxiThemeEngine.java").read_text(encoding="utf-8")
+icons = (JAVA / "ToxiIcons.java").read_text(encoding="utf-8")
 visual_system = (JAVA / "ToxiVisualSystem.java").read_text(encoding="utf-8")
 main_activity = (JAVA / "MainActivity.java").read_text(encoding="utf-8")
 navigation = (JAVA / "PrismNavigationDock.java").read_text(encoding="utf-8")
@@ -125,6 +126,11 @@ for motif, drawer in [("COMPASS", "drawCompass"), ("SPIRAL", "drawSpiral"),
                       ("ENERGON_CIRCUIT", "drawEnergonCircuit"), ("XENO_HIVE", "drawXenoHive")]:
     if f"case {motif}: {drawer}(canvas); break;" not in identity_view or f"void {drawer}(Canvas canvas)" not in identity_view:
         raise SystemExit(f"Theme motif {motif} is not rendered by its dedicated vector identity")
+if "switch (profile.motif)" not in icons or "profile.geometry" in icons or "cornerScale" in icons:
+    raise SystemExit("Theme identity icon decoration must use fixed motif bounds, never theme-specific geometry")
+for motif in ["COMPASS", "SPIRAL", "FLOW", "ORBIT", "RAMPART", "STAR_SHIELD", "PLAYFUL_SWIRL", "CLAW", "ENERGON_CIRCUIT", "XENO_HIVE"]:
+    if f"case {motif}:" not in icons:
+        raise SystemExit(f"Theme motif {motif} is missing from the fixed-geometry icon renderer")
 if "static int radius(float baseDp)" not in theme_engine or "return Math.max(4, Math.round(baseDp));" not in theme_engine:
     raise SystemExit("Theme-specific corner scaling must not alter shared layout geometry")
 if "profile().spacingScale" in theme_engine or "profile().cornerScale" in theme_engine or "profile().typeface" in theme_engine:
