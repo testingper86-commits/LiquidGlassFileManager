@@ -68,12 +68,9 @@ final class VaultScreenController {
         LinearLayout titleBlock = new LinearLayout(activity);
         titleBlock.setOrientation(LinearLayout.VERTICAL);
         titleBlock.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)), 0, 0, 0);
-        titleBlock.addView(ToxiVisualSystem.text(activity, "PRIVATE SPACE", 9, ToxiVisualSystem.ACCENT, true));
         titleBlock.addView(ToxiVisualSystem.text(activity, "Vault", 25, ToxiVisualSystem.TEXT_PRIMARY, true));
         header.addView(titleBlock, new LinearLayout.LayoutParams(0, -2, 1f));
         activity.vault.addView(header, new LinearLayout.LayoutParams(-1, -2));
-        activity.vault.addView(ToxiThemeIdentityView.create(activity, 132, "SECURE SPACE IDENTITY"),
-                params(4, 2, 4, 8));
 
         List<Vault.Item> items = Vault.list(activity);
         long totalBytes = 0L;
@@ -86,14 +83,13 @@ final class VaultScreenController {
         TextView emblem = ToxiVisualSystem.text(activity, "◈", 34, ToxiVisualSystem.accentForeground(), true);
         emblem.setTypeface(Typeface.create(ToxiVisualSystem.fontFamily(), Typeface.NORMAL));
         hero.addView(emblem);
-        hero.addView(ToxiVisualSystem.text(activity, "Your files. Your boundary.", 19, 0xFFFFFFFF, true), params(0, 8, 0, 5));
         hero.addView(ToxiVisualSystem.text(activity,
                 "Protected file contents use AES-256 encryption with a key held by Android Keystore.",
                 12, ToxiVisualSystem.accentForeground(239), false));
         LinearLayout metrics = new LinearLayout(activity);
         metrics.setGravity(Gravity.CENTER_VERTICAL);
         metrics.setPadding(0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(17)), 0, 0);
-        metrics.addView(metric(items.size() + "", "SECURED ITEMS"), new LinearLayout.LayoutParams(0, -2, 1f));
+        metrics.addView(metric(items.size() + "", "ITEMS"), new LinearLayout.LayoutParams(0, -2, 1f));
         metrics.addView(metric(ToxiVisualSystem.formatSize(totalBytes), "SPACE USED"), new LinearLayout.LayoutParams(0, -2, 1f));
         hero.addView(metrics);
         activity.vault.addView(hero, params(0, 8, 0, 18));

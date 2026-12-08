@@ -78,7 +78,7 @@ final class ThemeScreenController {
         if (themeTiles == null || themeStates == null) return;
         for (int i = 0; i < themeTiles.length; i++) {
             boolean active = i == selectedIndex;
-            themeStates[i].setText(active ? "✓  SELECTED" : "SELECT WORLD");
+            themeStates[i].setText(active ? "✓  SELECTED" : "SELECT");
             themeStates[i].setTextColor(active ? ToxiVisualSystem.accentForeground() : Color.WHITE);
             themeStates[i].setBackground(active ? ToxiVisualSystem.accentSurface(14) : ToxiVisualSystem.surface(14, false));
             themeTiles[i].setBackground(glassCardBackground());
@@ -116,17 +116,13 @@ final class ThemeScreenController {
         LinearLayout.LayoutParams backParams = new LinearLayout.LayoutParams(backTarget, backTarget);
         backParams.gravity = Gravity.CENTER_VERTICAL;
         header.addView(back, backParams);
-        TextView title = ToxiVisualSystem.text(activity, "Your worlds", 25, ToxiVisualSystem.TEXT_PRIMARY, true);
+        TextView title = ToxiVisualSystem.text(activity, "Themes", 25, ToxiVisualSystem.TEXT_PRIMARY, true);
         LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(0, -2, 1f);
         titleLp.leftMargin = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8));
         header.addView(title, titleLp);
         panel.addView(header);
         title.setLetterSpacing(-0.025f);
-        TextView subtitle = ToxiVisualSystem.text(activity, "Choose a world. Make it yours.", 13, ToxiVisualSystem.TEXT_SECONDARY, false);
-        subtitle.setLineSpacing(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(2)), 1.04f);
-        subtitle.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(3)), 0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(3)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)));
-        panel.addView(subtitle);
-        TextView label = ToxiVisualSystem.text(activity, "THEME COLLECTION  ·  10 WORLDS", 10.5f, ToxiVisualSystem.TEXT_SECONDARY, true);
+        TextView label = ToxiVisualSystem.text(activity, "10 THEMES", 10.5f, ToxiVisualSystem.TEXT_SECONDARY, true);
         label.setLetterSpacing(0.14f);
         label.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(3)), 0, 0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(10)));
         panel.addView(label);
@@ -184,10 +180,6 @@ final class ThemeScreenController {
             content.setBackgroundColor(Color.TRANSPARENT);
             content.setClipChildren(true);
             content.setClipToPadding(true);
-            TextView ordinal = ToxiVisualSystem.text(activity, String.format(java.util.Locale.US, "WORLD  %02d", i + 1), 9.5f, ToxiThemeSystem.ACCENT_ENDS[i], true);
-            ordinal.setLetterSpacing(0.16f);
-            ordinal.setShadowLayer(ToxiVisualSystem.dp(2), 0f, ToxiVisualSystem.dp(1), Color.BLACK);
-            content.addView(ordinal);
             TextView themeName = ToxiVisualSystem.text(activity, ToxiVisualSystem.THEME_NAMES[i], 19, Color.WHITE, true);
             themeName.setMaxLines(2);
             themeName.setShadowLayer(ToxiVisualSystem.dp(3), 0f, ToxiVisualSystem.dp(1), Color.BLACK);
@@ -202,7 +194,7 @@ final class ThemeScreenController {
             LinearLayout.LayoutParams descParams = new LinearLayout.LayoutParams(-1, -2);
             descParams.topMargin = ToxiVisualSystem.dp(4);
             content.addView(description, descParams);
-            TextView state = ToxiVisualSystem.text(activity, selected ? "✓  SELECTED" : "SELECT WORLD",
+            TextView state = ToxiVisualSystem.text(activity, selected ? "✓  SELECTED" : "SELECT",
                     9.5f, selected ? ToxiThemeSystem.ACCENTS[i] : Color.WHITE, true);
             state.setLetterSpacing(0.07f);
             state.setGravity(Gravity.CENTER);

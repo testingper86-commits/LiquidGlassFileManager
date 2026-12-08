@@ -201,14 +201,12 @@ final class NebulaHomeView {
         addStorage(a, host);
         LinearLayout section = new LinearLayout(a);
         section.setGravity(Gravity.CENTER_VERTICAL);
-        TextView sectionTitle = text(a, "EXPLORE YOUR CONTENT", 10, TEXT, true);
+        TextView sectionTitle = text(a, "CONTENT", 10, TEXT, true);
         sectionTitle.setLetterSpacing(0.14f);
         section.addView(sectionTitle, new LinearLayout.LayoutParams(0, -2, 1f));
-        section.addView(text(a, "05 CHANNELS", 8.5f, MUTED, true));
         host.addView(section, margins(a, -1, -2, 0, 2, 0, 10));
 
         String[] names = {"Images", "Videos", "Audio", "Documents"};
-        String[] details = {"Visual library", "Motion library", "Sound library", "File library"};
         String[] glyphs = {"images", "clapperboard", "audio-lines", "files"};
         int themeAccent = ToxiThemeSystem.ACCENTS[ToxiThemeSystem.normalize(ToxiVisualSystem.THEME_INDEX)];
         int[] accents = {themeAccent, themeAccent, themeAccent, themeAccent};
@@ -221,7 +219,7 @@ final class NebulaHomeView {
             int rowItems = Math.min(columns, names.length - row * columns);
             for (int col = 0; col < rowItems; col++) {
                 final int index = row * columns + col;
-                LinearLayout item = categoryCard(a, names[index], details[index], glyphs[index], accents[index], cardArtworks[index], index);
+                LinearLayout item = categoryCard(a, names[index], glyphs[index], accents[index], cardArtworks[index], index);
                 item.setContentDescription(names[index] + ". " + details[index] + ". Open category.");
                 item.setFocusable(true);
                 item.setOnClickListener(v -> {
@@ -326,7 +324,7 @@ final class NebulaHomeView {
         }
     }
 
-    private static LinearLayout categoryCard(MainActivity a, String name, String detail, String glyph, int accent, int artworkResource, int categoryIndex) {
+    private static LinearLayout categoryCard(MainActivity a, String name, String glyph, int accent, int artworkResource, int categoryIndex) {
         FrameLayout card = new FrameLayout(a);
         card.setBackground(categoryGlassSurface(accent));
         ToxiVisualSystem.clipRound(card, 22f);
@@ -369,11 +367,6 @@ final class NebulaHomeView {
         title.setEllipsize(android.text.TextUtils.TruncateAt.END);
         title.setShadowLayer(dp(a, 2), 0f, dp(a, 1), Color.BLACK);
         copy.addView(title, margins(a, -1, -2, 0, 0, 0, 3));
-        TextView subtitle = text(a, detail, 10.5f, MUTED, false);
-        subtitle.setSingleLine(true);
-        subtitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        subtitle.setShadowLayer(dp(a, 2), 0f, dp(a, 1), Color.BLACK);
-        copy.addView(subtitle);
         bottomLine.addView(copy, new LinearLayout.LayoutParams(0, -2, 1f));
         TextView arrow = text(a, "→", 20, accent, true);
         arrow.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
@@ -687,7 +680,7 @@ final class NebulaHomeView {
             long total = stats.getTotalBytes();
             long available = Math.min(total, Math.max(0L, stats.getAvailableBytes()));
             if (total <= 0L) return new StorageCapacity("Shared storage", 0L, 0L, "System did not report volume capacity");
-            return new StorageCapacity("Primary shared storage", total, available, null);
+            return new StorageCapacity("Storage overview", total, available, null);
         } catch (IllegalArgumentException | SecurityException failure) {
             return new StorageCapacity("Shared storage", 0L, 0L, "Storage statistics unavailable");
         }

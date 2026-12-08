@@ -13,7 +13,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** Compact, single-viewport creator profile for ToxiFiles. */
+/** Compact About screen for ToxiFiles. */
 final class AboutScreenBuilder {
     private static final String BIO = "A practical problem-solver with a creative mindset. Passionate about technology, coding, gaming and continuous learning.";
     private static final String[] SKILLS = {"Java", "Python", "SQL", "JavaScript", "Android", "C/C++"};
@@ -45,7 +45,6 @@ final class AboutScreenBuilder {
         row.addView(back, new LinearLayout.LayoutParams(dp(42), dp(42)));
         LinearLayout labels = new LinearLayout(activity); labels.setOrientation(LinearLayout.VERTICAL); labels.setPadding(dp(10),0,0,0);
         TextView title = txt("ABOUT",15,ToxiVisualSystem.TEXT_PRIMARY,true); title.setLetterSpacing(.12f); labels.addView(title);
-        TextView sub = txt("CREATOR PROFILE",9,ToxiVisualSystem.TEXT_SECONDARY,true); sub.setLetterSpacing(.16f); sub.setPadding(0,dp(2),0,0); labels.addView(sub);
         row.addView(labels,new LinearLayout.LayoutParams(0,-2,1f)); about.addView(row,lp(-1,dp(44),0,0,0,8));
     }
     private void profile() {
@@ -56,13 +55,11 @@ final class AboutScreenBuilder {
         LinearLayout copy = new LinearLayout(activity); copy.setOrientation(LinearLayout.VERTICAL); copy.setGravity(Gravity.CENTER_VERTICAL); copy.setPadding(dp(14),0,0,0);
         TextView name=txt("CHANDU",25,ToxiVisualSystem.TEXT_PRIMARY,true); name.setLetterSpacing(.08f); copy.addView(name);
         TextView role=txt("Corporate Professional · Developer · Gamer",10.5f,ToxiVisualSystem.TEXT_SECONDARY,true); role.setMaxLines(2); role.setPadding(0,dp(4),0,0); copy.addView(role);
-        TextView line=txt("Building ideas into experiences that matter.",11.5f,ToxiVisualSystem.TEXT_PRIMARY,false);
-        line.setTypeface(Typeface.create(ToxiVisualSystem.fontFamily(),Typeface.ITALIC)); line.setMaxLines(2); line.setPadding(0,dp(7),0,0); copy.addView(line);
         card.addView(copy,new LinearLayout.LayoutParams(0,-2,1f)); about.addView(card,lp(-1,-2,0,0,0,9));
     }
     private void bio() {
         LinearLayout card=glass(18); card.setOrientation(LinearLayout.VERTICAL); card.setPadding(dp(13),dp(10),dp(13),dp(11));
-        eyebrow(card,"ABOUT ME"); TextView body=txt(BIO,11.2f,ToxiVisualSystem.TEXT_PRIMARY,false); body.setLineSpacing(dp(2),1.02f); body.setPadding(0,dp(5),0,0); card.addView(body);
+        TextView body=txt(BIO,11.2f,ToxiVisualSystem.TEXT_PRIMARY,false); body.setLineSpacing(dp(2),1.02f); body.setPadding(0,dp(5),0,0); card.addView(body);
         about.addView(card,lp(-1,-2,0,0,0,8));
     }
     private void skills() {

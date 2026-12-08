@@ -43,7 +43,6 @@ final class RecycleBinScreenController {
         LinearLayout titleBlock = new LinearLayout(activity);
         titleBlock.setOrientation(LinearLayout.VERTICAL);
         titleBlock.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)), 0, 0, 0);
-        titleBlock.addView(ToxiVisualSystem.text(activity, "RECOVERY SYSTEM", 9, ToxiVisualSystem.ACCENT, true));
         titleBlock.addView(ToxiVisualSystem.text(activity, "Recycle Bin", 25, ToxiVisualSystem.TEXT_PRIMARY, true));
         header.addView(titleBlock, new LinearLayout.LayoutParams(0, -2, 1f));
 
@@ -61,8 +60,6 @@ final class RecycleBinScreenController {
         ToxiVisualSystem.interactive(emptyButton);
         header.addView(emptyButton, new LinearLayout.LayoutParams(-2, -2));
         activity.recycle.addView(header, new LinearLayout.LayoutParams(-1, -2));
-        activity.recycle.addView(ToxiThemeIdentityView.create(activity, 132, "RECOVERY IDENTITY"),
-                params(4, 2, 4, 8));
 
         int retentionDays = ToxiVisualSystem.PREFERENCES.getInt("recyclebin_days", 30);
         long totalBytes = 0L;
@@ -72,11 +69,6 @@ final class RecycleBinScreenController {
         hero.setOrientation(LinearLayout.VERTICAL);
         hero.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(20)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(19)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(20)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(18)));
         hero.setBackground(ToxiVisualSystem.surface(24, true));
-        TextView overline = ToxiVisualSystem.text(activity, "SAFE DELETION LAYER", 9, ToxiVisualSystem.ACCENT, true);
-        overline.setLetterSpacing(0.15f);
-        hero.addView(overline);
-        hero.addView(ToxiVisualSystem.text(activity, "A second chance for deleted files.", 18,
-                ToxiVisualSystem.TEXT_PRIMARY, true), params(0, 8, 0, 5));
         hero.addView(ToxiVisualSystem.text(activity,
                 "Restore an item while it is retained, or remove it permanently when you are certain.",
                 12, ToxiVisualSystem.TEXT_SECONDARY, false));
@@ -84,7 +76,7 @@ final class RecycleBinScreenController {
         metrics.setPadding(0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(16)), 0, 0);
         metrics.addView(metric(items == null ? "—" : String.valueOf(items.size()), "ITEMS HELD"),
                 new LinearLayout.LayoutParams(0, -2, 1f));
-        metrics.addView(metric(items == null ? "—" : ToxiVisualSystem.formatSize(totalBytes), "SPACE HELD"),
+        metrics.addView(metric(items == null ? "—" : ToxiVisualSystem.formatSize(totalBytes), "SPACE USED"),
                 new LinearLayout.LayoutParams(0, -2, 1f));
         metrics.addView(metric(retentionDays + "d", "RETENTION"),
                 new LinearLayout.LayoutParams(0, -2, 1f));
