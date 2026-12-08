@@ -348,14 +348,7 @@ public class MainActivity extends ComponentActivity {
                 ? ToxiVisualSystem.IME_INSET + ToxiVisualSystem.dp(12)
                 : dockVisible ? PrismNavigationDock.contentBottomInset(this)
                 : ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.dp(12);
-        // Home's final shortcut already sits at the bottom of its flexible viewport.
-        // Remove the generic extra 12dp clearance so only a compact line-sized gap
-        // remains between "Other sections" and the dock; preserve the dock footprint
-        // itself so the card never renders underneath navigation.
-        int homeBottomClearance = imeVisible ? bottomClearance
-                : dockVisible ? Math.max(0, bottomClearance - NebulaHomeView.dp(this, 12))
-                : bottomClearance;
-        applyScrollOverlayInsets(homeScroll, homeBottomClearance);
+        applyScrollOverlayInsets(homeScroll, bottomClearance);
         // Give the final full-width Tools card a clear resting gap above the dock.
         applyScrollOverlayInsets(toolsScroll, bottomClearance + NebulaHomeView.dp(this, 20));
         applyScrollOverlayInsets(settingsScroll, bottomClearance);

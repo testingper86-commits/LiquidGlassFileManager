@@ -189,7 +189,7 @@ final class PrismNavigationDock {
         int dockHeight = NebulaHomeView.dp(activity, DOCK_HEIGHT_DP);
         int dockMargin = Math.max(ToxiVisualSystem.BOTTOM_INSET, NebulaHomeView.dp(activity, 6))
                 + NebulaHomeView.dp(activity, DOCK_BOTTOM_GAP_DP);
-        return dockHeight + dockMargin + NebulaHomeView.dp(activity, 12);
+        return dockHeight + dockMargin + NebulaHomeView.dp(activity, 8);
     }
 
     /** Reserve the expanded navigation rail on wide displays. */
