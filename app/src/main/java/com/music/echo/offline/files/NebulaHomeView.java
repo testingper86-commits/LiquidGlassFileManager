@@ -683,7 +683,7 @@ final class NebulaHomeView {
         int[] colors = light
                 ? new int[]{0xF2F7FAFD, 0xEEF0F4F8, 0xEAE6EDF3}
                 : new int[]{0xF21A2A3B, 0xEE142438, 0xEA101D2D};
-        GradientDrawable card = new GradientDrawable(ToxiVisualSystem.materialOrientation(), colors);
+        GradientDrawable card = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, colors);
         card.setCornerRadius(ToxiVisualSystem.dp(ToxiThemeEngine.radius(22)));
         int edge = ToxiVisualSystem.CHROME;
         card.setStroke(Math.max(1, ToxiVisualSystem.dp(1.1f)),
