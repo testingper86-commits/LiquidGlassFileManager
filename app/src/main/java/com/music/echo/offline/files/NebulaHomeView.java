@@ -449,11 +449,34 @@ final class NebulaHomeView {
         toolsHeader.setGravity(Gravity.CENTER_VERTICAL);
         toolsHeader.setPadding(dp(a, 16), dp(a, 6), dp(a, 12), dp(a, 6));
         toolsHeader.setBackground(ToxiVisualSystem.surface(24, true));
-        toolsHeader.addView(text(a, "Tools", 24, TEXT, true),
-                new LinearLayout.LayoutParams(0, -2, 1f));
-        host.addView(toolsHeader, margins(a, -1, -2, 0, 0, 0, 14));
-        host.addView(text(a, "Seven focused utilities. Each opens directly.", 13, MUTED, false), margins(a, -1, -2, 0, 0, 0, 18));
-        addSectionTitle(a, host, "OFFLINE UTILITIES", "7 TOOLS");
+        int toolPrimaryText = toolPrimaryTextColor();
+        int toolSecondaryText = toolSecondaryTextColor();
+        TextView title = text(a, "Tools", 24, toolPrimaryText, true);
+        title.setTextColor(toolPrimaryText);
+        toolsHeader.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
+        host.addView(toolsHeader, margins(a, -1, -2, 0, 0, 0, 12));
+
+        TextView subtitle = text(a, "Seven focused utilities. Each opens directly.", 13, toolSecondaryText, false);
+        subtitle.setTextColor(toolSecondaryText);
+        subtitle.setShadowLayer(dp(a, 1.2f), 0f, dp(a, 1f),
+                ToxiVisualSystem.LIGHT_MODE ? 0x55FFFFFF : 0x99000000);
+        subtitle.setPadding(dp(a, 12), dp(a, 8), dp(a, 12), dp(a, 8));
+        subtitle.setBackground(toolInfoSurface());
+        host.addView(subtitle, margins(a, -1, -2, 0, 0, 0, 12));
+
+        LinearLayout sectionHeader = new LinearLayout(a);
+        sectionHeader.setGravity(Gravity.CENTER_VERTICAL);
+        sectionHeader.setPadding(dp(a, 12), dp(a, 9), dp(a, 12), dp(a, 9));
+        sectionHeader.setBackground(toolInfoSurface());
+        TextView sectionName = text(a, "OFFLINE UTILITIES", 11, toolPrimaryText, true);
+        sectionName.setTextColor(toolPrimaryText);
+        sectionName.setLetterSpacing(0.12f);
+        sectionHeader.addView(sectionName, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView toolCount = text(a, "7 TOOLS", 9, toolSecondaryText, true);
+        toolCount.setTextColor(toolSecondaryText);
+        toolCount.setLetterSpacing(0.1f);
+        sectionHeader.addView(toolCount);
+        host.addView(sectionHeader, margins(a, -1, -2, 0, 0, 0, 10));
         String[] names = {"Dual-Pane Explorer", "Hex Editor", "Folder Comparator", "Encoding Converter", "ZIP Editor", "Integrity Studio", "Text Editor"};
         String[] glyphs = {"columns-2", "binary", "compare", "languages", "archive", "shield-check", "code"};
         String[] details = {"Two folders side by side", "Inspect and edit bytes", "Compare folder contents", "Convert text encodings", "Manage ZIP contents", "Verify file checksums", "Edit and search text"};
@@ -474,15 +497,20 @@ final class NebulaHomeView {
                 card.setClipToOutline(true);
                 card.setElevation(dp(a, 2));
                 FrameLayout iconWell = new FrameLayout(a);
-                iconWell.setBackground(background(Color.argb(28, Color.red(ACCENTS[index]), Color.green(ACCENTS[index]), Color.blue(ACCENTS[index])), Color.argb(90, Color.red(ACCENTS[index]), Color.green(ACCENTS[index]), Color.blue(ACCENTS[index])), 14));
-                Glyph icon = new Glyph(a, glyphs[index], ACCENTS[index]);
+                int iconSignal = ToxiVisualSystem.signalTextColor();
+                iconWell.setBackground(background(
+                        Color.argb(34, Color.red(ACCENTS[index]), Color.green(ACCENTS[index]), Color.blue(ACCENTS[index])),
+                        Color.argb(150, Color.red(iconSignal), Color.green(iconSignal), Color.blue(iconSignal)), 14));
+                Glyph icon = new Glyph(a, glyphs[index], iconSignal);
                 iconWell.addView(icon, new FrameLayout.LayoutParams(dp(a, 29), dp(a, 29), Gravity.CENTER));
                 card.addView(iconWell, new LinearLayout.LayoutParams(dp(a, 44), dp(a, 44)));
-                TextView name = text(a, names[index], 12, TEXT, true);
+                TextView name = text(a, names[index], 14, toolPrimaryText, true);
+                name.setTextColor(toolPrimaryText);
                 name.setGravity(Gravity.CENTER);
                 name.setMaxLines(2);
                 card.addView(name, margins(a, -1, -2, 0, 7, 0, 0));
-                TextView detail = text(a, details[index], 9, MUTED, false);
+                TextView detail = text(a, details[index], 11, toolSecondaryText, false);
+                detail.setTextColor(toolSecondaryText);
                 detail.setGravity(Gravity.CENTER);
                 detail.setMaxLines(2);
                 card.addView(detail, margins(a, -1, -2, 0, 2, 0, 0));
@@ -491,7 +519,7 @@ final class NebulaHomeView {
                 card.setOnClickListener(v -> a.launchNebulaTool(index));
                 ToxiVisualSystem.interactive(card);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                        rowItems == 1 ? -1 : 0, dp(a, 132), rowItems == 1 ? 0f : 1f);
+                        rowItems == 1 ? -1 : 0, dp(a, 148), rowItems == 1 ? 0f : 1f);
                 if (rowItems > 1) {
                     if (col == 0) lp.rightMargin = dp(a, 6);
                     else if (col == rowItems - 1) lp.leftMargin = dp(a, 6);
@@ -503,13 +531,13 @@ final class NebulaHomeView {
                 line.addView(card, lp);
                 animateHomeCard(a, card, index);
             }
-            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1, dp(a, 132));
+            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1, dp(a, 148));
             rowLp.bottomMargin = dp(a, 6);
             host.addView(line, rowLp);
         }
         View footer = new View(a);
         // The parent ScrollView already reserves the dock and system insets; keep only a small visual tail.
-        host.addView(footer, new LinearLayout.LayoutParams(-1, dp(a, 16)));
+        host.addView(footer, new LinearLayout.LayoutParams(-1, dp(a, 24)));
     }
 
     private static void addStorage(MainActivity a, LinearLayout host) {
@@ -626,11 +654,41 @@ final class NebulaHomeView {
         host.addView(row, margins(a, -1, -2, 0, 0, 0, 11));
     }
 
+    private static int toolPrimaryTextColor() {
+        return ToxiVisualSystem.LIGHT_MODE ? 0xFF172433 : 0xFFF4F7FB;
+    }
+
+    private static int toolSecondaryTextColor() {
+        return ToxiVisualSystem.LIGHT_MODE ? 0xFF46596B : 0xFFD5DFE9;
+    }
+
+    /** Stable, high-opacity glass behind text that otherwise sits directly on wallpaper. */
+    private static Drawable toolInfoSurface() {
+        boolean light = ToxiVisualSystem.LIGHT_MODE;
+        GradientDrawable surface = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                light
+                        ? new int[]{0xEEF8FAFC, 0xEAEAF0F5}
+                        : new int[]{0xE91A2A3B, 0xE5152434});
+        surface.setCornerRadius(ToxiVisualSystem.dp(14));
+        surface.setStroke(Math.max(1, ToxiVisualSystem.dp(1f)),
+                Color.argb(150, Color.red(ToxiVisualSystem.CHROME),
+                        Color.green(ToxiVisualSystem.CHROME), Color.blue(ToxiVisualSystem.CHROME)));
+        return surface;
+    }
+
     private static Drawable toolCardSurface(int accent) {
-        // Keep utility cards on the same theme-owned liquid-glass material as Home,
-        // Theme Studio, navigation and the file-management surfaces. The glyph remains
-        // the per-tool signal; the card itself must never introduce a second palette.
-        return ToxiVisualSystem.surface(22, true);
+        // Keep wallpaper visible as a subtle material texture without letting its
+        // brightness or artwork control the contrast of the utility card contents.
+        boolean light = ToxiVisualSystem.LIGHT_MODE;
+        int[] colors = light
+                ? new int[]{0xF2F7FAFD, 0xEEF0F4F8, 0xEAE6EDF3}
+                : new int[]{0xF21A2A3B, 0xEE142438, 0xEA101D2D};
+        GradientDrawable card = new GradientDrawable(ToxiVisualSystem.materialOrientation(), colors);
+        card.setCornerRadius(ToxiVisualSystem.dp(ToxiThemeEngine.radius(22)));
+        int edge = ToxiVisualSystem.CHROME;
+        card.setStroke(Math.max(1, ToxiVisualSystem.dp(1.1f)),
+                Color.argb(210, Color.red(edge), Color.green(edge), Color.blue(edge)));
+        return card;
     }
 
     private static int dpRadius(int value) {

@@ -349,7 +349,8 @@ public class MainActivity extends ComponentActivity {
                 : dockVisible ? PrismNavigationDock.contentBottomInset(this)
                 : ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.dp(12);
         applyScrollOverlayInsets(homeScroll, bottomClearance);
-        applyScrollOverlayInsets(toolsScroll, bottomClearance);
+        // Give the final full-width Tools card a clear resting gap above the dock.
+        applyScrollOverlayInsets(toolsScroll, bottomClearance + NebulaHomeView.dp(this, 20));
         applyScrollOverlayInsets(settingsScroll, bottomClearance);
         applyScrollOverlayInsets(aboutScroll, bottomClearance);
         applyScrollOverlayInsets(recycleScroll, bottomClearance);

@@ -325,6 +325,18 @@ for token in ["drawGrandVoyagePattern", "DashPathEffect", "Eight-point compass r
 print("ToxiFiles visual replacement audit passed: ten themes, five curated WebP posters, five generated theme identities, shared live theme runtime, edge-to-edge system bar contract, all primary activities, metallic home/tools surfaces, four-tab navigation and the Grand Voyage chart motif.")
 
 
+tools_view = (JAVA / "NebulaHomeView.java").read_text(encoding="utf-8")
+if "toolPrimaryTextColor()" not in tools_view or "toolSecondaryTextColor()" not in tools_view:
+    raise SystemExit("Tools text must use stable light/dark foreground tokens")
+if "ToxiVisualSystem.signalTextColor()" not in tools_view or "toolInfoSurface()" not in tools_view:
+    raise SystemExit("Tools icons and wallpaper-facing labels must use contrast-safe surfaces")
+if "0xF21A2A3B" not in tools_view or "0xF2F7FAFD" not in tools_view:
+    raise SystemExit("Tools cards must retain a stable high-opacity glass surface on every wallpaper")
+if "dp(a, 148)" not in tools_view or "dp(a, 24)" not in tools_view:
+    raise SystemExit("Tools cards must share the readable fixed card height and trailing content clearance")
+if "applyScrollOverlayInsets(toolsScroll, bottomClearance + NebulaHomeView.dp(this, 20))" not in main_activity:
+    raise SystemExit("Tools must reserve additional dock clearance for its final full-width card")
+
 # Dock and overlay safe-area regression contracts.
 main_activity_source = (JAVA / "MainActivity.java").read_text(encoding="utf-8")
 dock_source = (JAVA / "PrismNavigationDock.java").read_text(encoding="utf-8")
