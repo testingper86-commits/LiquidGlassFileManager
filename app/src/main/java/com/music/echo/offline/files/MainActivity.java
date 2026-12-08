@@ -59,22 +59,9 @@ import org.json.JSONObject;
 import androidx.activity.ComponentActivity;
 
 public class MainActivity extends ComponentActivity {
+    /** Home uses the same native, touch-driven vertical scrolling as every other destination. */
     private static final class HomeViewport extends ScrollView {
         HomeViewport(Context context) { super(context); }
-        @Override public boolean onInterceptTouchEvent(android.view.MotionEvent event) {
-            // Home is a fixed, one-screen dashboard. Never steal gestures from its cards.
-            return false;
-        }
-        @Override public boolean onTouchEvent(android.view.MotionEvent event) {
-            return false;
-        }
-        @Override public boolean onGenericMotionEvent(android.view.MotionEvent event) {
-            return false;
-        }
-        @Override public void fling(int velocityY) { }
-        @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
-            return super.dispatchTouchEvent(event);
-        }
     }
 
     private CrashReportController crashReports;
@@ -322,10 +309,12 @@ public class MainActivity extends ComponentActivity {
         FrameLayout.LayoutParams bp = (FrameLayout.LayoutParams) busyTv.getLayoutParams();
         bp.topMargin = ToxiVisualSystem.TOP_INSET + ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8));
         busyTv.setLayoutParams(bp);
-        // Home is a fixed viewport. Independently scrollable destinations retain their own safe bottom inset.
-        homeScroll.setPadding(0, 0, 0, 0);
+        // Keep the final home cards fully reachable above the floating dock and gesture bar.
+        homeScroll.setPadding(0, 0, 0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(112))
+                + ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.IME_INSET);
         homeScroll.setFillViewport(true);
         homeScroll.setVerticalScrollBarEnabled(false);
+        homeScroll.setNestedScrollingEnabled(false);
         // Reserve enough scrollable space for the bottom navigation and system gesture area.
         settingsScroll.setPadding(0, 0, 0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(112)) + ToxiVisualSystem.BOTTOM_INSET
                 + ToxiVisualSystem.IME_INSET);
