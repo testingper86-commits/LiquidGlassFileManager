@@ -149,7 +149,6 @@ final class NebulaHomeView {
         // One canonical layout grid is shared by all ten themes. Theme artwork and
         // accent colors may change; spacing, typography and card geometry never do.
         // MainActivity owns system-bar and dock scroll insets independently of this content.
-        int homeTier = homeCompactTier(a.getResources().getConfiguration().screenHeightDp);
         host.setPadding(dp(a, 16), dp(a, homeOuterVerticalPaddingDp(a.getResources().getConfiguration().screenHeightDp)),
                 dp(a, 16), dp(a, homeOuterVerticalPaddingDp(a.getResources().getConfiguration().screenHeightDp)));
         a.homeScroll.setBackgroundColor(Color.TRANSPARENT);

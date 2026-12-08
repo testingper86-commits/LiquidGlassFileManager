@@ -268,7 +268,7 @@ for token in ["categoryCard(a, names[index]", "Visual library", "Motion library"
               "home_category_demon_images", "home_category_dragonball_images", "home_category_aot_images",
               "setCategoryArtwork(a, artwork, artworkResource)", "BitmapFactory.Options bounds", "bounds.inJustDecodeBounds = true", "decode.inSampleSize = sample",
               "ImageView.ScaleType.CENTER_CROP", "artwork.setAlpha(1f)", "setAdjustViewBounds(false)",
-              "05 CHANNELS", "\"Audio\"", "int categoryCardHeight = dp(a, 112)",
+              "05 CHANNELS", "\"Audio\"", "int categoryCardHeight = dp(a, homeCategoryCardHeightDp(a.getResources().getConfiguration().screenHeightDp))",
               "rowItems == 1 ? -1 : 0, categoryCardHeight",
               "a.homeScroll.post(() -> a.homeScroll.scrollTo(0, previousScrollY))"]:
     if token not in home:
