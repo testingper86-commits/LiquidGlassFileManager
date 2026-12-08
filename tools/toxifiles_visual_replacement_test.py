@@ -279,6 +279,8 @@ if "private final int fixedHeightPx" not in identity_view or "setMeasuredDimensi
     raise SystemExit("Anime identity poster must be constrained to its designed banner height in wrap-content screens")
 if "toolsScroll.setClipToPadding(true)" not in main_activity:
     raise SystemExit("Tools cards must be clipped to the bottom dock safe area")
+if "scroll.setClipToPadding(false)" in main_activity.split("private void applyScrollOverlayInsets", 1)[1].split("void applyInsets", 1)[0]:
+    raise SystemExit("Shared inset updates must preserve each section's configured clipping policy")
 if "lv.setClipToPadding(false)" not in browser or "bottomClearance + ToxiVisualSystem.dp(8)" not in browser:
     raise SystemExit("File rows must draw under the transparent dock and retain scroll clearance")
 if "glass.setColor(Color.TRANSPARENT)" not in home or "surface.setElevation(0f)" not in navigation:

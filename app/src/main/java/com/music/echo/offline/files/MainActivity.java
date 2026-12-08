@@ -177,8 +177,8 @@ public class MainActivity extends ComponentActivity {
         toolsScroll = new ScrollView(this);
         configureVerticalScroll(toolsScroll);
         toolsScroll.setVerticalScrollBarEnabled(false);
-        // Clip to the reserved dock inset; otherwise tool cards draw underneath the floating navigation.
-        toolsScroll.setClipToPadding(false);
+        // Tool cards must stop at the dock-safe viewport; bottom padding remains scrollable.
+        toolsScroll.setClipToPadding(true);
         toolsScroll.setFillViewport(true);
         tools = new LinearLayout(this);
         tools.setOrientation(LinearLayout.VERTICAL);
@@ -321,7 +321,8 @@ public class MainActivity extends ComponentActivity {
                 || scroll.getPaddingLeft() != 0 || scroll.getPaddingRight() != 0) {
             scroll.setPadding(0, safeTop, 0, safeBottom);
         }
-        scroll.setClipToPadding(false);
+        // Preserve each destination's clipping policy: Tools clips at the dock-safe viewport,
+        // while the other pages can draw into their transparent dock clearance.
         scroll.setClipChildren(false);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setFillViewport(true);
