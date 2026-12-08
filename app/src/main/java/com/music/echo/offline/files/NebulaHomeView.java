@@ -93,9 +93,14 @@ final class NebulaHomeView {
         host.setOrientation(LinearLayout.VERTICAL);
         // Root content already consumes the Android status-bar and display-cutout inset.
         // Add a deliberate gap and a glass surface so the identity stays legible over the artwork.
-        float viewportDp = a.getResources().getDisplayMetrics().heightPixels
-                / a.getResources().getDisplayMetrics().density;
-        float compact = Math.max(0.68f, Math.min(1f, (viewportDp - 72f) / 780f));
+        float density = a.getResources().getDisplayMetrics().density;
+        float viewportDp = a.getResources().getDisplayMetrics().heightPixels / density
+                - (ToxiVisualSystem.TOP_INSET + ToxiVisualSystem.BOTTOM_INSET) / density
+                - 102f;
+        float compact = Math.max(0.68f, Math.min(1f, (viewportDp - 360f) / 420f));
+        // The dock floats above the root, so reserve its full footprint in the fixed home viewport.
+        a.homeScroll.setPadding(0, 0, 0, dp(a, 102) + ToxiVisualSystem.BOTTOM_INSET);
+        a.homeScroll.setClipToPadding(true);
         host.setPadding(dp(a, 16), dp(a, Math.round(10f * compact)), dp(a, 16), 0);
         a.homeScroll.setBackgroundColor(Color.TRANSPARENT);
         host.setBackgroundColor(Color.TRANSPARENT);
@@ -181,8 +186,9 @@ final class NebulaHomeView {
                     a.openCategory(index);
                 });
                 ToxiVisualSystem.interactive(item);
+                int categoryCardHeight = Math.max(104, Math.round(116f * compact));
                 LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
-                        rowItems == 1 ? -1 : 0, dp(a, 116), rowItems == 1 ? 0f : 1f);
+                        rowItems == 1 ? -1 : 0, dp(a, categoryCardHeight), rowItems == 1 ? 0f : 1f);
                 if (rowItems > 1) {
                     if (col == 0) cardLp.rightMargin = dp(a, 6);
                     else if (col == rowItems - 1) cardLp.leftMargin = dp(a, 6);
@@ -191,7 +197,8 @@ final class NebulaHomeView {
                 gridRow.addView(item, cardLp);
                 animateHomeCard(a, item, index);
             }
-            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1, dp(a, Math.round(124f * compact)));
+            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1,
+                    dp(a, Math.max(112, Math.round(124f * compact))));
             rowLp.bottomMargin = dp(a, Math.round(6f * compact));
             host.addView(gridRow, rowLp);
         }
