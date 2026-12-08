@@ -19,15 +19,14 @@ import java.util.function.IntConsumer;
  */
 final class PrismNavigationDock {
     private static final int TAB_COUNT = 4;
-    private static final int DOCK_HEIGHT_DP = 78;
-    private static final int DOCK_SIDE_INSET_DP = 14;
-    private static final int DOCK_BOTTOM_GAP_DP = 12;
+    private static final int DOCK_HEIGHT_DP = 64;
+    private static final int DOCK_SIDE_INSET_DP = 16;
+    private static final int DOCK_BOTTOM_GAP_DP = 6;
     private static final String[] TAB_NAMES = {"Home", "Files", "Tools", "Settings"};
     private final MainActivity activity;
     private final FrameLayout root;
     private final IntConsumer onTabSelected;
     private final FrameLayout surface;
-    private final View selection;
     private final View[] items = new View[TAB_COUNT];
     private LinearLayout tabGroup;
     private final NebulaHomeView.Glyph[] glyphs = new NebulaHomeView.Glyph[TAB_COUNT];
@@ -35,8 +34,6 @@ final class PrismNavigationDock {
     private int selectedTab;
     private boolean built;
     private boolean rail;
-    private boolean selectionPositioned;
-    private boolean itemLayoutListenersBound;
     private boolean imeVisible;
 
     PrismNavigationDock(MainActivity activity, FrameLayout root, IntConsumer onTabSelected) {
@@ -46,7 +43,6 @@ final class PrismNavigationDock {
         this.activity = activity;
         this.root = root;
         this.surface = new FrameLayout(activity);
-        this.selection = new View(activity);
         this.onTabSelected = onTabSelected;
     }
 
@@ -54,15 +50,13 @@ final class PrismNavigationDock {
         if (built) return;
         built = true;
         surface.setBackground(NebulaHomeView.navigationSurface());
-        ToxiVisualSystem.clipRound(surface, 26);
+        ToxiVisualSystem.clipRound(surface, 22);
         surface.setClipToPadding(false);
         surface.setClipChildren(false);
         surface.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         applySurfaceRipple();
-        surface.setElevation(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)));
-        selection.setBackground(NebulaHomeView.navigationHighlight());
-        selection.setVisibility(View.INVISIBLE);
-        surface.addView(selection);
+        surface.setElevation(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(5)));
+        // Selection is rendered on the tab itself; no moving overlay can cover labels or taps.
         String[] symbols = {"house", "folder", "grid", "settings"};
         for (int i = 0; i < TAB_COUNT; i++) {
             final int index = i;
@@ -104,7 +98,6 @@ final class PrismNavigationDock {
             items[i] = item;
         }
         rebuildGeometry();
-        surface.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> layoutSelection());
         root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             boolean expanded = activity.getResources().getConfiguration().screenWidthDp >= 700;
             if (expanded != rail) rebuildGeometry();
@@ -126,7 +119,6 @@ final class PrismNavigationDock {
             if (previousParent != null) previousParent.removeView(item);
         }
         surface.setBackground(NebulaHomeView.navigationSurface());
-        surface.addView(selection);
         tabGroup = new LinearLayout(activity);
         tabGroup.setOrientation(rail ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         tabGroup.setGravity(Gravity.CENTER);
@@ -141,19 +133,6 @@ final class PrismNavigationDock {
             tabGroup.addView(item, lp);
         }
         surface.addView(tabGroup, new FrameLayout.LayoutParams(-1, -1));
-        tabGroup.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            selectionPositioned = false;
-            layoutSelection();
-        });
-        if (!itemLayoutListenersBound) {
-            for (View item : items) {
-                if (item != null) item.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-                    selectionPositioned = false;
-                    layoutSelection();
-                });
-            }
-            itemLayoutListenersBound = true;
-        }
         FrameLayout.LayoutParams params;
         if (rail) {
             params = new FrameLayout.LayoutParams(NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(76)),
@@ -166,47 +145,11 @@ final class PrismNavigationDock {
         }
         if (surface.getParent() == root) root.removeView(surface);
         root.addView(surface, params);
-        selectionPositioned = false;
         surface.requestLayout();
-        layoutSelection();
-        surface.post(this::layoutSelection);
-        surface.postOnAnimation(this::layoutSelection);
-        tabGroup.post(this::layoutSelection);
-        tabGroup.postOnAnimation(this::layoutSelection);
         applySelectionColors();
         if (imeVisible) setImeVisible(true);
     }
 
-    private void layoutSelection() {
-        if (!built || surface.getWidth() == 0 || surface.getHeight() == 0) return;
-        int index = Math.max(0, Math.min(TAB_COUNT - 1, selectedTab));
-        View target = items[index];
-        if (target == null || target.getWidth() == 0 || target.getHeight() == 0) return;
-        int x = tabGroup.getLeft() + target.getLeft();
-        int y = tabGroup.getTop() + target.getTop();
-        int width = selectionWidth(target);
-        int height = selectionHeight(target);
-        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(width, height);
-        selection.animate().cancel();
-        selection.setLayoutParams(p);
-        selection.setTranslationX(x + (target.getWidth() - width) / 2f);
-        selection.setTranslationY(y + (target.getHeight() - height) / 2f);
-        selection.setAlpha(1f);
-        selection.setVisibility(View.VISIBLE);
-        selectionPositioned = true;
-    }
-
-    private int selectionWidth(View target) {
-        int preferred = NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(64));
-        int available = Math.max(1, target.getWidth() - NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(12)));
-        return Math.min(preferred, available);
-    }
-
-    private int selectionHeight(View target) {
-        int preferred = NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(58));
-        int available = Math.max(1, target.getHeight() - NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(10)));
-        return Math.min(preferred, available);
-    }
 
     FrameLayout view() { return surface; }
 
@@ -237,8 +180,16 @@ final class PrismNavigationDock {
     }
 
     private int dockBottomMargin() {
-        return Math.max(ToxiVisualSystem.BOTTOM_INSET, NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(12)))
+        return Math.max(ToxiVisualSystem.BOTTOM_INSET, NebulaHomeView.dp(activity, 6))
                 + NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(DOCK_BOTTOM_GAP_DP));
+    }
+
+    /** Bottom clearance for independently scrolling content under the floating dock. */
+    static int contentBottomInset(MainActivity activity) {
+        int dockHeight = NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(DOCK_HEIGHT_DP));
+        int dockMargin = Math.max(ToxiVisualSystem.BOTTOM_INSET, NebulaHomeView.dp(activity, 6))
+                + NebulaHomeView.dp(activity, ToxiThemeEngine.spacing(DOCK_BOTTOM_GAP_DP));
+        return dockHeight + dockMargin + NebulaHomeView.dp(activity, 12);
     }
 
     void applyBottomInset() {
@@ -247,49 +198,11 @@ final class PrismNavigationDock {
         params.bottomMargin = dockBottomMargin();
         surface.setLayoutParams(params);
         surface.requestLayout();
-        surface.postOnAnimation(this::layoutSelection);
     }
 
     void moveHighlight(int index) {
         selectedTab = Math.max(0, Math.min(TAB_COUNT - 1, index));
-        if (!built) return;
-        applySelectionColors();
-        // Re-read the target's bounds after tab/content transitions. This avoids a stale
-        // highlight coordinate when the dock is first laid out or the device is resized.
-        surface.postOnAnimation(() -> moveHighlightAfterLayout(selectedTab));
-    }
-
-    private void moveHighlightAfterLayout(int index) {
-        if (!built || surface.getParent() != root || surface.getVisibility() != View.VISIBLE) return;
-        int targetIndex = Math.max(0, Math.min(TAB_COUNT - 1, index));
-        View target = items[targetIndex];
-        if (target == null || tabGroup == null || surface.getWidth() == 0
-                || surface.getHeight() == 0 || target.getWidth() == 0 || target.getHeight() == 0) {
-            surface.postOnAnimation(() -> moveHighlightAfterLayout(selectedTab));
-            return;
-        }
-        int left = tabGroup.getLeft() + target.getLeft();
-        int top = tabGroup.getTop() + target.getTop();
-        int width = selectionWidth(target);
-        int height = selectionHeight(target);
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(width, height);
-        float targetX = left + (target.getWidth() - width) / 2f;
-        float targetY = top + (target.getHeight() - height) / 2f;
-        selection.animate().cancel();
-        selection.setLayoutParams(params);
-        selection.setVisibility(View.VISIBLE);
-        selection.setAlpha(1f);
-        boolean animate = selectionPositioned
-                && !ToxiVisualSystem.booleanPreference("reduce_motion", false);
-        if (animate) {
-            selection.animate().translationX(targetX).translationY(targetY)
-                    .setDuration(ToxiThemeEngine.motionDuration(210L))
-                    .setInterpolator(new DecelerateInterpolator(1.8f)).start();
-        } else {
-            selection.setTranslationX(targetX);
-            selection.setTranslationY(targetY);
-        }
-        selectionPositioned = true;
+        if (built) applySelectionColors();
     }
 
     private void applySurfaceRipple() {
@@ -307,6 +220,8 @@ final class PrismNavigationDock {
             glyphs[i].setTint(color);
             items[i].setSelected(i == selectedTab);
             items[i].setActivated(i == selectedTab);
+            items[i].setBackground(i == selectedTab ? NebulaHomeView.navigationHighlight()
+                    : NebulaHomeView.navigationItemSurface());
             items[i].setContentDescription(TAB_NAMES[i] + (i == selectedTab ? ", selected" : ""));
         }
     }
@@ -314,7 +229,6 @@ final class PrismNavigationDock {
     void recolor(int selectedIndex) {
         surface.setBackground(NebulaHomeView.navigationSurface());
         applySurfaceRipple();
-        selection.setBackground(NebulaHomeView.navigationHighlight());
         moveHighlight(selectedIndex);
     }
 }
