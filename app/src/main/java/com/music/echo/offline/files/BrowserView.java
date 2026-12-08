@@ -145,10 +145,15 @@ final class BrowserView extends FrameLayout {
         lv.setDividerHeight(0);
         // Clip rows to the reserved dock inset so the last visible row cannot sit beneath navigation.
         lv.setClipToPadding(true);
-        lv.setPadding(0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(4)), 0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(overlay ? 16 : 112)) + (overlay ? ToxiVisualSystem.BOTTOM_INSET : 0));
+        lv.setPadding(0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(4)), 0,
+                overlay ? ToxiVisualSystem.dp(16) + ToxiVisualSystem.BOTTOM_INSET
+                        : PrismNavigationDock.contentBottomInset(a) + ToxiVisualSystem.IME_INSET);
         lv.setVerticalScrollBarEnabled(false);
         lv.setSelector(new ColorDrawable(Color.TRANSPARENT));
-        lv.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        lv.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
+        lv.setFocusable(true);
+        lv.setFocusableInTouchMode(true);
+        lv.setNestedScrollingEnabled(true);
         col.addView(lv, new LinearLayout.LayoutParams(-1, 0, 1f));
         ToxiVisualSystem.revealChildren(col);
 
@@ -275,7 +280,9 @@ final class BrowserView extends FrameLayout {
     }
 
     void applyInsets() {
-        lv.setPadding(0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(4)), 0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(overlay ? 16 : 112)) + ToxiVisualSystem.BOTTOM_INSET);
+        lv.setPadding(0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(4)), 0,
+                overlay ? ToxiVisualSystem.dp(16) + ToxiVisualSystem.BOTTOM_INSET
+                        : PrismNavigationDock.contentBottomInset(a) + ToxiVisualSystem.IME_INSET);
         FrameLayout.LayoutParams selectionParams = (FrameLayout.LayoutParams) selBar.getLayoutParams();
         selectionParams.bottomMargin = ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12));
         selBar.setLayoutParams(selectionParams);
@@ -285,7 +292,7 @@ final class BrowserView extends FrameLayout {
     }
 
     void recolor() {
-        setBackgroundColor(ToxiVisualSystem.CANVAS);
+        setBackgroundColor(Color.TRANSPARENT);
         header.setBackground(ToxiVisualSystem.surface(22, false));
         back.setImageDrawable(ToxiIcons.symbol(ToxiIcons.BACK, ToxiVisualSystem.TEXT_PRIMARY));
         searchBtn.setImageDrawable(ToxiIcons.symbol(ToxiIcons.SEARCH, ToxiVisualSystem.TEXT_PRIMARY));
@@ -690,7 +697,7 @@ final class BrowserView extends FrameLayout {
             tile.setBackground(ToxiVisualSystem.surface(15, false));
             tile.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(9)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)));
             ImageView thumb = new ImageView(a);
-            thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            thumb.setScaleType(ImageView.ScaleType.FIT_CENTER);
             thumb.setBackground(ToxiVisualSystem.surface(12, true));
             ToxiVisualSystem.clipRound(thumb, 12);
             FrameLayout.LayoutParams thumbLp = new FrameLayout.LayoutParams(
