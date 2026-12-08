@@ -33,20 +33,20 @@ public final class ToxiThemeSystemTest {
         }
     }
 
-    @Test public void eachThemeProfileDrivesDistinctGeometryMaterialAndMotion() {
-        java.util.HashSet<ToxiThemeEngine.Geometry> geometries = new java.util.HashSet<>();
+    @Test public void eachThemeProfileKeepsItsOwnMaterialMotifAndMotion() {
         java.util.HashSet<ToxiThemeEngine.Material> materials = new java.util.HashSet<>();
         java.util.HashSet<ToxiThemeEngine.Motif> motifs = new java.util.HashSet<>();
-        java.util.HashSet<String> typefaces = new java.util.HashSet<>();
+        java.util.Set<Float> strokes = new java.util.HashSet<>();
+        java.util.Set<Long> durations = new java.util.HashSet<>();
         for (int i = 0; i < 10; i++) {
             ToxiThemeEngine.activate(i);
             ToxiThemeEngine.Profile profile = ToxiThemeEngine.profile();
             assertEquals(i, profile.index);
-            geometries.add(profile.geometry);
             materials.add(profile.material);
             motifs.add(profile.motif);
-            typefaces.add(profile.typeface);
-            assertEquals("The active display font must come from its profile", profile.typeface,
+            strokes.add(profile.iconStroke);
+            durations.add(ToxiThemeEngine.motionDuration(200));
+            assertEquals("Every theme must share one heading typeface", "sans-serif",
                     ToxiThemeEngine.headingTypeface());
             assertTrue(ToxiThemeEngine.radius(16) >= 4);
             assertTrue(ToxiThemeEngine.iconStroke() > 0f);
@@ -59,66 +59,47 @@ public final class ToxiThemeSystemTest {
             assertTrue(ToxiThemeEngine.touchTarget(32) >= 48f);
             assertTrue(ToxiThemeEngine.touchTarget(56) >= 56f);
         }
-        assertEquals(10, geometries.size());
         assertEquals(10, materials.size());
-        assertEquals("Each theme identity must own a distinct emblem motif", 10, motifs.size());
-        assertTrue(typefaces.size() >= 3);
+        assertEquals(10, motifs.size());
+        assertTrue(strokes.size() >= 3);
+        assertTrue(durations.size() >= 3);
         ToxiThemeEngine.activate(0);
     }
 
-    @Test public void everyProfileHasItsOwnCornerSpacingStrokeEdgeHighlightAndMotionScale() {
-        java.util.Set<Float> corners = new java.util.HashSet<>();
+    @Test public void allTenThemesKeepLayoutGeometryLockedWhileVisualTokensRemainDistinct() {
+        java.util.Set<Integer> radii = new java.util.HashSet<>();
         java.util.Set<Float> spacing = new java.util.HashSet<>();
+        java.util.Set<Float> touchTargets = new java.util.HashSet<>();
         java.util.Set<Float> strokes = new java.util.HashSet<>();
         java.util.Set<Float> edges = new java.util.HashSet<>();
         java.util.Set<Float> highlights = new java.util.HashSet<>();
-        java.util.Set<Float> motion = new java.util.HashSet<>();
-        java.util.Set<Integer> radii = new java.util.HashSet<>();
-        java.util.Set<Integer> edgeOutputs = new java.util.HashSet<>();
-        java.util.Set<Integer> highlightOutputs = new java.util.HashSet<>();
-        java.util.Set<Long> durationOutputs = new java.util.HashSet<>();
-        for (int i = 0; i < ToxiThemeSystem.NAMES.length; i++) {
-            ToxiThemeEngine.activate(i);
-            ToxiThemeEngine.Profile profile = ToxiThemeEngine.profile();
-            corners.add(profile.cornerScale);
-            spacing.add(profile.spacingScale);
-            strokes.add(profile.iconStroke);
-            edges.add(profile.edgeStrength);
-            highlights.add(profile.highlightStrength);
-            motion.add(profile.motionScale);
-            radii.add(ToxiThemeEngine.radius(16));
-            edgeOutputs.add(ToxiThemeEngine.edgeAlpha(200));
-            highlightOutputs.add(ToxiThemeEngine.highlightAlpha(120));
-            durationOutputs.add(ToxiThemeEngine.motionDuration(200));
-        }
-        assertEquals("Every theme must own a distinct corner scale", 10, corners.size());
-        assertEquals("Every theme must own a distinct spacing scale", 10, spacing.size());
-        assertTrue("Theme icon strokes must remain within the supported optical range", strokes.size() >= 3);
-        assertEquals("Every theme must own a distinct edge strength", 10, edges.size());
-        assertEquals("Every theme must own a distinct highlight strength", 10, highlights.size());
-        assertEquals("Every theme must own a distinct motion scale", 10, motion.size());
-        assertEquals("Geometry tokens must produce distinct component radii", 10, radii.size());
-        assertEquals("Edge tokens must produce distinct rendered alpha values", 10, edgeOutputs.size());
-        assertEquals("Highlight tokens must produce distinct rendered alpha values", 10, highlightOutputs.size());
-        assertEquals("Motion tokens must produce distinct animation durations", 10, durationOutputs.size());
-        ToxiThemeEngine.activate(0);
-    }
-
-    @Test public void allTenThemesProduceDistinctClippingSilhouettes() {
+        java.util.Set<Long> durations = new java.util.HashSet<>();
         float previousDensity = ToxiVisualSystem.D;
         ToxiVisualSystem.D = 1f;
         java.util.Set<String> silhouettes = new java.util.HashSet<>();
         for (int i = 0; i < ToxiThemeSystem.NAMES.length; i++) {
             ToxiThemeEngine.activate(i);
-            float[] radii = ToxiVisualSystem.profileCornerRadii(18f);
-            assertEquals(8, radii.length);
-            for (float radius : radii) assertTrue(radius > 0f);
-            silhouettes.add(java.util.Arrays.toString(radii));
+            radii.add(ToxiThemeEngine.radius(16));
+            spacing.add(ToxiThemeEngine.spacing(12f));
+            touchTargets.add(ToxiThemeEngine.touchTarget(48f));
+            strokes.add(ToxiThemeEngine.iconStroke());
+            edges.add((float) ToxiThemeEngine.edgeAlpha(200));
+            highlights.add((float) ToxiThemeEngine.highlightAlpha(120));
+            durations.add(ToxiThemeEngine.motionDuration(200));
+            silhouettes.add(java.util.Arrays.toString(ToxiVisualSystem.profileCornerRadii(18f)));
         }
-        assertEquals("Each theme must clip views with its own silhouette", 10, silhouettes.size());
+        assertEquals("Corner radius must be identical across all themes", 1, radii.size());
+        assertEquals("Layout spacing must be identical across all themes", 1, spacing.size());
+        assertEquals("Touch target dimensions must be identical across all themes", 1, touchTargets.size());
+        assertEquals("Clipping silhouettes must be identical across all themes", 1, silhouettes.size());
+        assertTrue("Theme icon strokes retain visual identity", strokes.size() >= 3);
+        assertEquals("Theme edge treatments retain visual identity", 10, edges.size());
+        assertEquals("Theme highlight treatments retain visual identity", 10, highlights.size());
+        assertEquals("Theme motion treatments retain visual identity", 10, durations.size());
         ToxiThemeEngine.activate(0);
         ToxiVisualSystem.D = previousDensity;
     }
+
 
     @Test public void themeEngineNormalizesInvalidSavedIndexes() {
         ToxiThemeEngine.activate(-10);
@@ -205,13 +186,13 @@ public final class ToxiThemeSystemTest {
         ToxiThemeEngine.activate(0);
         assertEquals("sans-serif", ToxiThemeEngine.headingTypeface());
         ToxiThemeEngine.activate(1);
-        assertEquals("sans-serif-condensed", ToxiThemeEngine.headingTypeface());
+        assertEquals("sans-serif", ToxiThemeEngine.headingTypeface());
         ToxiThemeEngine.activate(2);
-        assertEquals("sans-serif-medium", ToxiThemeEngine.headingTypeface());
+        assertEquals("sans-serif", ToxiThemeEngine.headingTypeface());
         ToxiThemeEngine.activate(3);
-        assertEquals("sans-serif-light", ToxiThemeEngine.headingTypeface());
+        assertEquals("sans-serif", ToxiThemeEngine.headingTypeface());
         ToxiThemeEngine.activate(4);
-        assertEquals("sans-serif-condensed", ToxiThemeEngine.headingTypeface());
+        assertEquals("sans-serif", ToxiThemeEngine.headingTypeface());
         assertEquals("sans-serif", ToxiThemeEngine.bodyTypeface());
         assertEquals("monospace", ToxiThemeEngine.monoTypeface());
         ToxiThemeEngine.activate(0);

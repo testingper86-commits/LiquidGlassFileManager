@@ -125,12 +125,18 @@ for motif, drawer in [("COMPASS", "drawCompass"), ("SPIRAL", "drawSpiral"),
                       ("ENERGON_CIRCUIT", "drawEnergonCircuit"), ("XENO_HIVE", "drawXenoHive")]:
     if f"case {motif}: {drawer}(canvas); break;" not in identity_view or f"void {drawer}(Canvas canvas)" not in identity_view:
         raise SystemExit(f"Theme motif {motif} is not rendered by its dedicated vector identity")
+if "static int radius(float baseDp)" not in theme_engine or "return Math.max(4, Math.round(baseDp));" not in theme_engine:
+    raise SystemExit("Theme-specific corner scaling must not alter shared layout geometry")
+if "profile().spacingScale" in theme_engine or "profile().cornerScale" in theme_engine or "profile().typeface" in theme_engine:
+    raise SystemExit("Theme profiles must not override shared spacing, corner radii or typography")
+if "return new float[]{radius, radius, radius, radius, radius, radius, radius, radius};" not in visual_system:
+    raise SystemExit("All ten themes must share identical card and clipping corner geometry")
 if "signalTextMeetsWcagAaOnEveryDarkAndLightThemeSurface" not in theme_test:
     raise SystemExit("Ten-theme WCAG AA signal-text regression coverage is missing")
 if "ToxiThemeSystem.signalTextColor(THEME_INDEX, LIGHT_MODE)" not in visual_system:
     raise SystemExit("Shared visual runtime does not use the centralized contrast-safe signal token")
 
-for token in ["Geometry", "Material", "cornerScale", "spacingScale", "iconStroke", "motionScale"]:
+for token in ["Material", "Motif", "iconStroke", "edgeStrength", "highlightStrength", "motionScale", "static float spacing(float baseDp) { return baseDp; }", 'static String headingTypeface() { return "sans-serif"; }']:
     if token not in theme_engine:
         raise SystemExit(f"Theme engine is missing an independent profile mechanism: {token}")
 for token in ["static boolean refresh(Context context)", "boolean changed = requestedIndex != THEME_INDEX",

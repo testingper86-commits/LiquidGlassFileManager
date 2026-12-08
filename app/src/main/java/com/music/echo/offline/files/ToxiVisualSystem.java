@@ -284,43 +284,12 @@ final class ToxiVisualSystem {
     }
 
     /** One profile-derived corner model is shared by drawable surfaces and clipped views. */
+    /** One immutable corner geometry is shared by every theme and clipped surface. */
     static float[] profileCornerRadii(float radiusDp) {
         float radius = dp(ToxiThemeEngine.radius(radiusDp));
-        float topLeft = radius, topRight = radius, bottomRight = radius, bottomLeft = radius;
-        switch (ToxiThemeEngine.profile().geometry) {
-            case VOYAGE:
-                topRight = bottomLeft = radius * 0.72f;
-                break;
-            case SHINOBI:
-                topLeft = bottomRight = radius * 0.48f;
-                break;
-            case BREATHING:
-                topLeft = topRight = radius * 0.68f;
-                bottomRight = bottomLeft = radius * 1.16f;
-                break;
-            case ULTRA:
-                topLeft = topRight = bottomRight = bottomLeft = radius * 1.28f;
-                break;
-            case FORTRESS:
-                topLeft = topRight = bottomRight = bottomLeft = Math.max(dp(3), radius * 0.38f);
-                break;
-            case HEROIC:
-                topLeft = topRight = radius * 1.18f; bottomRight = bottomLeft = radius * 0.62f; break;
-            case CARTOON:
-                topLeft = bottomRight = radius * 1.34f; topRight = bottomLeft = radius * 0.88f; break;
-            case WILDLIFE:
-                topLeft = radius * 0.42f; topRight = radius * 1.22f;
-                bottomRight = radius * 0.58f; bottomLeft = radius * 1.08f; break;
-            case CYBERNETIC:
-                topLeft = bottomRight = radius * 0.34f; topRight = bottomLeft = radius * 1.12f; break;
-            case EXTRATERRESTRIAL:
-                topLeft = topRight = bottomRight = bottomLeft = radius * 1.48f; break;
-        }
-        return new float[]{topLeft, topLeft, topRight, topRight,
-                bottomRight, bottomRight, bottomLeft, bottomLeft};
+        return new float[]{radius, radius, radius, radius, radius, radius, radius, radius};
     }
 
-    /** Apply the profile's silhouette rather than reducing every identity to one rounded rectangle. */
     private static void applyGeometry(GradientDrawable drawable, float radiusDp) {
         drawable.setCornerRadii(profileCornerRadii(radiusDp));
     }
