@@ -361,12 +361,9 @@ final class NebulaHomeView {
         if (posterResource == 0) artwork.setImageDrawable(new ThemeWallpaperDrawable(a));
         else artwork.setImageResource(posterResource);
         artwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        artwork.setAlpha(ToxiVisualSystem.LIGHT_MODE ? 0.42f : 0.30f);
+        artwork.setAlpha(1f);
         artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         card.addView(artwork, new FrameLayout.LayoutParams(-1, -1));
-        View scrim = new View(a);
-        scrim.setBackgroundColor(Color.argb(112, 0, 0, 0));
-        card.addView(scrim, new FrameLayout.LayoutParams(-1, -1));
 
         LinearLayout row = new LinearLayout(a);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -505,7 +502,8 @@ final class NebulaHomeView {
             host.addView(line, rowLp);
         }
         View footer = new View(a);
-        host.addView(footer, new LinearLayout.LayoutParams(-1, dp(a, 110) + ToxiVisualSystem.BOTTOM_INSET));
+        // The parent ScrollView already reserves the dock and system insets; keep only a small visual tail.
+        host.addView(footer, new LinearLayout.LayoutParams(-1, dp(a, 16)));
     }
 
     private static void addStorage(MainActivity a, LinearLayout host) {
