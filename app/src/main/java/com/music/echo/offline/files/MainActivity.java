@@ -310,23 +310,24 @@ public class MainActivity extends ComponentActivity {
         bp.topMargin = ToxiVisualSystem.TOP_INSET + ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8));
         busyTv.setLayoutParams(bp);
         // Keep the final home cards fully reachable above the floating dock and gesture bar.
-        homeScroll.setPadding(0, 0, 0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(112))
-                + ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.IME_INSET);
+        homeScroll.setPadding(0, 0, 0, PrismNavigationDock.contentBottomInset(this)
+                + ToxiVisualSystem.IME_INSET);
         homeScroll.setFillViewport(true);
         homeScroll.setVerticalScrollBarEnabled(false);
         homeScroll.setNestedScrollingEnabled(false);
         // Reserve enough scrollable space for the bottom navigation and system gesture area.
-        settingsScroll.setPadding(0, 0, 0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(112)) + ToxiVisualSystem.BOTTOM_INSET
+        settingsScroll.setPadding(0, 0, 0, PrismNavigationDock.contentBottomInset(this)
                 + ToxiVisualSystem.IME_INSET);
-        if (toolsScroll != null) toolsScroll.setPadding(0, 0, 0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(112))
-                + ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.IME_INSET);
+        if (toolsScroll != null) toolsScroll.setPadding(0, 0, 0, PrismNavigationDock.contentBottomInset(this)
+                + ToxiVisualSystem.IME_INSET);
         int overlaySafeBottom = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(128))
                 + ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.IME_INSET;
         aboutScroll.setPadding(0, 0, 0, overlaySafeBottom);
         recycleScroll.setPadding(0, 0, 0, overlaySafeBottom);
         vaultScroll.setPadding(0, 0, 0, overlaySafeBottom);
         dupScroll.setPadding(0, 0, 0, overlaySafeBottom);
-        themeScroll.setPadding(0, 0, 0, overlaySafeBottom);
+        themeScroll.setPadding(0, 0, 0, ToxiVisualSystem.dp(20)
+                + ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.IME_INSET);
         filesView.applyInsets(); favView.applyInsets(); listView.applyInsets();
     }
 
