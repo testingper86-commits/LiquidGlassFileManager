@@ -99,7 +99,7 @@ final class ThemeScreenController {
         panel.setClipToPadding(false);
         panel.setFocusable(false);
         panel.setFocusableInTouchMode(false);
-        panel.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(16)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(10)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(16)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)));
+        panel.setPadding(ToxiVisualSystem.dp(16), ToxiVisualSystem.dp(6), ToxiVisualSystem.dp(16), ToxiVisualSystem.dp(16));
         LinearLayout header = new LinearLayout(activity);
         header.setGravity(Gravity.CENTER_VERTICAL);
         ImageView back = ToxiVisualSystem.iconButton(activity, ToxiIcons.BACK, ToxiVisualSystem.TEXT_PRIMARY);
@@ -146,23 +146,16 @@ final class ThemeScreenController {
             tile.setClipToPadding(true);
             tile.setBackground(glassCardBackground());
             ToxiVisualSystem.clipRound(tile, 24f);
-            // Keep poster art in a dedicated responsive lane, separate from the text column.
-            int cardWidth = activity.getResources().getDisplayMetrics().widthPixels
-                    - ToxiVisualSystem.dp(32 + 32);
-            int posterWidth = Math.max(ToxiVisualSystem.dp(96),
-                    Math.min(ToxiVisualSystem.dp(136), Math.round(cardWidth * 0.34f)));
+            // Use the complete card as the poster viewport; never crop the artwork into a narrow side strip.
             FrameLayout crest = new FrameLayout(activity);
             int posterResource = themePosterResource(i);
             if (posterResource != 0) {
                 ImageView poster = new ImageView(activity);
                 poster.setImageResource(posterResource);
                 poster.setScaleType(ImageView.ScaleType.CENTER_CROP);
-                poster.setAlpha(ToxiVisualSystem.LIGHT_MODE ? 0.68f : 0.52f);
+                poster.setAlpha(1f);
                 poster.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 crest.addView(poster, new FrameLayout.LayoutParams(-1, -1));
-                View posterScrim = new View(activity);
-                posterScrim.setBackgroundColor(Color.argb(64, 0, 0, 0));
-                crest.addView(posterScrim, new FrameLayout.LayoutParams(-1, -1));
                 crest.setContentDescription(ToxiVisualSystem.THEME_NAMES[i] + " character poster");
             } else {
                 crest.setBackground(themePoster(i));
@@ -174,31 +167,29 @@ final class ThemeScreenController {
             crest.setClipToOutline(true);
             crest.setClipChildren(true);
             crest.setClipToPadding(true);
-            FrameLayout.LayoutParams posterParams = new FrameLayout.LayoutParams(
-                    posterWidth, -1, Gravity.END | Gravity.CENTER_VERTICAL);
-            posterParams.setMargins(ToxiVisualSystem.dp(8), ToxiVisualSystem.dp(8),
-                    ToxiVisualSystem.dp(8), ToxiVisualSystem.dp(8));
-            tile.addView(crest, posterParams);
+            tile.addView(crest, new FrameLayout.LayoutParams(-1, -1));
             LinearLayout content = new LinearLayout(activity);
             content.setOrientation(LinearLayout.VERTICAL);
             content.setGravity(Gravity.CENTER_VERTICAL);
-            int textRightInset = posterWidth + ToxiVisualSystem.dp(8);
             content.setPadding(ToxiVisualSystem.dp(17), ToxiVisualSystem.dp(14),
-                    textRightInset, ToxiVisualSystem.dp(14));
-            content.setBackgroundColor(Color.argb(164, 8, 12, 14));
+                    ToxiVisualSystem.dp(17), ToxiVisualSystem.dp(14));
+            content.setBackgroundColor(Color.TRANSPARENT);
             content.setClipChildren(true);
             content.setClipToPadding(true);
             TextView ordinal = ToxiVisualSystem.text(activity, String.format(java.util.Locale.US, "WORLD  %02d", i + 1), 9.5f, ToxiThemeSystem.ACCENT_ENDS[i], true);
             ordinal.setLetterSpacing(0.16f);
+            ordinal.setShadowLayer(ToxiVisualSystem.dp(2), 0f, ToxiVisualSystem.dp(1), Color.BLACK);
             content.addView(ordinal);
             TextView themeName = ToxiVisualSystem.text(activity, ToxiVisualSystem.THEME_NAMES[i], 19, Color.WHITE, true);
             themeName.setMaxLines(2);
+            themeName.setShadowLayer(ToxiVisualSystem.dp(3), 0f, ToxiVisualSystem.dp(1), Color.BLACK);
             themeName.setEllipsize(android.text.TextUtils.TruncateAt.END);
             LinearLayout.LayoutParams nameParams = new LinearLayout.LayoutParams(-1, -2);
             nameParams.topMargin = ToxiVisualSystem.dp(5);
             content.addView(themeName, nameParams);
             TextView description = ToxiVisualSystem.text(activity, ToxiVisualSystem.themeDescription(i), 11.5f, Color.argb(220, 238, 243, 248), false);
             description.setMaxLines(2);
+            description.setShadowLayer(ToxiVisualSystem.dp(2), 0f, ToxiVisualSystem.dp(1), Color.BLACK);
             description.setEllipsize(android.text.TextUtils.TruncateAt.END);
             LinearLayout.LayoutParams descParams = new LinearLayout.LayoutParams(-1, -2);
             descParams.topMargin = ToxiVisualSystem.dp(4);
@@ -228,7 +219,7 @@ final class ThemeScreenController {
                 activity.recolor();
             });
             ToxiVisualSystem.interactive(tile);
-            cards.addView(tile, activity.lpm(-1, ToxiVisualSystem.dp(164), 0, 0, 0, 10));
+            cards.addView(tile, activity.lpm(-1, ToxiVisualSystem.dp(152), 0, 0, 0, 8));
             tile.setAlpha(1f);
             tile.setTranslationY(0f);
         }
