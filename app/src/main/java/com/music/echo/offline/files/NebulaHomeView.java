@@ -182,7 +182,7 @@ final class NebulaHomeView {
                 });
                 ToxiVisualSystem.interactive(item);
                 LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
-                        rowItems == 1 ? -1 : 0, dp(a, Math.round(86f * compact)), rowItems == 1 ? 0f : 1f);
+                        rowItems == 1 ? -1 : 0, dp(a, Math.round(116f * compact)), rowItems == 1 ? 0f : 1f);
                 if (rowItems > 1) {
                     if (col == 0) cardLp.rightMargin = dp(a, 6);
                     else if (col == rowItems - 1) cardLp.leftMargin = dp(a, 6);
@@ -191,7 +191,7 @@ final class NebulaHomeView {
                 gridRow.addView(item, cardLp);
                 animateHomeCard(a, item, index);
             }
-            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1, dp(a, Math.round(94f * compact)));
+            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1, dp(a, Math.round(124f * compact)));
             rowLp.bottomMargin = dp(a, Math.round(6f * compact));
             host.addView(gridRow, rowLp);
         }
@@ -282,13 +282,9 @@ final class NebulaHomeView {
         setCategoryArtwork(a, artwork, artworkResource);
         artwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
         // Fill the category card edge-to-edge using the source image orientation.
-        artwork.setAlpha(ToxiVisualSystem.LIGHT_MODE ? 0.48f : 0.34f);
+        artwork.setAlpha(1f);
         artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         card.addView(artwork, new FrameLayout.LayoutParams(-1, -1));
-        View readabilityScrim = new View(a);
-        readabilityScrim.setBackgroundColor(Color.argb(ToxiVisualSystem.LIGHT_MODE ? 52 : 104, 0, 0, 0));
-        card.addView(readabilityScrim, new FrameLayout.LayoutParams(-1, -1));
-
         LinearLayout content = new LinearLayout(a);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setGravity(Gravity.TOP);
