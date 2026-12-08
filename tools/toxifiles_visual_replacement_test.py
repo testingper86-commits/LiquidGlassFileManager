@@ -237,7 +237,7 @@ if "activity.settings.setBackground(NebulaHomeView.wallpaper(activity))" in sett
     raise SystemExit("Settings must preserve the unified active-theme wallpaper")
 if "overlay.setBackgroundColor(Color.argb(alpha" in overlay_controller or "current.setBackgroundColor(Color.argb" in overlay_controller:
     raise SystemExit("Overlay manager must preserve section-specific character wallpapers")
-for token in ["int overlaySafeBottom = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(128))", "+ ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.IME_INSET;", "themeScroll.setPadding(0, 0, 0, overlaySafeBottom)"]:
+for token in ["int overlaySafeBottom = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(128))", "+ ToxiVisualSystem.BOTTOM_INSET + ToxiVisualSystem.IME_INSET;", "themeScroll.setPadding(0, 0, 0, ToxiVisualSystem.dp(20)"]:
     if token not in main_activity:
         raise SystemExit(f"Overlay safe-area layout is missing: {token}")
 for token in ["categoryCard(a, names[index]", "Visual library", "Motion library", "Sound library",
@@ -245,7 +245,7 @@ for token in ["categoryCard(a, names[index]", "Visual library", "Motion library"
               "themeCategoryArtworks(ToxiVisualSystem.THEME_INDEX)", "home_category_onepiece_images", "home_category_naruto_images",
               "home_category_demon_images", "home_category_dragonball_images", "home_category_aot_images",
               "setCategoryArtwork(a, artwork, artworkResource)", "BitmapFactory.Options bounds", "bounds.inJustDecodeBounds = true", "decode.inSampleSize = sample",
-              "ImageView.ScaleType.CENTER_CROP", "artwork.setAlpha(1f)", "setAdjustViewBounds(false)",
+              "ImageView.ScaleType.FIT_CENTER", "artwork.setAlpha(1f)", "setAdjustViewBounds(false)",
               "05 CHANNELS", "\"Audio\"", "dp(a, 116)"]:
     if token not in home:
         raise SystemExit(f"Reference homepage composition is missing: {token}")
@@ -255,12 +255,12 @@ if "shadeDrawable" in home or "artwork.setAlpha(0.24f)" in home:
     raise SystemExit("Poster and category artwork must not be darkened by foreground scrims")
 if "return themeArtwork();" not in home[home.index("private static int themeWallpaperArtwork"):home.index("static final class ThemeWallpaperDrawable")]:
     raise SystemExit("The active portrait theme poster must be the wallpaper source")
-if "poster.setScaleType(ImageView.ScaleType.CENTER_CROP)" not in screen or "new int[]{0x18FFFFFF, 0x08FFFFFF, 0x00FFFFFF, 0x00FFFFFF}" not in screen:
-    raise SystemExit("Theme posters must fill their complete transparent theme-card surface")
+if "poster.setScaleType(ImageView.ScaleType.FIT_CENTER)" not in screen or "Gravity.END | Gravity.CENTER_VERTICAL" not in screen or "posterWidth + ToxiVisualSystem.dp(18)" not in screen:
+    raise SystemExit("Theme posters must remain complete, undistorted portrait covers beside their names")
 if "float coverScale = Math.max(bounds.width() / (float) bitmap.getWidth()," not in home:
     raise SystemExit("Active theme wallpaper must cover the complete screen bounds")
-if "ImageView.ScaleType.FIT_CENTER" in home or "poster.setScaleType(ImageView.ScaleType.FIT_CENTER)" in screen:
-    raise SystemExit("Theme and category artwork must not letterbox inside their frames")
+if "ImageView.ScaleType.FIT_CENTER" not in home or "poster.setScaleType(ImageView.ScaleType.FIT_CENTER)" not in screen:
+    raise SystemExit("Theme and category artwork must preserve the complete source aspect ratio")
 if "ToxiThemeIdentityView.create(a, 248" in home:
     raise SystemExit("Home must not reserve a separate anime identity banner")
 if "ToxiThemeIdentityView.create(a, 196" in home or '"Tools", 24' not in home:
@@ -279,7 +279,7 @@ if "toolsScroll.setClipToPadding(true)" not in main_activity:
     raise SystemExit("Tools cards must be clipped to the bottom dock safe area")
 if "lv.setClipToPadding(true)" not in browser:
     raise SystemExit("File rows must be clipped to the bottom dock safe area")
-if "ToxiThemeEngine.spacing(112)" not in main_activity:
+if "PrismNavigationDock.contentBottomInset(this)" not in main_activity or "PrismNavigationDock.contentBottomInset(a)" not in browser:
     raise SystemExit("Tools and Settings must reserve clear space below scroll content for the floating navigation dock")
 theme_screen = (JAVA / "ThemeScreenController.java").read_text(encoding="utf-8")
 for token in ["ToxiVisualSystem.THEME_NAMES", "ToxiVisualSystem.applyTheme", "activity.recolor()"]:
