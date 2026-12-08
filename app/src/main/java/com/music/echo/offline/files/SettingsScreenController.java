@@ -118,31 +118,6 @@ final class SettingsScreenController {
             activity.settings.addView(activity.section("Developer options"));
             activity.settings.addView(activity.row(ToxiIcons.ANALYTICS, "Usage & diagnostics", "Local app version, Android details, storage permission and crash status", null, v -> activity.showUsageDiagnostics()), activity.lpm(-1, -2, 16, 0, 16, 10));
             activity.settings.addView(activity.row(ToxiIcons.ANALYTICS, "Developer Studio", "12 offline tools for source, APK, database, binary and asset inspection", null, v -> { if (ToxiVisualSystem.booleanPreference("developer_options_unlocked", false)) activity.startActivity(new Intent(activity, DeveloperStudioActivity.class)); }), activity.lpm(-1, -2, 16, 0, 16, 10));
-            activity.settings.addView(activity.section("Tools"));
-            activity.settings.addView(activity.switchRow(ToxiIcons.SPARKLE, "Background blur", "Can affect performance on some devices", "blur", false, () -> activity.bg.applyBlur()), activity.lpm(-1, -2, 16, 0, 16, 10));
-            activity.settings.addView(activity.section("Storage Tools"));
-            activity.settings.addView(activity.row(ToxiIcons.DATABASE, "Archive manager", "List archive files; inspect ZIP contents and extract ZIP files. Other formats can be listed but are not extracted by this build.", null, v -> activity.openCategory(4)), activity.lpm(-1, -2, 16, 0, 16, 10));
-            activity.settings.addView(activity.row(ToxiIcons.ANALYTICS, "Find duplicate files", "Matches by size, then confirms with a checksum", null, v -> activity.openDuplicates()), activity.lpm(-1, -2, 16, 0, 16, 10));
-            activity.settings.addView(activity.row(ToxiIcons.DATABASE, "Find empty folders", "Folders with nothing inside them", null, v -> activity.openCleanup()), activity.lpm(-1, -2, 16, 0, 16, 10));
-            activity.settings.addView(activity.row(ToxiIcons.ANALYTICS, "Storage analyzer", "Count files and estimate space by category; shows largest files without deleting anything", null, v -> activity.openStorageAnalyzer()), activity.lpm(-1, -2, 16, 0, 16, 10));
-
-            activity.settings.addView(activity.section("Privacy & Diagnostics"));
-            activity.settings.addView(activity.row(ToxiIcons.SHIELD, "Privacy & network information", "Review app permissions and what offline mode means", null, v -> activity.showPrivacyAudit()), activity.lpm(-1, -2, 16, 0, 16, 10));
-            // Former label: Crash logs & diagnostics.
-            activity.settings.addView(activity.row(ToxiIcons.ANALYTICS, "Crash reports & diagnostics", CrashLogger.hasReport(activity) ? "A crash report is saved on this device" : "Save crash details automatically if the app closes unexpectedly", null, v -> activity.showCrashLogOptions()), activity.lpm(-1, -2, 16, 0, 16, 10));
-
-            activity.settings.addView(activity.row(ToxiIcons.REFRESH, "Rescan storage", "Refresh the index if file counts look outdated", null, v -> { Indexer.I.dirty = true; activity.startIndex(); ToxiVisualSystem.toast(activity, "Scanning\u2026"); }), activity.lpm(-1, -2, 16, 0, 16, 10));
-            activity.settings.addView(activity.switchRow(ToxiIcons.ANALYTICS, "Detailed diagnostics", "Keep additional local diagnostic details for troubleshooting", "dev_verbose", false, null), activity.lpm(-1, -2, 16, 0, 16, 10));
-            activity.settings.addView(activity.switchRow(ToxiIcons.VIBRATE, "Haptic feedback", "Gentle vibration on selection", "haptic", true, null), activity.lpm(-1, -2, 16, 0, 16, 10));
-            TextView backupHeading = ToxiVisualSystem.text(activity, "Backup & Restore", 14, ToxiVisualSystem.ACCENT, true);
-            backupHeading.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)), 0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(2)));
-            activity.settings.addView(backupHeading);
-            activity.settings.addView(activity.row(ToxiIcons.DOWNLOAD, "Export settings", "Save theme and preferences to a file you can share or keep", null, v -> activity.exportSettings()), activity.lpm(-1, -2, 16, 0, 16, 10));
-            activity.settings.addView(activity.row(ToxiIcons.CLOUD, "Import settings", "Restore from a previously exported file", null, v -> activity.importSettingsPick()), activity.lpm(-1, -2, 16, 0, 16, 10));
-            activity.settings.addView(activity.switchRow(ToxiIcons.VIBRATE, "Reduce motion", "Disable decorative transition animations", "reduce_motion", false, null), activity.lpm(-1, -2, 16, 0, 16, 10));
-            activity.settings.addView(activity.switchRow(ToxiIcons.INFO, "Show debug toasts", "Show extra status feedback for developer troubleshooting", "dev_debug_toasts", false, null), activity.lpm(-1, -2, 16, 0, 16, 10));
-            activity.settings.addView(activity.switchRow(ToxiIcons.REFRESH, "Enable diagnostic logging", "Keep additional troubleshooting events locally", "dev_logging", false, null), activity.lpm(-1, -2, 16, 0, 16, 10));
-            activity.settings.addView(activity.row(ToxiIcons.ARCHIVE, "Tools", "Inspect the file manager's integrated viewers, players, editor and extractor", null, v -> activity.showBuiltInTools()), activity.lpm(-1, -2, 16, 0, 16, 10));
             activity.settings.addView(activity.row(ToxiIcons.REFRESH, "Reset developer options", "Hide this section again", null, v -> { ToxiVisualSystem.PREFERENCES.edit().putBoolean("developer_options_unlocked", false).apply(); activity.buildSettings(); }), activity.lpm(-1, -2, 16, 0, 16, 10));
         }
 
