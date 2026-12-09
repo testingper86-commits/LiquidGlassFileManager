@@ -172,6 +172,10 @@ final class NebulaHomeView {
         TextView word = text(a, "TOXIFILES", 22, TEXT, true);
         word.setLetterSpacing(0.16f);
         identity.addView(word);
+        TextView descriptor = text(a, "YOUR FILES, IN YOUR CONTROL", 8.5f, MUTED, true);
+        descriptor.setLetterSpacing(0.11f);
+        descriptor.setAlpha(0.92f);
+        identity.addView(descriptor, margins(a, -1, -2, 0, 4, 0, 0));
         mast.addView(identity, new LinearLayout.LayoutParams(0, -2, 1f));
         TextView live = text(a, "●  LOCAL", 9, LIME, true);
         live.setLetterSpacing(0.08f);
