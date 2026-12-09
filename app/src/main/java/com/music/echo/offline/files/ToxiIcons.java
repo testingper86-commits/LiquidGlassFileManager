@@ -20,7 +20,7 @@ final class ToxiIcons {
         FOLDER_PLUS=23, SORT=24, OPEN=25, PLAY=26, PAUSE=27, PASTE=28,
         PALETTE=29, SPARKLE=30, VIBRATE=31, EYE=32, SHIELD=33, CLOCK=34,
         LOCK=35, DATABASE=37, ANALYTICS=38, DOWNLOAD=39, CLOUD=40,
-        MUSIC=41, REFRESH=43, SETTINGS=44, PDF=45, TEXT=46, SHUFFLE=47, REPEAT=48, UP=49, DOWN=50, COLLAPSE=51, VOLUME=52;
+        MUSIC=41, SUN=42, REFRESH=43, SETTINGS=44, PDF=45, TEXT=46, SHUFFLE=47, REPEAT=48, UP=49, DOWN=50, COLLAPSE=51, VOLUME=52;
     private ToxiIcons() { }
     static String accessibilityLabel(int id) {
         switch(id) {
@@ -34,7 +34,7 @@ final class ToxiIcons {
             case PALETTE:return "Theme"; case SPARKLE:return "Appearance"; case VIBRATE:return "Haptic feedback"; case EYE:return "Visibility";
             case SHIELD:return "Security"; case CLOCK:return "Recent"; case LOCK:return "Lock";
             case DATABASE:return "Storage"; case ANALYTICS:return "Analysis"; case DOWNLOAD:return "Download"; case CLOUD:return "Cloud";
-            case MUSIC:return "Music"; case REFRESH:return "Refresh"; case SETTINGS:return "Settings";
+            case MUSIC:return "Music"; case SUN:return "Brightness"; case REFRESH:return "Refresh"; case SETTINGS:return "Settings";
             case SHUFFLE:return "Shuffle playback"; case REPEAT:return "Repeat playback"; case UP:return "Move up"; case DOWN:return "Move down"; case COLLAPSE:return "Collapse"; case VOLUME:return "Media volume";
             default:return "Action";
         }
@@ -110,6 +110,7 @@ final class ToxiIcons {
                 case DOWNLOAD: path(canvas,12,3,12,16);path(canvas,7,11,12,16,17,11);path(canvas,4,17,4,21,20,21,20,17);break;
                 case CLOUD: path(canvas,5,18,3,15,3,12,5,9,9,8,11,4,16,4,19,8,21,10,21,15,18,18,5,18);break;
                 case MUSIC: path(canvas,10,17,10,5,20,3,20,15);circle(canvas,7,18,2.5f);circle(canvas,17,16,2.5f);break;
+                case SUN: circle(canvas,12,12,4);line(canvas,12,2,12,5);line(canvas,12,19,12,22);line(canvas,2,12,5,12);line(canvas,19,12,22,12);line(canvas,5,5,7,7);line(canvas,17,17,19,19);line(canvas,19,5,17,7);line(canvas,7,17,5,19);break;
                 case REFRESH: arc(canvas,4,4,20,20,205,250);path(canvas,4,5,4,11,10,10);path(canvas,20,19,20,13,14,14);break;
                 case SETTINGS: circle(canvas,12,12,3);circle(canvas,12,12,8);line(canvas,12,1.5f,12,4);line(canvas,12,20,12,22.5f);line(canvas,1.5f,12,4,12);line(canvas,20,12,22.5f,12);line(canvas,4.5f,4.5f,6.3f,6.3f);line(canvas,17.7f,17.7f,19.5f,19.5f);line(canvas,19.5f,4.5f,17.7f,6.3f);line(canvas,6.3f,17.7f,4.5f,19.5f);break;
                 default: path(canvas,5,3,15,3,20,8,20,21,5,21,5,3);path(canvas,15,3,15,8,20,8);break;
