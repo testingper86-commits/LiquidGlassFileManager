@@ -33,13 +33,14 @@ final class ToxiFileRow {
         h.bgNormal=ToxiVisualSystem.surface(20,false); h.bgSel=ToxiVisualSystem.accentSurface(20); h.row.setBackground(h.bgNormal);
         h.row.setElevation(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(1.5f)));
         FrameLayout iconFrame=new FrameLayout(context);
-        h.icon=new ImageView(context); h.icon.setScaleType(ImageView.ScaleType.CENTER_CROP); ToxiVisualSystem.clipRound(h.icon,12);
-        iconFrame.setBackground(ToxiVisualSystem.surface(15,true)); iconFrame.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(3)),ToxiVisualSystem.dp(ToxiThemeEngine.spacing(3)),ToxiVisualSystem.dp(ToxiThemeEngine.spacing(3)),ToxiVisualSystem.dp(ToxiThemeEngine.spacing(3)));
+        h.icon=new ImageView(context);
+        h.icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        ToxiVisualSystem.clipRound(h.icon, 11);
         iconFrame.addView(h.icon,new FrameLayout.LayoutParams(-1,-1));
         h.labelDot=new View(context); h.labelDot.setVisibility(View.GONE);
         FrameLayout.LayoutParams dotLp=new FrameLayout.LayoutParams(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(10)),ToxiVisualSystem.dp(ToxiThemeEngine.spacing(10)),Gravity.BOTTOM|Gravity.END);
         iconFrame.addView(h.labelDot,dotLp);
-        LinearLayout.LayoutParams iconLp=new LinearLayout.LayoutParams(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(52)),ToxiVisualSystem.dp(ToxiThemeEngine.spacing(52))); iconLp.rightMargin=ToxiVisualSystem.dp(ToxiThemeEngine.spacing(15));
+        LinearLayout.LayoutParams iconLp=new LinearLayout.LayoutParams(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(56)),ToxiVisualSystem.dp(ToxiThemeEngine.spacing(56))); iconLp.rightMargin=ToxiVisualSystem.dp(ToxiThemeEngine.spacing(14));
         h.row.addView(iconFrame,iconLp);
         LinearLayout labels=new LinearLayout(context); labels.setOrientation(LinearLayout.VERTICAL);
         h.name=ToxiVisualSystem.text(context,"",15,ToxiVisualSystem.TEXT_PRIMARY,true); h.name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15); h.name.setSingleLine(true); h.name.setEllipsize(TextUtils.TruncateAt.MIDDLE);

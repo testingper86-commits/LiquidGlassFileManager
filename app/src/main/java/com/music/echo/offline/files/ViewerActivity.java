@@ -103,7 +103,6 @@ public class ViewerActivity extends ComponentActivity {
     int topInset, bottomInset;
     boolean videoControlsLocked = false;
     final Handler levelOverlayHandler = new Handler(Looper.getMainLooper());
-    Runnable hideLevelOverlays;
     boolean audioWasPlayingBeforeBackground = false, backgroundAudioHandoff = false;
     final Handler subtitleHandler = new Handler(Looper.getMainLooper());
     final java.util.ArrayList<Long> lyricTimes = new java.util.ArrayList<>();
@@ -171,7 +170,12 @@ public class ViewerActivity extends ComponentActivity {
                 topInset = in.top; bottomInset = in.bottom;
             } else { topInset = insets.getSystemWindowInsetTop(); bottomInset = insets.getSystemWindowInsetBottom(); }
             FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) bar.getLayoutParams();
-            if (p.topMargin != topInset + ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8))) { p.topMargin = topInset + ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)); bar.setLayoutParams(p); }
+            if (p.topMargin != topInset + ToxiVisualSystem.dp(8)) { p.topMargin = topInset + ToxiVisualSystem.dp(8); bar.setLayoutParams(p); }
+            if (videoDock != null) {
+                FrameLayout.LayoutParams dockInsets = (FrameLayout.LayoutParams) videoDock.getLayoutParams();
+                int safeBottom = bottomInset + ToxiVisualSystem.dp(10);
+                if (dockInsets.bottomMargin != safeBottom) { dockInsets.bottomMargin = safeBottom; videoDock.setLayoutParams(dockInsets); }
+            }
             return insets;
         });
         root.requestApplyInsets();
@@ -239,7 +243,7 @@ public class ViewerActivity extends ComponentActivity {
         Entry e = new Entry(f);
         titleTv.setText(f.getName());
         counterTv.setText(paths.size() > 1 ? (idx + 1) + "/" + paths.size() : "");
-        boolean multi = paths.size() > 1 && (e.kind == FileKinds.IMAGE || e.kind == FileKinds.VIDEO);
+        boolean multi = paths.size() > 1 && e.kind == FileKinds.IMAGE;
         prevBtn.setVisibility(multi && idx > 0 ? View.VISIBLE : View.GONE);
         nextBtn.setVisibility(multi && idx < paths.size() - 1 ? View.VISIBLE : View.GONE);
         if (editImageBtn != null) editImageBtn.setVisibility(e.kind == FileKinds.IMAGE ? View.VISIBLE : View.GONE);
@@ -279,21 +283,62 @@ public class ViewerActivity extends ComponentActivity {
     // Built-in lightweight image editor: non-destructive preview, crop presets, rotate/flip,
     // grayscale and brightness; saving creates a new JPEG next to the original.
     void openImageEditor() {
-        if (currentImageBitmap == null || currentImageBitmap.isRecycled()) { ToxiVisualSystem.toast(this, "Image is still loading"); return; }
+        if (currentImageBitmap == null || currentImageBitmap.isRecycled()) {
+            ToxiVisualSystem.toast(this, "Image is still loading");
+            return;
+        }
         final Bitmap original = currentImageBitmap;
         final Bitmap[] working = { original.copy(Bitmap.Config.ARGB_8888, true) };
-        final ImageView preview = new ImageView(this);
-        preview.setImageBitmap(working[0]);
-        preview.setAdjustViewBounds(true);
-        preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        if (working[0] == null) {
+            ToxiVisualSystem.toast(this, "Couldn't prepare the image for editing");
+            return;
+        }
+
+        final android.app.Dialog dialog = new android.app.Dialog(this);
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(4)));
-        panel.addView(preview, new LinearLayout.LayoutParams(-1, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(230))));
-        LinearLayout tools = new LinearLayout(this);
-        tools.setGravity(Gravity.CENTER);
-        tools.setOrientation(LinearLayout.HORIZONTAL);
-        panel.addView(tools, new LinearLayout.LayoutParams(-1, ToxiVisualSystem.dp(ToxiThemeEngine.touchTarget(48))));
+        panel.setPadding(ToxiVisualSystem.dp(18), ToxiVisualSystem.dp(16),
+                ToxiVisualSystem.dp(18), ToxiVisualSystem.dp(14));
+        int panelColor = ToxiVisualSystem.LIGHT_MODE
+                ? Color.rgb(241, 246, 248) : Color.rgb(16, 27, 34);
+        int outlineColor = ToxiVisualSystem.LIGHT_MODE
+                ? Color.argb(90, 35, 65, 78) : Color.argb(105, 210, 237, 242);
+        android.graphics.drawable.GradientDrawable panelBackground =
+                new android.graphics.drawable.GradientDrawable();
+        panelBackground.setColor(panelColor);
+        panelBackground.setCornerRadius(ToxiVisualSystem.dp(25));
+        panelBackground.setStroke(ToxiVisualSystem.dp(1), outlineColor);
+        panel.setBackground(panelBackground);
+        panel.setElevation(ToxiVisualSystem.dp(18));
+
+        TextView heading = ToxiVisualSystem.text(this, "Edit image", 21,
+                ToxiVisualSystem.TEXT_PRIMARY, true);
+        panel.addView(heading, new LinearLayout.LayoutParams(-1, -2));
+        TextView subtitle = ToxiVisualSystem.text(this,
+                "Make adjustments · preview changes live", 11.5f,
+                ToxiVisualSystem.TEXT_SECONDARY, false);
+        LinearLayout.LayoutParams subtitleLp = new LinearLayout.LayoutParams(-1, -2);
+        subtitleLp.topMargin = ToxiVisualSystem.dp(3);
+        subtitleLp.bottomMargin = ToxiVisualSystem.dp(13);
+        panel.addView(subtitle, subtitleLp);
+
+        // The preview canvas is functional workspace, not a decorative frame inside a card.
+        FrameLayout previewStage = new FrameLayout(this);
+        previewStage.setBackgroundColor(Color.rgb(8, 13, 18));
+        ToxiVisualSystem.clipRound(previewStage, 16);
+        previewStage.setClipToOutline(true);
+        final ImageView preview = new ImageView(this);
+        preview.setImageBitmap(working[0]);
+        preview.setAdjustViewBounds(false);
+        preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        preview.setPadding(ToxiVisualSystem.dp(6), ToxiVisualSystem.dp(6),
+                ToxiVisualSystem.dp(6), ToxiVisualSystem.dp(6));
+        previewStage.addView(preview, new FrameLayout.LayoutParams(-1, -1));
+        LinearLayout.LayoutParams previewLp = new LinearLayout.LayoutParams(-1,
+                ToxiVisualSystem.dp(getResources().getConfiguration().orientation
+                        == android.content.res.Configuration.ORIENTATION_LANDSCAPE ? 190 : 270));
+        panel.addView(previewStage, previewLp);
+
         final float[] brightness = {0f};
         final boolean[] gray = {false};
         final int[] crop = {0}; // 0 original, 1 square, 2 4:3, 3 16:9
@@ -301,46 +346,197 @@ public class ViewerActivity extends ComponentActivity {
         final boolean[] flip = {false};
         final Runnable render = () -> {
             Bitmap b = original.copy(Bitmap.Config.ARGB_8888, true);
-            if (rotation[0] != 0) { Matrix rm=new Matrix(); rm.postRotate(rotation[0]); Bitmap rb=Bitmap.createBitmap(b,0,0,b.getWidth(),b.getHeight(),rm,true); b.recycle(); b=rb; }
+            if (b == null) return;
+            if (rotation[0] != 0) {
+                Matrix rm = new Matrix();
+                rm.postRotate(rotation[0]);
+                Bitmap rotated = Bitmap.createBitmap(b, 0, 0, b.getWidth(), b.getHeight(), rm, true);
+                if (rotated != b) b.recycle();
+                b = rotated;
+            }
             if (crop[0] != 0) {
-                float ratio = crop[0] == 1 ? 1f : crop[0] == 2 ? 4f/3f : 16f/9f;
-                int w=b.getWidth(), h=b.getHeight(); float ar=(float)w/h;
-                int x=0,y=0,cw=w,ch=h;
-                if (ar > ratio) { cw=Math.max(1,(int)(h*ratio)); x=(w-cw)/2; }
-                else { ch=Math.max(1,(int)(w/ratio)); y=(h-ch)/2; }
-                Bitmap c=Bitmap.createBitmap(b,x,y,cw,ch); if(c!=b) b.recycle(); b=c;
+                float ratio = crop[0] == 1 ? 1f : crop[0] == 2 ? 4f / 3f : 16f / 9f;
+                int w = b.getWidth(), h = b.getHeight();
+                float ar = (float) w / h;
+                int x = 0, y = 0, cw = w, ch = h;
+                if (ar > ratio) { cw = Math.max(1, (int) (h * ratio)); x = (w - cw) / 2; }
+                else { ch = Math.max(1, (int) (w / ratio)); y = (h - ch) / 2; }
+                Bitmap cropped = Bitmap.createBitmap(b, x, y, cw, ch);
+                if (cropped != b) b.recycle();
+                b = cropped;
             }
-            Matrix matrix = new Matrix(); matrix.postRotate(0); if(flip[0]) matrix.postScale(-1,1);
-            if(flip[0]) { Bitmap c=Bitmap.createBitmap(b,0,0,b.getWidth(),b.getHeight(),matrix,true); b.recycle(); b=c; }
+            if (flip[0]) {
+                Matrix fm = new Matrix();
+                fm.postScale(-1, 1);
+                Bitmap flipped = Bitmap.createBitmap(b, 0, 0, b.getWidth(), b.getHeight(), fm, true);
+                if (flipped != b) b.recycle();
+                b = flipped;
+            }
             if (brightness[0] != 0f || gray[0]) {
-                Bitmap out=Bitmap.createBitmap(b.getWidth(),b.getHeight(),Bitmap.Config.ARGB_8888);
-                Canvas canvas=new Canvas(out); Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
-                ColorMatrix cm=new ColorMatrix(); if(gray[0]) cm.setSaturation(0f);
-                float v=brightness[0]*255f;
-                ColorMatrix offset=new ColorMatrix(new float[]{1,0,0,0,v, 0,1,0,0,v, 0,0,1,0,v, 0,0,0,1,0});
-                if(gray[0]) { cm.postConcat(offset); paint.setColorFilter(new ColorMatrixColorFilter(cm)); }
+                Bitmap out = Bitmap.createBitmap(b.getWidth(), b.getHeight(), Bitmap.Config.ARGB_8888);
+                Canvas canvas = new Canvas(out);
+                Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                ColorMatrix cm = new ColorMatrix();
+                if (gray[0]) cm.setSaturation(0f);
+                float value = brightness[0] * 255f;
+                ColorMatrix offset = new ColorMatrix(new float[]{
+                        1,0,0,0,value, 0,1,0,0,value, 0,0,1,0,value, 0,0,0,1,0});
+                if (gray[0]) { cm.postConcat(offset); paint.setColorFilter(new ColorMatrixColorFilter(cm)); }
                 else paint.setColorFilter(new ColorMatrixColorFilter(offset));
-                canvas.drawBitmap(b,0,0,paint); b.recycle(); b=out;
+                canvas.drawBitmap(b, 0, 0, paint);
+                b.recycle();
+                b = out;
             }
-            if (working[0] != null && working[0] != original && !working[0].isRecycled()) working[0].recycle();
-            working[0]=b; preview.setImageBitmap(b);
+            if (working[0] != null && working[0] != original && !working[0].isRecycled()) {
+                working[0].recycle();
+            }
+            working[0] = b;
+            preview.setImageBitmap(b);
         };
-        String[] labels={"Rotate 90°","Flip","Crop","B&W"};
-        for(int i=0;i<labels.length;i++) {
-            final int action=i; TextView btn=ToxiVisualSystem.text(this,labels[i],11,ToxiVisualSystem.TEXT_PRIMARY,true); btn.setGravity(Gravity.CENTER);
-            btn.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(6)),0,ToxiVisualSystem.dp(ToxiThemeEngine.spacing(6)),0); btn.setBackground(ToxiVisualSystem.surface(14,true));
-            LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(0,ToxiVisualSystem.dp(ToxiThemeEngine.spacing(38)),1f); bp.setMargins(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(3)),0,ToxiVisualSystem.dp(ToxiThemeEngine.spacing(3)),0); tools.addView(btn,bp);
-            btn.setOnClickListener(v->{
-                if(action==0){ rotation[0]=(rotation[0]+90)%360; render.run(); }
-                else if(action==1){flip[0]=!flip[0]; render.run();}
-                else if(action==2){ ToxiVisualSystem.dialogBuilder(this).setTitle("Crop ratio").setSingleChoiceItems(new String[]{"Original","Square 1:1","Portrait 4:3","Wide 16:9"},crop[0],(d,which)->{crop[0]=which;d.dismiss();render.run();}).setNegativeButton("Cancel",null).show(); }
-                else {gray[0]=!gray[0];render.run();}
-            });
+
+        android.widget.HorizontalScrollView actionScroll =
+                new android.widget.HorizontalScrollView(this);
+        actionScroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout actions = new LinearLayout(this);
+        actions.setGravity(Gravity.CENTER_VERTICAL);
+        actions.setPadding(0, ToxiVisualSystem.dp(8), 0, ToxiVisualSystem.dp(8));
+        actions.addView(editorActionButton(ToxiIcons.ROTATE, "Rotate", () -> {
+            rotation[0] = (rotation[0] + 90) % 360;
+            render.run();
+        }));
+        actions.addView(editorActionButton(ToxiIcons.FLIP, "Flip", () -> {
+            flip[0] = !flip[0];
+            render.run();
+        }));
+        actions.addView(editorActionButton(ToxiIcons.CROP, "Crop", () ->
+                ToxiVisualSystem.dialogBuilder(this).setTitle("Crop ratio")
+                        .setSingleChoiceItems(new String[]{"Original", "Square 1:1",
+                                "Portrait 4:3", "Wide 16:9"}, crop[0], (d, which) -> {
+                            crop[0] = which;
+                            d.dismiss();
+                            render.run();
+                        }).setNegativeButton("Cancel", null).show()));
+        actions.addView(editorActionButton(ToxiIcons.GRAYSCALE, "B&W", () -> {
+            gray[0] = !gray[0];
+            render.run();
+        }));
+        actionScroll.addView(actions);
+        LinearLayout.LayoutParams actionLp = new LinearLayout.LayoutParams(-1, -2);
+        actionLp.topMargin = ToxiVisualSystem.dp(5);
+        panel.addView(actionScroll, actionLp);
+
+        LinearLayout brightnessHeading = new LinearLayout(this);
+        brightnessHeading.setGravity(Gravity.CENTER_VERTICAL);
+        TextView brightnessLabel = ToxiVisualSystem.text(this, "Brightness", 13,
+                ToxiVisualSystem.TEXT_PRIMARY, true);
+        brightnessHeading.addView(brightnessLabel, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView brightnessValue = ToxiVisualSystem.text(this, "0", 11,
+                ToxiVisualSystem.TEXT_SECONDARY, true);
+        brightnessHeading.addView(brightnessValue);
+        LinearLayout.LayoutParams brightnessHeadingLp = new LinearLayout.LayoutParams(-1, -2);
+        brightnessHeadingLp.topMargin = ToxiVisualSystem.dp(5);
+        panel.addView(brightnessHeading, brightnessHeadingLp);
+
+        SeekBar bright = new SeekBar(this);
+        ToxiVisualSystem.styleSeekBar(bright);
+        bright.setMax(200);
+        bright.setProgress(100);
+        panel.addView(bright, new LinearLayout.LayoutParams(-1, ToxiVisualSystem.dp(38)));
+        bright.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seek, int progress, boolean fromUser) {
+                if (!fromUser) return;
+                brightness[0] = (progress - 100) / 100f;
+                brightnessValue.setText((brightness[0] > 0 ? "+" : "")
+                        + Math.round(brightness[0] * 100));
+                render.run();
+            }
+            @Override public void onStartTrackingTouch(SeekBar seek) { }
+            @Override public void onStopTrackingTouch(SeekBar seek) { }
+        });
+
+        LinearLayout footer = new LinearLayout(this);
+        footer.setGravity(Gravity.CENTER_VERTICAL);
+        footer.setPadding(0, ToxiVisualSystem.dp(10), 0, 0);
+        TextView reset = ToxiVisualSystem.text(this, "Reset", 13,
+                ToxiVisualSystem.TEXT_SECONDARY, true);
+        TextView cancel = ToxiVisualSystem.text(this, "Cancel", 13,
+                ToxiVisualSystem.TEXT_SECONDARY, true);
+        TextView save = ToxiVisualSystem.text(this, "Save copy", 13,
+                ToxiVisualSystem.signalTextColor(), true);
+        for (TextView action : new TextView[]{reset, cancel, save}) {
+            action.setGravity(Gravity.CENTER);
+            action.setPadding(ToxiVisualSystem.dp(10), ToxiVisualSystem.dp(11),
+                    ToxiVisualSystem.dp(10), ToxiVisualSystem.dp(11));
+            ToxiVisualSystem.interactive(action);
         }
-        TextView brightLabel=ToxiVisualSystem.text(this,"Brightness",12,ToxiVisualSystem.TEXT_PRIMARY,true); panel.addView(brightLabel);
-        SeekBar bright=new SeekBar(this); ToxiVisualSystem.styleSeekBar(bright); bright.setMax(200); bright.setProgress(100); panel.addView(bright,new LinearLayout.LayoutParams(-1,ToxiVisualSystem.dp(ToxiThemeEngine.spacing(36))));
-        bright.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar b,int p,boolean u){if(u){brightness[0]=(p-100)/100f;render.run();}} public void onStartTrackingTouch(SeekBar b){} public void onStopTrackingTouch(SeekBar b){}});
-        ToxiVisualSystem.dialogBuilder(this).setTitle("Image editor").setView(panel).setNegativeButton("Cancel",(d,w)->{if(working[0]!=null&&!working[0].isRecycled())working[0].recycle();}).setNeutralButton("Reset",(d,w)->{if(working[0]!=null&&!working[0].isRecycled())working[0].recycle();currentImageBitmap=original;show();}).setPositiveButton("Save copy",(d,w)->saveEditedImage(working[0])).show();
+        footer.addView(reset, new LinearLayout.LayoutParams(0, -2, 1f));
+        footer.addView(cancel, new LinearLayout.LayoutParams(0, -2, 1f));
+        footer.addView(save, new LinearLayout.LayoutParams(0, -2, 1f));
+        panel.addView(footer);
+
+        reset.setOnClickListener(v -> {
+            brightness[0] = 0f; gray[0] = false; crop[0] = 0; rotation[0] = 0; flip[0] = false;
+            bright.setProgress(100);
+            brightnessValue.setText("0");
+            render.run();
+        });
+        cancel.setOnClickListener(v -> dialog.dismiss());
+        save.setOnClickListener(v -> {
+            Bitmap result = working[0];
+            if (result == null || result.isRecycled()) {
+                ToxiVisualSystem.toast(this, "No edited image is available");
+                return;
+            }
+            working[0] = null;
+            saveEditedImage(result);
+            dialog.dismiss();
+        });
+        dialog.setContentView(panel);
+        dialog.setOnCancelListener(d -> {
+            if (working[0] != null && working[0] != original && !working[0].isRecycled()) working[0].recycle();
+            working[0] = null;
+        });
+        dialog.setOnDismissListener(d -> {
+            if (working[0] != null && working[0] != original && !working[0].isRecycled()) working[0].recycle();
+            working[0] = null;
+        });
+        dialog.show();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+            dialog.getWindow().setLayout(
+                    getResources().getDisplayMetrics().widthPixels - ToxiVisualSystem.dp(28),
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            dialog.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            android.view.WindowManager.LayoutParams windowParams = dialog.getWindow().getAttributes();
+            windowParams.dimAmount = 0.62f;
+            dialog.getWindow().setAttributes(windowParams);
+        }
+    }
+
+    private View editorActionButton(int glyph, String label, Runnable action) {
+        LinearLayout button = new LinearLayout(this);
+        button.setOrientation(LinearLayout.VERTICAL);
+        button.setGravity(Gravity.CENTER);
+        button.setPadding(ToxiVisualSystem.dp(7), ToxiVisualSystem.dp(5),
+                ToxiVisualSystem.dp(7), ToxiVisualSystem.dp(5));
+        ImageView icon = new ImageView(this);
+        icon.setImageDrawable(ToxiIcons.symbol(glyph, ToxiVisualSystem.TEXT_PRIMARY));
+        icon.setContentDescription(label);
+        button.addView(icon, new LinearLayout.LayoutParams(
+                ToxiVisualSystem.dp(22), ToxiVisualSystem.dp(22)));
+        TextView caption = ToxiVisualSystem.text(this, label, 10.5f,
+                ToxiVisualSystem.TEXT_SECONDARY, true);
+        caption.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams captionLp = new LinearLayout.LayoutParams(-1, -2);
+        captionLp.topMargin = ToxiVisualSystem.dp(3);
+        button.addView(caption, captionLp);
+        button.setMinimumWidth(ToxiVisualSystem.dp(68));
+        button.setOnClickListener(v -> {
+            ToxiVisualSystem.feedback(v);
+            action.run();
+        });
+        ToxiVisualSystem.interactive(button);
+        return button;
     }
 
     void saveEditedImage(Bitmap bitmap) {
@@ -520,11 +716,14 @@ public class ViewerActivity extends ComponentActivity {
         FrameLayout.LayoutParams videoLp = new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER);
         stage.addView(texture, videoLp);
 
+        final boolean compactLandscape = getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
         LinearLayout dock = new LinearLayout(this);
         videoDock = dock;
         dock.setOrientation(LinearLayout.VERTICAL);
         dock.setGravity(Gravity.CENTER);
-        dock.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(7)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(7)));
+        int dockHorizontalPadding = compactLandscape ? 7 : 10;
+        int dockVerticalPadding = compactLandscape ? 5 : 8;
+        dock.setPadding(ToxiVisualSystem.dp(dockHorizontalPadding), ToxiVisualSystem.dp(dockVerticalPadding), ToxiVisualSystem.dp(dockHorizontalPadding), ToxiVisualSystem.dp(dockVerticalPadding));
         dock.setBackground(ToxiVisualSystem.surface(24, true));
         dock.setElevation(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(10)));
 
@@ -536,13 +735,16 @@ public class ViewerActivity extends ComponentActivity {
         secondaryRow.setGravity(Gravity.CENTER);
         dock.addView(seekRow, new LinearLayout.LayoutParams(-1, -2));
         LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(-1, -2);
-        rowParams.topMargin = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(4));
+        rowParams.topMargin = ToxiVisualSystem.dp(compactLandscape ? 5 : 7);
         dock.addView(primaryRow, rowParams);
         LinearLayout.LayoutParams secondRowParams = new LinearLayout.LayoutParams(-1, -2);
-        secondRowParams.topMargin = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(4));
+        secondRowParams.topMargin = ToxiVisualSystem.dp(compactLandscape ? 4 : 6);
         dock.addView(secondaryRow, secondRowParams);
 
-        TextView playbackToggle = videoChip("Play", true);
+        PlayAnimationImageView playbackToggle = new PlayAnimationImageView(this);
+        playbackToggle.setBackground(ToxiVisualSystem.accentSurface(22));
+        int playInset = compactLandscape ? 6 : 9;
+        playbackToggle.setPadding(ToxiVisualSystem.dp(playInset), ToxiVisualSystem.dp(playInset), ToxiVisualSystem.dp(playInset), ToxiVisualSystem.dp(playInset));
         TextView currentTimeTv = ToxiVisualSystem.text(this, "0:00", 11, ToxiVisualSystem.TEXT_PRIMARY, false);
         currentTimeTv.setGravity(Gravity.CENTER);
         currentTimeTv.setMinWidth(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(36)));
@@ -552,13 +754,72 @@ public class ViewerActivity extends ComponentActivity {
         ToxiWaveSeekBar seekBar = new ToxiWaveSeekBar(this);
         seekBar.setSquiggleColors(ToxiVisualSystem.signalTextColor(), ToxiVisualSystem.EDGE_STROKE);
         seekBar.setMax(1);
-        LinearLayout.LayoutParams seekParams = new LinearLayout.LayoutParams(0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(34)), 1f);
+        LinearLayout.LayoutParams seekParams = new LinearLayout.LayoutParams(0, ToxiVisualSystem.dp(compactLandscape ? 28 : 32), 1f);
         seekParams.leftMargin = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(4));
         seekParams.rightMargin = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(4));
         seekRow.addView(playbackToggle, new LinearLayout.LayoutParams(-2, -2));
         seekRow.addView(currentTimeTv, new LinearLayout.LayoutParams(-2, -2));
         seekRow.addView(seekBar, seekParams);
         seekRow.addView(durationTv, new LinearLayout.LayoutParams(-2, -2));
+
+        android.view.WindowManager.LayoutParams initialWindow = getWindow().getAttributes();
+        final float initialBrightness = initialWindow.screenBrightness < 0f ? 0.5f : initialWindow.screenBrightness;
+        // Direct, always-visible horizontal controls keep brightness and media volume
+        // reachable without relying on edge swipes or narrow vertical overlays.
+        LinearLayout levelRow = new LinearLayout(this);
+        levelRow.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout brightnessControl = new LinearLayout(this);
+        brightnessControl.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView brightnessIcon = new ImageView(this);
+        brightnessIcon.setImageDrawable(ToxiIcons.symbol(ToxiIcons.SUN, ToxiVisualSystem.TEXT_PRIMARY));
+        brightnessIcon.setContentDescription("Screen brightness");
+        brightnessControl.addView(brightnessIcon, new LinearLayout.LayoutParams(ToxiVisualSystem.dp(20), ToxiVisualSystem.dp(20)));
+        final SeekBar brightnessAccess = new SeekBar(this);
+        ToxiVisualSystem.styleSeekBar(brightnessAccess);
+        brightnessAccess.setMax(100);
+        brightnessAccess.setProgress(Math.round(initialBrightness * 100));
+        brightnessControl.addView(brightnessAccess, new LinearLayout.LayoutParams(0, ToxiVisualSystem.dp(compactLandscape ? 32 : 36), 1f));
+        LinearLayout volumeControl = new LinearLayout(this);
+        volumeControl.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView volumeIcon = new ImageView(this);
+        volumeIcon.setImageDrawable(ToxiIcons.symbol(ToxiIcons.VOLUME, ToxiVisualSystem.TEXT_PRIMARY));
+        volumeIcon.setContentDescription("Media volume");
+        volumeControl.addView(volumeIcon, new LinearLayout.LayoutParams(ToxiVisualSystem.dp(20), ToxiVisualSystem.dp(20)));
+        final SeekBar volumeAccess = new SeekBar(this);
+        ToxiVisualSystem.styleSeekBar(volumeAccess);
+        volumeAccess.setMax(100);
+        volumeAccess.setProgress(Math.round(getMediaVolumeFraction() * 100));
+        volumeControl.addView(volumeAccess, new LinearLayout.LayoutParams(0, ToxiVisualSystem.dp(compactLandscape ? 32 : 36), 1f));
+        LinearLayout.LayoutParams levelCell = new LinearLayout.LayoutParams(0, -2, 1f);
+        levelCell.setMargins(ToxiVisualSystem.dp(4), 0, ToxiVisualSystem.dp(4), 0);
+        levelRow.addView(brightnessControl, levelCell);
+        LinearLayout.LayoutParams volumeCell = new LinearLayout.LayoutParams(0, -2, 1f);
+        volumeCell.setMargins(ToxiVisualSystem.dp(4), 0, ToxiVisualSystem.dp(4), 0);
+        levelRow.addView(volumeControl, volumeCell);
+        LinearLayout.LayoutParams levelRowParams = new LinearLayout.LayoutParams(-1, -2);
+        levelRowParams.topMargin = ToxiVisualSystem.dp(compactLandscape ? 3 : 6);
+        dock.addView(levelRow, 1, levelRowParams);
+        brightnessAccess.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seek, int progress, boolean fromUser) {
+                if (!fromUser) return;
+                float value = Math.max(0.05f, progress / 100f);
+                android.view.WindowManager.LayoutParams attrs = getWindow().getAttributes();
+                attrs.screenBrightness = value;
+                getWindow().setAttributes(attrs);
+            }
+            @Override public void onStartTrackingTouch(SeekBar seek) { }
+            @Override public void onStopTrackingTouch(SeekBar seek) { }
+        });
+        volumeAccess.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seek, int progress, boolean fromUser) {
+                if (!fromUser) return;
+                AudioManager manager = (AudioManager) getSystemService(AUDIO_SERVICE);
+                int max = manager.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+                manager.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(progress / 100f * max), 0);
+            }
+            @Override public void onStartTrackingTouch(SeekBar seek) { }
+            @Override public void onStopTrackingTouch(SeekBar seek) { }
+        });
         playbackToggle.setOnClickListener(v -> {
             MediaPlayer player = videoPlayer;
             if (player == null) return;
@@ -582,7 +843,8 @@ public class ViewerActivity extends ComponentActivity {
             }
         });
 
-        TextView speed = videoChip("Speed 1.0×", true);
+        TextView speed = videoChip("1.0×", true);
+        setCompoundIcon(speed, ToxiIcons.TUNE);
         speed.setContentDescription("Change video playback speed");
         speed.setOnClickListener(v -> {
             if (videoSpeed == 1.0f) videoSpeed = 1.25f;
@@ -590,7 +852,7 @@ public class ViewerActivity extends ComponentActivity {
             else if (videoSpeed == 1.5f) videoSpeed = 2.0f;
             else if (videoSpeed == 2.0f) videoSpeed = 0.75f;
             else videoSpeed = 1.0f;
-            speed.setText("Speed " + videoSpeed + "×");
+            speed.setText(videoSpeed + "×");
             try {
                 if (videoPlayer != null) videoPlayer.setPlaybackParams(new PlaybackParams().setSpeed(videoSpeed));
                 ToxiVisualSystem.toast(this, "Playback speed: " + videoSpeed + "×");
@@ -598,15 +860,18 @@ public class ViewerActivity extends ComponentActivity {
         });
 
         TextView repeat = videoChip(videoLoop ? "Repeat on" : "Repeat off", false);
+        setCompoundIcon(repeat, ToxiIcons.REPEAT);
         repeat.setContentDescription("Toggle video repeat");
         repeat.setOnClickListener(v -> {
             videoLoop = !videoLoop;
-            repeat.setText(videoLoop ? "Repeat on" : "Repeat off");
+            repeat.setText(compactLandscape ? "Repeat" : (videoLoop ? "Repeat on" : "Repeat off"));
+            repeat.setContentDescription(videoLoop ? "Repeat on" : "Repeat off");
             repeat.setBackground(videoLoop ? ToxiVisualSystem.accentSurface(18) : ToxiVisualSystem.surface(18, false));
             try { if (videoPlayer != null) videoPlayer.setLooping(videoLoop); } catch (Exception ignored) { }
         });
 
         TextView rotate = videoChip("Rotate", false);
+        setCompoundIcon(rotate, ToxiIcons.REFRESH);
         rotate.setOnClickListener(v -> {
             int next = getRequestedOrientation() == android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
                     ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR
@@ -615,6 +880,7 @@ public class ViewerActivity extends ComponentActivity {
         });
 
         TextView pip = videoChip("PiP", false);
+        setCompoundIcon(pip, ToxiIcons.VIDEO);
         pip.setOnClickListener(v -> {
             if (Build.VERSION.SDK_INT >= 26) {
                 try {
@@ -635,41 +901,29 @@ public class ViewerActivity extends ComponentActivity {
         });
 
         TextView lock = videoChip("Lock", false);
+        setCompoundIcon(lock, ToxiIcons.LOCK);
         lock.setOnClickListener(v -> setVideoControlsLocked(!videoControlsLocked, dock, lock));
-        addVideoChip(primaryRow, speed, true);
-        addVideoChip(primaryRow, repeat, true);
-        addVideoChip(primaryRow, rotate, true);
-        addVideoChip(secondaryRow, pip, true);
-        addVideoChip(secondaryRow, lock, true);
+        if (compactLandscape) {
+            speed.setText("1.0×");
+            repeat.setText("Repeat");
+            repeat.setContentDescription(videoLoop ? "Repeat on" : "Repeat off");
+            addVideoChip(primaryRow, speed, true);
+            addVideoChip(primaryRow, repeat, true);
+            addVideoChip(primaryRow, rotate, true);
+            addVideoChip(primaryRow, pip, true);
+            addVideoChip(primaryRow, lock, true);
+            secondaryRow.setVisibility(View.GONE);
+        } else {
+            addVideoChip(primaryRow, speed, true);
+            addVideoChip(primaryRow, repeat, true);
+            addVideoChip(primaryRow, rotate, true);
+            addVideoChip(secondaryRow, pip, true);
+            addVideoChip(secondaryRow, lock, true);
+        }
 
         FrameLayout.LayoutParams dockParams = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        dockParams.setMargins(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)), 0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(14)));
+        dockParams.setMargins(ToxiVisualSystem.dp(10), 0, ToxiVisualSystem.dp(10), bottomInset + ToxiVisualSystem.dp(10));
         stage.addView(dock, dockParams);
-
-        // MX Player-style touch level indicators: left side controls screen brightness,
-        // right side controls media volume. They appear during vertical swipe gestures.
-        final LevelSlider brightnessSlider = new LevelSlider(this, "Brightness", 0.5f);
-        final LevelSlider volumeSlider = new LevelSlider(this, "Volume", getMediaVolumeFraction());
-        LinearLayout brightnessPanel = levelPanel(brightnessSlider, ToxiIcons.SUN);
-        LinearLayout volumePanel = levelPanel(volumeSlider, ToxiIcons.VOLUME);
-        FrameLayout.LayoutParams leftLevelLp = new FrameLayout.LayoutParams(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(58)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(210)), Gravity.CENTER_VERTICAL | Gravity.LEFT);
-        leftLevelLp.setMargins(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)), 0, 0, 0);
-        FrameLayout.LayoutParams rightLevelLp = new FrameLayout.LayoutParams(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(58)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(210)), Gravity.CENTER_VERTICAL | Gravity.RIGHT);
-        rightLevelLp.setMargins(0, 0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)), 0);
-        brightnessPanel.setVisibility(View.GONE);
-        volumePanel.setVisibility(View.GONE);
-        stage.addView(brightnessPanel, leftLevelLp);
-        stage.addView(volumePanel, rightLevelLp);
-        brightnessSlider.setOnLevelChanged(level -> {
-            android.view.WindowManager.LayoutParams attrs = getWindow().getAttributes();
-            attrs.screenBrightness = Math.max(0.05f, Math.min(1f, level));
-            getWindow().setAttributes(attrs);
-        });
-        volumeSlider.setOnLevelChanged(level -> {
-            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
-            int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
-            am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(level * max), 0);
-        });
 
         final GestureDetector videoGestures = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
             @Override public boolean onDown(MotionEvent e) { return true; }
@@ -681,8 +935,8 @@ public class ViewerActivity extends ComponentActivity {
                         if (nextBtn != null) nextBtn.setVisibility(View.GONE);
                     } else {
                         dock.setVisibility(View.VISIBLE); bar.setVisibility(View.VISIBLE);
-                        if (prevBtn != null) prevBtn.setVisibility(paths != null && paths.size() > 1 && idx > 0 ? View.VISIBLE : View.GONE);
-                        if (nextBtn != null) nextBtn.setVisibility(paths != null && paths.size() > 1 && idx < paths.size() - 1 ? View.VISIBLE : View.GONE);
+                        if (prevBtn != null) prevBtn.setVisibility(View.GONE);
+                        if (nextBtn != null) nextBtn.setVisibility(View.GONE);
                     }
                 }
                 return true;
@@ -696,32 +950,6 @@ public class ViewerActivity extends ComponentActivity {
                     player.seekTo(target);
                     ToxiVisualSystem.toast(ViewerActivity.this, delta < 0 ? "−10 seconds" : "+10 seconds");
                 } catch (IllegalStateException ignored) { }
-                return true;
-            }
-            @Override public boolean onScroll(MotionEvent first, MotionEvent current, float dx, float dy) {
-                if (first == null || videoPlayer == null || videoControlsLocked || Math.abs(dy) < Math.abs(dx)) return false;
-                float delta = -dy / Math.max(1f, texture.getHeight());
-                if (first.getX() < texture.getWidth() / 2f) {
-                    android.view.WindowManager.LayoutParams attrs = getWindow().getAttributes();
-                    float currentBrightness = attrs.screenBrightness < 0 ? 0.5f : attrs.screenBrightness;
-                    float next = Math.max(0.05f, Math.min(1f, currentBrightness + delta));
-                    attrs.screenBrightness = next;
-                    getWindow().setAttributes(attrs);
-                    brightnessSlider.setLevel(next);
-                    brightnessPanel.setVisibility(View.VISIBLE);
-                    volumePanel.setVisibility(View.GONE);
-                } else {
-                    float next = Math.max(0f, Math.min(1f, getMediaVolumeFraction() + delta));
-                    volumeSlider.setLevel(next);
-                    AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
-                    int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
-                    am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(next * max), 0);
-                    volumePanel.setVisibility(View.VISIBLE);
-                    brightnessPanel.setVisibility(View.GONE);
-                }
-                if (hideLevelOverlays != null) levelOverlayHandler.removeCallbacks(hideLevelOverlays);
-                hideLevelOverlays = () -> { brightnessPanel.setVisibility(View.GONE); volumePanel.setVisibility(View.GONE); };
-                levelOverlayHandler.postDelayed(hideLevelOverlays, 1800L);
                 return true;
             }
         });
@@ -801,7 +1029,7 @@ public class ViewerActivity extends ComponentActivity {
                                         int durationNow = active.getDuration();
                                         int positionNow = active.getCurrentPosition();
                                         boolean playingNow = active.isPlaying();
-                                        playbackToggle.setText(playingNow ? "Pause" : "Play");
+                                        playbackToggle.setPlaying(playingNow);
                                         h.postDelayed(this, 400);
                                     } catch (RuntimeException ex) {
                                         android.util.Log.w("LiquidFiles", "Video progress update stopped", ex);
@@ -915,7 +1143,11 @@ public class ViewerActivity extends ComponentActivity {
         TextView chip = ToxiVisualSystem.text(this, label, 12, ToxiVisualSystem.TEXT_PRIMARY, true);
         chip.setGravity(Gravity.CENTER);
         chip.setSingleLine(true);
-        chip.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(10)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(10)));
+        boolean compact = getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+        int horizontalInset = compact ? 4 : 9;
+        int verticalInset = compact ? 5 : 8;
+        chip.setPadding(ToxiVisualSystem.dp(horizontalInset), ToxiVisualSystem.dp(verticalInset), ToxiVisualSystem.dp(horizontalInset), ToxiVisualSystem.dp(verticalInset));
+        if (compact) chip.setTextSize(10);
         chip.setBackground(highlighted ? ToxiVisualSystem.accentSurface(18) : ToxiVisualSystem.surface(18, false));
         ToxiVisualSystem.interactive(chip);
         return chip;
@@ -923,7 +1155,8 @@ public class ViewerActivity extends ComponentActivity {
 
     void addVideoChip(LinearLayout row, TextView chip, boolean weighted) {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(weighted ? 0 : -2, -2, weighted ? 1f : 0f);
-        p.setMargins(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(3)), 0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(3)), 0);
+        int chipGap = ToxiVisualSystem.dp(getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE ? 2 : 4);
+        p.setMargins(chipGap, 0, chipGap, 0);
         row.addView(chip, p);
     }
 
@@ -931,8 +1164,8 @@ public class ViewerActivity extends ComponentActivity {
         videoControlsLocked = locked;
         dock.setVisibility(locked ? View.GONE : View.VISIBLE);
         bar.setVisibility(locked ? View.GONE : View.VISIBLE);
-        if (prevBtn != null) prevBtn.setVisibility(locked ? View.GONE : (paths != null && paths.size() > 1 && idx > 0 ? View.VISIBLE : View.GONE));
-        if (nextBtn != null) nextBtn.setVisibility(locked ? View.GONE : (paths != null && paths.size() > 1 && idx < paths.size() - 1 ? View.VISIBLE : View.GONE));
+        if (prevBtn != null) prevBtn.setVisibility(View.GONE);
+        if (nextBtn != null) nextBtn.setVisibility(View.GONE);
         lock.setText(locked ? "Unlock" : "Lock");
         ToxiVisualSystem.toast(this, locked ? "Controls hidden. Tap the video to unlock." : "Controls unlocked");
     }
@@ -1140,10 +1373,15 @@ public class ViewerActivity extends ComponentActivity {
         extrasTop.setGravity(Gravity.CENTER);
         extrasBottom.setGravity(Gravity.CENTER);
         TextView speedBtn = ToxiVisualSystem.text(this, "1.0× Speed", 12, ToxiVisualSystem.TEXT_PRIMARY, true);
+        setCompoundIcon(speedBtn, ToxiIcons.TUNE);
         TextView sleepBtn = ToxiVisualSystem.text(this, "Sleep timer", 12, ToxiVisualSystem.TEXT_PRIMARY, true);
+        setCompoundIcon(sleepBtn, ToxiIcons.CLOCK);
         TextView lyricsBtn = ToxiVisualSystem.text(this, "Lyrics", 12, ToxiVisualSystem.TEXT_PRIMARY, true);
+        setCompoundIcon(lyricsBtn, ToxiIcons.MUSIC);
         TextView eqBtn = ToxiVisualSystem.text(this, "EQ / Bass", 12, ToxiVisualSystem.TEXT_PRIMARY, true);
+        setCompoundIcon(eqBtn, ToxiIcons.TUNE);
         TextView queueBtn = ToxiVisualSystem.text(this, "Queue", 12, ToxiVisualSystem.TEXT_PRIMARY, true);
+        setCompoundIcon(queueBtn, ToxiIcons.FILES);
         TextView[] extraButtons = {speedBtn, sleepBtn, lyricsBtn, eqBtn, queueBtn};
         for (int i = 0; i < extraButtons.length; i++) {
             TextView b = extraButtons[i];
@@ -1219,10 +1457,10 @@ public class ViewerActivity extends ComponentActivity {
 
         LinearLayout ctl = new LinearLayout(this);
         ctl.setGravity(Gravity.CENTER);
-        ImageView pv = ToxiVisualSystem.iconButton(this, ToxiIcons.BACK, ToxiVisualSystem.TEXT_PRIMARY);
+        ImageView pv = ToxiVisualSystem.iconButton(this, ToxiIcons.TRACK_PREVIOUS, ToxiVisualSystem.TEXT_PRIMARY);
         final PlayAnimationImageView pp = new PlayAnimationImageView(this);
         pp.setPlaying(true);
-        ImageView nx = ToxiVisualSystem.iconButton(this, ToxiIcons.NEXT, ToxiVisualSystem.TEXT_PRIMARY);
+        ImageView nx = ToxiVisualSystem.iconButton(this, ToxiIcons.TRACK_NEXT, ToxiVisualSystem.TEXT_PRIMARY);
         pp.setBackground(ToxiVisualSystem.accentSurface(30));
         pv.setContentDescription("Previous track");
         pp.setContentDescription("Play or pause");
@@ -1666,61 +1904,6 @@ public class ViewerActivity extends ComponentActivity {
         return max <= 0 ? 0f : (float) am.getStreamVolume(AudioManager.STREAM_MUSIC) / max;
     }
 
-    LinearLayout levelPanel(LevelSlider slider, int symbol) {
-        LinearLayout panel = new LinearLayout(this);
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setGravity(Gravity.CENTER);
-        panel.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(10)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(10)));
-        panel.setBackground(ToxiVisualSystem.surface(24, true));
-        ImageView icon = new ImageView(this);
-        icon.setImageDrawable(ToxiIcons.symbol(symbol, ToxiVisualSystem.TEXT_PRIMARY));
-        icon.setContentDescription(ToxiIcons.accessibilityLabel(symbol));
-        icon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        icon.setAdjustViewBounds(false);
-        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(28)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(28)));
-        iconLp.gravity = Gravity.CENTER_HORIZONTAL;
-        panel.addView(icon, iconLp);
-        panel.addView(slider, new LinearLayout.LayoutParams(-1, 0, 1f));
-        TextView label = ToxiVisualSystem.text(this, slider.label, 9.5f, ToxiVisualSystem.TEXT_SECONDARY, true);
-        label.setGravity(Gravity.CENTER);
-        panel.addView(label, new LinearLayout.LayoutParams(-1, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(22))));
-        return panel;
-    }
-
-    interface LevelChanged { void onChanged(float level); }
-
-    final class LevelSlider extends View {
-        final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        final String label;
-        float level;
-        LevelChanged listener;
-        LevelSlider(android.content.Context context, String label, float initial) {
-            super(context); this.label = label; this.level = Math.max(0f, Math.min(1f, initial));
-            setLayerType(View.LAYER_TYPE_SOFTWARE, null);
-        }
-        void setOnLevelChanged(LevelChanged listener) { this.listener = listener; }
-        void setLevel(float value) { level = Math.max(0f, Math.min(1f, value)); invalidate(); }
-        @Override protected void onDraw(Canvas canvas) {
-            super.onDraw(canvas);
-            float cx = getWidth() / 2f, top = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)), bottom = getHeight() - ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8));
-            paint.setColor(Color.argb(85, Color.red(ToxiVisualSystem.ACCENT), Color.green(ToxiVisualSystem.ACCENT), Color.blue(ToxiVisualSystem.ACCENT))); paint.setStrokeWidth(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(4))); paint.setStrokeCap(Paint.Cap.ROUND);
-            canvas.drawLine(cx, top, cx, bottom, paint);
-            float y = bottom - level * (bottom - top);
-            paint.setColor(ToxiVisualSystem.ACCENT); canvas.drawLine(cx, y, cx, bottom, paint);
-            paint.setColor(Color.WHITE); canvas.drawCircle(cx, y, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(7)), paint);
-            paint.setColor(ToxiVisualSystem.CANVAS); canvas.drawCircle(cx, y, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(3)), paint);
-        }
-        @Override public boolean onTouchEvent(MotionEvent event) {
-            if (event.getAction() == MotionEvent.ACTION_DOWN || event.getAction() == MotionEvent.ACTION_MOVE || event.getAction() == MotionEvent.ACTION_UP) {
-                float top = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)), bottom = getHeight() - ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8));
-                setLevel(1f - Math.max(0f, Math.min(1f, (event.getY() - top) / Math.max(1f, bottom - top))));
-                if (listener != null) listener.onChanged(level);
-                return true;
-            }
-            return true;
-        }
-    }
-
     private void handleBackNavigation() {
         // Back from the viewer must return to the file list, never leave a hidden player alive.
         try {
@@ -1845,18 +2028,13 @@ public class ViewerActivity extends ComponentActivity {
         destroyed = true;
         try { } catch (Exception ignored) {}
         if (sleepStopper != null) sleepHandler.removeCallbacks(sleepStopper);
-        if (hideLevelOverlays != null) levelOverlayHandler.removeCallbacks(hideLevelOverlays);
         cleanup();
         taskScope.close(false);
         super.onDestroy();
     }
 
-    private void setVideoPlayAnimation(TextView button, boolean playing) {
-        // Keep playback feedback clear without a pulsing/radiant animation.
-        button.clearAnimation();
-        button.setScaleX(1f); button.setScaleY(1f);
-        button.setText(playing ? "Playing" : "Play");
-        setCompoundIcon(button, playing ? ToxiIcons.PAUSE : ToxiIcons.PLAY);
+    private void setVideoPlayAnimation(PlayAnimationImageView button, boolean playing) {
+        button.setPlaying(playing);
     }
 
 

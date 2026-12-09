@@ -466,8 +466,12 @@ public class MainActivity extends ComponentActivity {
             ToxiVisualSystem.toast(this, "Storage scan incomplete. Some files may be missing.");
         }
         String[] names = Indexer.CAT_NAMES;
-        if (pendingCat >= 0 && pendingCat < index.cats.size()) { listView.setList(names[pendingCat], index.cats.get(pendingCat), false, false); pendingCat = -1; }
+        if (pendingCat >= 0 && pendingCat < index.cats.size()) { listView.setCategory(pendingCat, index.cats.get(pendingCat)); pendingCat = -1; }
         else if (pendingCat == -2) { listView.setList("Search", index.all, true, true); pendingCat = -1; }
+        else if (listView.categoryIndex >= 0 && overlayController.current() == listView) {
+            int activeCategory = listView.categoryIndex;
+            if (activeCategory < index.cats.size()) listView.refreshCategory(index.cats.get(activeCategory));
+        }
         if (tab == 0 && overlayController.current() == null && home.getVisibility() == View.VISIBLE) buildHome();
     }
 
@@ -521,7 +525,7 @@ public class MainActivity extends ComponentActivity {
     void openCategory(int cat) {
         Indexer ix = Indexer.I;
         Indexer.PublishedSnapshot index = ix.snapshot();
-        listView.setList(Indexer.CAT_NAMES[cat], index.ready ? index.cats.get(cat) : null, false, false);
+        listView.setCategory(cat, index.ready ? index.cats.get(cat) : null);
         if (!index.ready) { pendingCat = cat; if (!ix.running) startIndex(); }
         showOverlay(listView);
     }
@@ -917,12 +921,15 @@ public class MainActivity extends ComponentActivity {
         row.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(13)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(10)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(10)));
         row.setMinimumHeight(ToxiVisualSystem.dp(ToxiThemeEngine.touchTarget(sub == null ? 60 : 74)));
         FrameLayout symbolPlate = new FrameLayout(this);
-        symbolPlate.setBackground(ToxiVisualSystem.surface(13, true));
         ImageView symbol = new ImageView(this);
         symbol.setImageDrawable(ToxiIcons.symbol(glyph, ToxiVisualSystem.ACCENT));
         symbol.setContentDescription(ToxiIcons.accessibilityLabel(glyph));
-        symbolPlate.addView(symbol, new FrameLayout.LayoutParams(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(20)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(20)), Gravity.CENTER));
-        row.addView(symbolPlate, new LinearLayout.LayoutParams(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(38)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(38))));
+        symbolPlate.addView(symbol, new FrameLayout.LayoutParams(
+                ToxiVisualSystem.dp(ToxiThemeEngine.spacing(23)),
+                ToxiVisualSystem.dp(ToxiThemeEngine.spacing(23)), Gravity.CENTER));
+        row.addView(symbolPlate, new LinearLayout.LayoutParams(
+                ToxiVisualSystem.dp(ToxiThemeEngine.spacing(38)),
+                ToxiVisualSystem.dp(ToxiThemeEngine.spacing(38))));
         LinearLayout copy = new LinearLayout(this);
         copy.setOrientation(LinearLayout.VERTICAL);
         copy.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(11)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(1)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(7)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(1)));

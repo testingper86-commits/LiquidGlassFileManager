@@ -61,6 +61,11 @@ final class BrowserView extends FrameLayout {
     long loadGeneration, filterGeneration;
     Future<?> filterTask;
     int columns = 1;
+    // Category overlays retain the indexed category and expose its real folder hierarchy.
+    int categoryIndex = -1;
+    File categoryRoot;
+    File categoryFolder;
+    List<Entry> categorySource = Collections.emptyList();
 
     final ListView lv;
     final BaseAdapter ad;
@@ -177,7 +182,7 @@ final class BrowserView extends FrameLayout {
                     }
                     Entry e = shown.get(i);
                     String extra = null;
-                    if (mode == LIST) { File par = e.f.getParentFile(); extra = par == null ? "" : par.getName(); }
+                    if (mode == LIST && categoryIndex < 0) { File par = e.f.getParentFile(); extra = par == null ? "" : par.getName(); }
                     ToxiFileRow.bind(h, e, selecting, sel.contains(e), extra);
                     ToxiFileRow.applyLabel(h, Labels.get(a, e.f));
                     // The whole row opens on one tap; the overflow control remains independent.
@@ -342,7 +347,16 @@ final class BrowserView extends FrameLayout {
     }
 
     void reload() {
-        if (isFavs) refreshFavs();
+        if (categoryIndex >= 0) {
+            Indexer.PublishedSnapshot snapshot = Indexer.I.snapshot();
+            if (snapshot.ready && categoryIndex < snapshot.cats.size()) {
+                refreshCategory(snapshot.cats.get(categoryIndex));
+            } else {
+                loading = true;
+                updateEmpty();
+                if (!Indexer.I.running) a.startIndex();
+            }
+        } else if (isFavs) refreshFavs();
         else if (mode == DIR && cur != null) loadDir();
         else pruneMissing();
     }
@@ -402,9 +416,139 @@ final class BrowserView extends FrameLayout {
         });
     }
 
+    /** Category mode keeps files grouped by their actual storage folders. */
+    void setCategory(int category, List<Entry> entries) {
+        if (category < 0 || category >= Indexer.CAT_NAMES.length) return;
+        ++loadGeneration;
+        categoryIndex = category;
+        categoryRoot = Environment.getExternalStorageDirectory();
+        categoryFolder = categoryRoot;
+        categorySource = entries == null ? Collections.emptyList() : new ArrayList<>(entries);
+        mode = LIST;
+        listTitle = Indexer.CAT_NAMES[category];
+        limit = false;
+        selecting = false;
+        sel.clear();
+        rangeAnchor = null;
+        selBar.setVisibility(GONE);
+        a.navForSelection(false);
+        loading = entries == null;
+        query = "";
+        if (search.getVisibility() == VISIBLE) closeSearch();
+        columns = responsiveColumns(getResources().getConfiguration().screenWidthDp,
+                category == 0 || category == 1 || category == 2);
+        if (entries != null) buildCategoryFolder();
+        updateHeader();
+        updatePaste();
+        if (entries == null) {
+            all = new ArrayList<>();
+            applyFilter();
+        }
+    }
+
+    /** Refreshes the category snapshot without ejecting the user from the folder they're browsing. */
+    void refreshCategory(List<Entry> entries) {
+        File previous = categoryFolder;
+        int previousCategory = categoryIndex;
+        setCategory(previousCategory, entries);
+        if (previous != null && categoryRoot != null) {
+            String rootPath = categoryRoot.getAbsolutePath();
+            String previousPath = previous.getAbsolutePath();
+            if (previous.exists() && (previousPath.equals(rootPath)
+                    || previousPath.startsWith(rootPath + File.separator))) {
+                categoryFolder = previous;
+                buildCategoryFolder();
+            }
+        }
+    }
+
+    private boolean hasHiddenCategorySegment(File file, String rootPath) {
+        String path = file.getAbsolutePath();
+        if (rootPath == null || !path.startsWith(rootPath)) return true;
+        String relative = path.substring(rootPath.length());
+        for (String segment : relative.split(java.util.regex.Pattern.quote(File.separator))) {
+            if (segment.startsWith(".") && !segment.isEmpty()) return true;
+        }
+        return false;
+    }
+
+    private void buildCategoryFolder() {
+        if (categoryIndex < 0 || categoryFolder == null) return;
+        final long token = ++loadGeneration;
+        final int activeCategory = categoryIndex;
+        final File folder = categoryFolder;
+        final String folderPath = folder.getAbsolutePath();
+        final String rootPath = categoryRoot == null ? "" : categoryRoot.getAbsolutePath();
+        final List<Entry> source = new ArrayList<>(categorySource);
+        final boolean showHidden = ToxiVisualSystem.booleanPreference("hidden", false);
+        loading = true;
+        updateEmpty();
+        a.executeIo(() -> {
+            LinkedHashSet<String> seenFolders = new LinkedHashSet<>();
+            List<Entry> result = new ArrayList<>();
+            for (Entry file : source) {
+                if (Thread.currentThread().isInterrupted()) return;
+                if (file == null || file.dir || !file.f.exists()) continue;
+                String path = file.f.getAbsolutePath();
+                if (!path.startsWith(folderPath + File.separator)) continue;
+                if (!showHidden && hasHiddenCategorySegment(file.f, rootPath)) continue;
+                File parent = file.f.getParentFile();
+                if (parent == null) continue;
+                if (parent.equals(folder)) {
+                    result.add(file);
+                    continue;
+                }
+                String relative = path.substring(folderPath.length() + 1);
+                int separator = relative.indexOf(File.separator);
+                if (separator < 0) continue;
+                String childName = relative.substring(0, separator);
+                if (childName.isEmpty() || (!showHidden && childName.startsWith("."))) continue;
+                File child = new File(folder, childName);
+                String childPath = child.getAbsolutePath();
+                if (seenFolders.add(childPath) && child.isDirectory()) result.add(new Entry(child));
+            }
+            Collections.sort(result, comparator());
+            post(() -> {
+                if (token != loadGeneration || activeCategory != categoryIndex
+                        || folder != categoryFolder) return;
+                loading = false;
+                all = result;
+                reconcileSelection();
+                applyFilter();
+                updateHeader();
+                lv.setSelection(0);
+            });
+        }, () -> {
+            if (token == loadGeneration && activeCategory == categoryIndex && folder == categoryFolder) {
+                loading = false;
+                updateEmpty();
+            }
+        });
+    }
+
+    private void enterCategoryFolder(File folder) {
+        if (categoryRoot == null || folder == null) return;
+        String rootPath = categoryRoot.getAbsolutePath();
+        String path = folder.getAbsolutePath();
+        if (!path.equals(rootPath) && !path.startsWith(rootPath + File.separator)) return;
+        categoryFolder = folder;
+        selecting = false;
+        sel.clear();
+        rangeAnchor = null;
+        query = "";
+        if (search.getVisibility() == VISIBLE) closeSearch();
+        updateSel();
+        buildCategoryFolder();
+        lv.setSelection(0);
+    }
+
     /** list == null means "still loading". */
     void setList(String t, List<Entry> list, boolean limited, boolean focusSearch) {
         ++loadGeneration;
+        categoryIndex = -1;
+        categoryRoot = null;
+        categoryFolder = null;
+        categorySource = Collections.emptyList();
         mode = LIST;
         listTitle = t;
         String normalizedTitle = t == null ? "" : t.toLowerCase(Locale.ROOT);
@@ -495,7 +639,15 @@ final class BrowserView extends FrameLayout {
         }
         searchBtn.setVisibility(VISIBLE);
         back.setImageDrawable(ToxiIcons.symbol(ToxiIcons.BACK, ToxiVisualSystem.TEXT_PRIMARY));
-        if (mode == DIR) {
+        if (categoryIndex >= 0) {
+            boolean atCategoryRoot = categoryFolder == null || categoryFolder.equals(categoryRoot);
+            title.setText(atCategoryRoot ? listTitle : categoryFolder.getName());
+            back.setVisibility(VISIBLE);
+            pathTv.setVisibility(VISIBLE);
+            String rootPath = categoryRoot == null ? "" : categoryRoot.getAbsolutePath();
+            String path = categoryFolder == null ? rootPath : categoryFolder.getAbsolutePath();
+            pathTv.setText(path.replace(rootPath, "Internal storage"));
+        } else if (mode == DIR) {
             title.setText(atRoot() ? "Internal Storage" : (cur == null ? "" : cur.getName()));
             back.setVisibility(atRoot() ? GONE : VISIBLE);
             pathTv.setVisibility(VISIBLE);
@@ -533,6 +685,17 @@ final class BrowserView extends FrameLayout {
     boolean handleBack() {
         if (selecting) { endSelect(); return true; }
         if (search.getVisibility() == VISIBLE) { closeSearch(); return true; }
+        if (categoryIndex >= 0) {
+            if (categoryFolder != null && categoryRoot != null && !categoryFolder.equals(categoryRoot)) {
+                File parent = categoryFolder.getParentFile();
+                if (parent != null && (parent.equals(categoryRoot)
+                        || parent.getAbsolutePath().startsWith(categoryRoot.getAbsolutePath() + File.separator))) {
+                    enterCategoryFolder(parent);
+                    return true;
+                }
+            }
+            if (overlay) { a.closeOverlay(); return true; }
+        }
         if (overlay) { a.closeOverlay(); return true; }
         if (mode == DIR && !atRoot()) {
             File p = cur.getParentFile();
@@ -542,8 +705,11 @@ final class BrowserView extends FrameLayout {
     }
 
     void open(Entry e) {
-        if (e.dir) { if (mode == DIR) showDir(e.f); else a.openDir(e.f); }
-        else a.openFile(e, shown);
+        if (e.dir) {
+            if (categoryIndex >= 0) enterCategoryFolder(e.f);
+            else if (mode == DIR) showDir(e.f);
+            else a.openDir(e.f);
+        } else a.openFile(e, shown);
     }
 
     // ---------- selection ----------
@@ -704,33 +870,46 @@ final class BrowserView extends FrameLayout {
         LinearLayout row = new LinearLayout(a);
         row.setOrientation(LinearLayout.HORIZONTAL);
         for (int i = 0; i < columns; i++) {
+            // One real card surface: the image is the content, never a second framed tile.
             FrameLayout tile = new FrameLayout(a);
-            tile.setBackground(ToxiVisualSystem.surface(15, false));
-            tile.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(9)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)));
+            tile.setBackground(ToxiVisualSystem.surface(17, false));
+            ToxiVisualSystem.clipRound(tile, 17);
+            tile.setClipToOutline(true);
+            tile.setPadding(0, 0, 0, 0);
+
             ImageView thumb = new ImageView(a);
             thumb.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            thumb.setBackground(ToxiVisualSystem.surface(12, true));
-            ToxiVisualSystem.clipRound(thumb, 12);
+            thumb.setAdjustViewBounds(false);
+            thumb.setPadding(ToxiVisualSystem.dp(5), ToxiVisualSystem.dp(5),
+                    ToxiVisualSystem.dp(5), ToxiVisualSystem.dp(3));
             FrameLayout.LayoutParams thumbLp = new FrameLayout.LayoutParams(
-                    ToxiVisualSystem.dp(ToxiThemeEngine.spacing(columns <= 2 ? 76 : 68)),
-                    ToxiVisualSystem.dp(ToxiThemeEngine.spacing(columns <= 2 ? 76 : 68)), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+                    -1, ToxiVisualSystem.dp(columns <= 2 ? 126 : 112),
+                    Gravity.TOP | Gravity.CENTER_HORIZONTAL);
             tile.addView(thumb, thumbLp);
-            TextView nameTv = ToxiVisualSystem.text(a, "", 11.5f, ToxiVisualSystem.TEXT_PRIMARY, true);
+
+            TextView nameTv = ToxiVisualSystem.text(a, "", 11.5f,
+                    ToxiVisualSystem.TEXT_PRIMARY, true);
             nameTv.setMaxLines(2);
             nameTv.setEllipsize(TextUtils.TruncateAt.END);
-            nameTv.setGravity(Gravity.CENTER);
-            FrameLayout.LayoutParams nameLp = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
-            nameLp.setMargins(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(2)), 0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(2)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(2)));
+            nameTv.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+            nameTv.setPadding(ToxiVisualSystem.dp(9), 0, ToxiVisualSystem.dp(9), 0);
+            FrameLayout.LayoutParams nameLp = new FrameLayout.LayoutParams(
+                    -1, ToxiVisualSystem.dp(38), Gravity.BOTTOM);
             tile.addView(nameTv, nameLp);
+
             View check = new View(a);
-            check.setBackground(ToxiVisualSystem.accentSurface(9));
+            check.setBackground(ToxiVisualSystem.accentSurface(12));
             check.setVisibility(GONE);
-            FrameLayout.LayoutParams checkLp = new FrameLayout.LayoutParams(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(17)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(17)), Gravity.TOP | Gravity.END);
-            checkLp.setMargins(0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(5)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(5)), 0);
+            FrameLayout.LayoutParams checkLp = new FrameLayout.LayoutParams(
+                    ToxiVisualSystem.dp(20), ToxiVisualSystem.dp(20),
+                    Gravity.TOP | Gravity.END);
+            checkLp.setMargins(0, ToxiVisualSystem.dp(7), ToxiVisualSystem.dp(7), 0);
             tile.addView(check, checkLp);
+
             LinearLayout.LayoutParams tileLp = new LinearLayout.LayoutParams(0,
-                    ToxiVisualSystem.dp(ToxiThemeEngine.spacing(columns <= 2 ? 138 : 126)), 1f);
-            tileLp.setMargins(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(5)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(5)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(5)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(5)));
+                    ToxiVisualSystem.dp(columns <= 2 ? 166 : 152), 1f);
+            int gap = ToxiVisualSystem.dp(5);
+            tileLp.setMargins(gap, gap, gap, gap);
             row.addView(tile, tileLp);
         }
         return row;
