@@ -20,7 +20,7 @@ final class ToxiIcons {
         FOLDER_PLUS=23, SORT=24, OPEN=25, PLAY=26, PAUSE=27, PASTE=28,
         PALETTE=29, SPARKLE=30, VIBRATE=31, EYE=32, SHIELD=33, CLOCK=34,
         LOCK=35, WIFI=36, DATABASE=37, ANALYTICS=38, DOWNLOAD=39, CLOUD=40,
-        MUSIC=41, SUN=42, REFRESH=43, SETTINGS=44, PDF=45, TEXT=46, SHUFFLE=47, REPEAT=48, UP=49, DOWN=50, COLLAPSE=51, VOLUME=52;
+        MUSIC=41, SUN=42, REFRESH=43, SETTINGS=44, PDF=45, TEXT=46, SHUFFLE=47, REPEAT=48, UP=49, DOWN=50, COLLAPSE=51, VOLUME=52, TRACK_PREVIOUS=53, TRACK_NEXT=54;
     private ToxiIcons() { }
     static String accessibilityLabel(int id) {
         switch(id) {
@@ -35,7 +35,7 @@ final class ToxiIcons {
             case SHIELD:return "Security"; case CLOCK:return "Recent"; case LOCK:return "Lock"; case WIFI:return "Wi-Fi transfer";
             case DATABASE:return "Storage"; case ANALYTICS:return "Analysis"; case DOWNLOAD:return "Download"; case CLOUD:return "Cloud";
             case MUSIC:return "Music"; case SUN:return "Light appearance"; case REFRESH:return "Refresh"; case SETTINGS:return "Settings";
-            case SHUFFLE:return "Shuffle playback"; case REPEAT:return "Repeat playback"; case UP:return "Move up"; case DOWN:return "Move down"; case COLLAPSE:return "Collapse"; case VOLUME:return "Media volume";
+            case SHUFFLE:return "Shuffle playback"; case REPEAT:return "Repeat playback"; case TRACK_PREVIOUS:return "Previous track"; case TRACK_NEXT:return "Next track"; case UP:return "Move up"; case DOWN:return "Move down"; case COLLAPSE:return "Collapse"; case VOLUME:return "Media volume";
             default:return "Action";
         }
     }
@@ -71,6 +71,8 @@ final class ToxiIcons {
                 case DOC: path(canvas,6,3,15,3,20,8,20,21,6,21,6,3); path(canvas,15,3,15,8,20,8); line(canvas,9,12,17,12); line(canvas,9,16,17,16); break;
                 case PDF: path(canvas,6,3,15,3,20,8,20,21,6,21,6,3); path(canvas,15,3,15,8,20,8); line(canvas,8,12,17,12); line(canvas,8,15,17,15); line(canvas,8,18,14,18); break;
                 case TEXT: path(canvas,6,3,15,3,20,8,20,21,6,21,6,3); path(canvas,15,3,15,8,20,8); line(canvas,9,12,17,12); line(canvas,9,15,17,15); line(canvas,9,18,15,18); break;
+                case TRACK_PREVIOUS: line(canvas,5,5,5,19); path(canvas,19,5,8,12,19,19,19,5); break;
+                case TRACK_NEXT: line(canvas,19,5,19,19); path(canvas,5,5,16,12,5,19,5,5); break;
                 case SHUFFLE: path(canvas,3,6,8,6,16,18,21,18); path(canvas,17,14,21,18,17,22); path(canvas,3,18,8,18,16,6,21,6); path(canvas,17,2,21,6,17,10); break;
                 case REPEAT: path(canvas,20,8,20,4,16,4); path(canvas,20,4,16,8); arc(canvas,4,4,20,20,205,245); path(canvas,4,16,4,20,8,20); path(canvas,4,20,8,16); break;
                 case UP: path(canvas,5,15,12,8,19,15); line(canvas,12,8,12,21); break;

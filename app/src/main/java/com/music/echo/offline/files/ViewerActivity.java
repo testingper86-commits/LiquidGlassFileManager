@@ -1292,10 +1292,10 @@ public class ViewerActivity extends ComponentActivity {
 
         LinearLayout ctl = new LinearLayout(this);
         ctl.setGravity(Gravity.CENTER);
-        ImageView pv = ToxiVisualSystem.iconButton(this, ToxiIcons.BACK, ToxiVisualSystem.TEXT_PRIMARY);
+        ImageView pv = ToxiVisualSystem.iconButton(this, ToxiIcons.TRACK_PREVIOUS, ToxiVisualSystem.TEXT_PRIMARY);
         final PlayAnimationImageView pp = new PlayAnimationImageView(this);
         pp.setPlaying(true);
-        ImageView nx = ToxiVisualSystem.iconButton(this, ToxiIcons.NEXT, ToxiVisualSystem.TEXT_PRIMARY);
+        ImageView nx = ToxiVisualSystem.iconButton(this, ToxiIcons.TRACK_NEXT, ToxiVisualSystem.TEXT_PRIMARY);
         pp.setBackground(ToxiVisualSystem.accentSurface(30));
         pv.setContentDescription("Previous track");
         pp.setContentDescription("Play or pause");
