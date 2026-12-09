@@ -239,7 +239,7 @@ public class ViewerActivity extends ComponentActivity {
         Entry e = new Entry(f);
         titleTv.setText(f.getName());
         counterTv.setText(paths.size() > 1 ? (idx + 1) + "/" + paths.size() : "");
-        boolean multi = paths.size() > 1 && (e.kind == FileKinds.IMAGE || e.kind == FileKinds.VIDEO);
+        boolean multi = paths.size() > 1 && e.kind == FileKinds.IMAGE;
         prevBtn.setVisibility(multi && idx > 0 ? View.VISIBLE : View.GONE);
         nextBtn.setVisibility(multi && idx < paths.size() - 1 ? View.VISIBLE : View.GONE);
         if (editImageBtn != null) editImageBtn.setVisibility(e.kind == FileKinds.IMAGE ? View.VISIBLE : View.GONE);
@@ -542,7 +542,9 @@ public class ViewerActivity extends ComponentActivity {
         secondRowParams.topMargin = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(4));
         dock.addView(secondaryRow, secondRowParams);
 
-        TextView playbackToggle = videoChip("Play", true);
+        PlayAnimationImageView playbackToggle = new PlayAnimationImageView(this);
+        playbackToggle.setBackground(ToxiVisualSystem.accentSurface(22));
+        playbackToggle.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(10)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(10)));
         TextView currentTimeTv = ToxiVisualSystem.text(this, "0:00", 11, ToxiVisualSystem.TEXT_PRIMARY, false);
         currentTimeTv.setGravity(Gravity.CENTER);
         currentTimeTv.setMinWidth(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(36)));
@@ -559,6 +561,65 @@ public class ViewerActivity extends ComponentActivity {
         seekRow.addView(currentTimeTv, new LinearLayout.LayoutParams(-2, -2));
         seekRow.addView(seekBar, seekParams);
         seekRow.addView(durationTv, new LinearLayout.LayoutParams(-2, -2));
+
+        // Direct, always-visible horizontal controls keep brightness and media volume
+        // reachable without relying on edge swipes or narrow vertical overlays.
+        LinearLayout levelRow = new LinearLayout(this);
+        levelRow.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout brightnessControl = new LinearLayout(this);
+        brightnessControl.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView brightnessIcon = new ImageView(this);
+        brightnessIcon.setImageDrawable(ToxiIcons.symbol(ToxiIcons.SUN, ToxiVisualSystem.TEXT_PRIMARY));
+        brightnessIcon.setContentDescription("Screen brightness");
+        brightnessControl.addView(brightnessIcon, new LinearLayout.LayoutParams(ToxiVisualSystem.dp(22), ToxiVisualSystem.dp(22)));
+        final SeekBar brightnessAccess = new SeekBar(this);
+        ToxiVisualSystem.styleSeekBar(brightnessAccess);
+        brightnessAccess.setMax(100);
+        brightnessAccess.setProgress(Math.round(initialBrightness * 100));
+        brightnessControl.addView(brightnessAccess, new LinearLayout.LayoutParams(0, ToxiVisualSystem.dp(40), 1f));
+        LinearLayout volumeControl = new LinearLayout(this);
+        volumeControl.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView volumeIcon = new ImageView(this);
+        volumeIcon.setImageDrawable(ToxiIcons.symbol(ToxiIcons.VOLUME, ToxiVisualSystem.TEXT_PRIMARY));
+        volumeIcon.setContentDescription("Media volume");
+        volumeControl.addView(volumeIcon, new LinearLayout.LayoutParams(ToxiVisualSystem.dp(22), ToxiVisualSystem.dp(22)));
+        final SeekBar volumeAccess = new SeekBar(this);
+        ToxiVisualSystem.styleSeekBar(volumeAccess);
+        volumeAccess.setMax(100);
+        volumeAccess.setProgress(Math.round(getMediaVolumeFraction() * 100));
+        volumeControl.addView(volumeAccess, new LinearLayout.LayoutParams(0, ToxiVisualSystem.dp(40), 1f));
+        LinearLayout.LayoutParams levelCell = new LinearLayout.LayoutParams(0, -2, 1f);
+        levelCell.setMargins(ToxiVisualSystem.dp(4), 0, ToxiVisualSystem.dp(4), 0);
+        levelRow.addView(brightnessControl, levelCell);
+        LinearLayout.LayoutParams volumeCell = new LinearLayout.LayoutParams(0, -2, 1f);
+        volumeCell.setMargins(ToxiVisualSystem.dp(4), 0, ToxiVisualSystem.dp(4), 0);
+        levelRow.addView(volumeControl, volumeCell);
+        LinearLayout.LayoutParams levelRowParams = new LinearLayout.LayoutParams(-1, -2);
+        levelRowParams.topMargin = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(3));
+        dock.addView(levelRow, 1, levelRowParams);
+        brightnessAccess.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seek, int progress, boolean fromUser) {
+                if (!fromUser) return;
+                float value = Math.max(0.05f, progress / 100f);
+                android.view.WindowManager.LayoutParams attrs = getWindow().getAttributes();
+                attrs.screenBrightness = value;
+                getWindow().setAttributes(attrs);
+                brightnessSlider.setLevel(value);
+            }
+            @Override public void onStartTrackingTouch(SeekBar seek) { }
+            @Override public void onStopTrackingTouch(SeekBar seek) { }
+        });
+        volumeAccess.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seek, int progress, boolean fromUser) {
+                if (!fromUser) return;
+                AudioManager manager = (AudioManager) getSystemService(AUDIO_SERVICE);
+                int max = manager.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+                manager.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(progress / 100f * max), 0);
+                volumeSlider.setLevel(getMediaVolumeFraction());
+            }
+            @Override public void onStartTrackingTouch(SeekBar seek) { }
+            @Override public void onStopTrackingTouch(SeekBar seek) { }
+        });
         playbackToggle.setOnClickListener(v -> {
             MediaPlayer player = videoPlayer;
             if (player == null) return;
@@ -582,7 +643,8 @@ public class ViewerActivity extends ComponentActivity {
             }
         });
 
-        TextView speed = videoChip("Speed 1.0×", true);
+        TextView speed = videoChip("1.0×", true);
+        setCompoundIcon(speed, ToxiIcons.TUNE);
         speed.setContentDescription("Change video playback speed");
         speed.setOnClickListener(v -> {
             if (videoSpeed == 1.0f) videoSpeed = 1.25f;
@@ -598,6 +660,7 @@ public class ViewerActivity extends ComponentActivity {
         });
 
         TextView repeat = videoChip(videoLoop ? "Repeat on" : "Repeat off", false);
+        setCompoundIcon(repeat, ToxiIcons.REPEAT);
         repeat.setContentDescription("Toggle video repeat");
         repeat.setOnClickListener(v -> {
             videoLoop = !videoLoop;
@@ -607,6 +670,7 @@ public class ViewerActivity extends ComponentActivity {
         });
 
         TextView rotate = videoChip("Rotate", false);
+        setCompoundIcon(rotate, ToxiIcons.REFRESH);
         rotate.setOnClickListener(v -> {
             int next = getRequestedOrientation() == android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
                     ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR
@@ -615,6 +679,7 @@ public class ViewerActivity extends ComponentActivity {
         });
 
         TextView pip = videoChip("PiP", false);
+        setCompoundIcon(pip, ToxiIcons.VIDEO);
         pip.setOnClickListener(v -> {
             if (Build.VERSION.SDK_INT >= 26) {
                 try {
@@ -635,6 +700,7 @@ public class ViewerActivity extends ComponentActivity {
         });
 
         TextView lock = videoChip("Lock", false);
+        setCompoundIcon(lock, ToxiIcons.LOCK);
         lock.setOnClickListener(v -> setVideoControlsLocked(!videoControlsLocked, dock, lock));
         addVideoChip(primaryRow, speed, true);
         addVideoChip(primaryRow, repeat, true);
@@ -648,7 +714,9 @@ public class ViewerActivity extends ComponentActivity {
 
         // MX Player-style touch level indicators: left side controls screen brightness,
         // right side controls media volume. They appear during vertical swipe gestures.
-        final LevelSlider brightnessSlider = new LevelSlider(this, "Brightness", 0.5f);
+        android.view.WindowManager.LayoutParams initialWindow = getWindow().getAttributes();
+        final float initialBrightness = initialWindow.screenBrightness < 0f ? 0.5f : initialWindow.screenBrightness;
+        final LevelSlider brightnessSlider = new LevelSlider(this, "Brightness", initialBrightness);
         final LevelSlider volumeSlider = new LevelSlider(this, "Volume", getMediaVolumeFraction());
         LinearLayout brightnessPanel = levelPanel(brightnessSlider, ToxiIcons.SUN);
         LinearLayout volumePanel = levelPanel(volumeSlider, ToxiIcons.VOLUME);
@@ -708,11 +776,13 @@ public class ViewerActivity extends ComponentActivity {
                     attrs.screenBrightness = next;
                     getWindow().setAttributes(attrs);
                     brightnessSlider.setLevel(next);
+                    brightnessAccess.setProgress(Math.round(next * 100));
                     brightnessPanel.setVisibility(View.VISIBLE);
                     volumePanel.setVisibility(View.GONE);
                 } else {
                     float next = Math.max(0f, Math.min(1f, getMediaVolumeFraction() + delta));
                     volumeSlider.setLevel(next);
+                    volumeAccess.setProgress(Math.round(next * 100));
                     AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
                     int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
                     am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(next * max), 0);
@@ -801,7 +871,7 @@ public class ViewerActivity extends ComponentActivity {
                                         int durationNow = active.getDuration();
                                         int positionNow = active.getCurrentPosition();
                                         boolean playingNow = active.isPlaying();
-                                        playbackToggle.setText(playingNow ? "Pause" : "Play");
+                                        playbackToggle.setPlaying(playingNow);
                                         h.postDelayed(this, 400);
                                     } catch (RuntimeException ex) {
                                         android.util.Log.w("LiquidFiles", "Video progress update stopped", ex);
@@ -1140,10 +1210,15 @@ public class ViewerActivity extends ComponentActivity {
         extrasTop.setGravity(Gravity.CENTER);
         extrasBottom.setGravity(Gravity.CENTER);
         TextView speedBtn = ToxiVisualSystem.text(this, "1.0× Speed", 12, ToxiVisualSystem.TEXT_PRIMARY, true);
+        setCompoundIcon(speedBtn, ToxiIcons.TUNE);
         TextView sleepBtn = ToxiVisualSystem.text(this, "Sleep timer", 12, ToxiVisualSystem.TEXT_PRIMARY, true);
+        setCompoundIcon(sleepBtn, ToxiIcons.CLOCK);
         TextView lyricsBtn = ToxiVisualSystem.text(this, "Lyrics", 12, ToxiVisualSystem.TEXT_PRIMARY, true);
+        setCompoundIcon(lyricsBtn, ToxiIcons.MUSIC);
         TextView eqBtn = ToxiVisualSystem.text(this, "EQ / Bass", 12, ToxiVisualSystem.TEXT_PRIMARY, true);
+        setCompoundIcon(eqBtn, ToxiIcons.TUNE);
         TextView queueBtn = ToxiVisualSystem.text(this, "Queue", 12, ToxiVisualSystem.TEXT_PRIMARY, true);
+        setCompoundIcon(queueBtn, ToxiIcons.FILES);
         TextView[] extraButtons = {speedBtn, sleepBtn, lyricsBtn, eqBtn, queueBtn};
         for (int i = 0; i < extraButtons.length; i++) {
             TextView b = extraButtons[i];
@@ -1851,12 +1926,8 @@ public class ViewerActivity extends ComponentActivity {
         super.onDestroy();
     }
 
-    private void setVideoPlayAnimation(TextView button, boolean playing) {
-        // Keep playback feedback clear without a pulsing/radiant animation.
-        button.clearAnimation();
-        button.setScaleX(1f); button.setScaleY(1f);
-        button.setText(playing ? "Playing" : "Play");
-        setCompoundIcon(button, playing ? ToxiIcons.PAUSE : ToxiIcons.PLAY);
+    private void setVideoPlayAnimation(PlayAnimationImageView button, boolean playing) {
+        button.setPlaying(playing);
     }
 
 
