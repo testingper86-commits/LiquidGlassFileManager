@@ -400,7 +400,7 @@ def main():
 
     base_theme = source("app/src/main/res/values/themes.xml")
     api27_theme = source("app/src/main/res/values-v27/themes.xml")
-    require("windowLightNavigationBar" not in base_theme and api27_theme.count("windowLightNavigationBar") == 2, "API 27 navigation-bar theme attributes are isolated to version-qualified resources")
+    require("windowLightNavigationBar" not in base_theme and api27_theme.count("windowLightNavigationBar") == 1, "dark-only API 27 navigation-bar theme attributes are isolated to version-qualified resources")
 
     gradle_properties = source("gradle.properties")
     require("org.gradle.jvmargs=-Xmx2g" in gradle_properties and "MaxMetaspaceSize=512m" in gradle_properties and "org.gradle.workers.max=1" in gradle_properties, "Gradle CI memory is sufficient for API 36 lint analysis with bounded worker concurrency")
