@@ -283,21 +283,62 @@ public class ViewerActivity extends ComponentActivity {
     // Built-in lightweight image editor: non-destructive preview, crop presets, rotate/flip,
     // grayscale and brightness; saving creates a new JPEG next to the original.
     void openImageEditor() {
-        if (currentImageBitmap == null || currentImageBitmap.isRecycled()) { ToxiVisualSystem.toast(this, "Image is still loading"); return; }
+        if (currentImageBitmap == null || currentImageBitmap.isRecycled()) {
+            ToxiVisualSystem.toast(this, "Image is still loading");
+            return;
+        }
         final Bitmap original = currentImageBitmap;
         final Bitmap[] working = { original.copy(Bitmap.Config.ARGB_8888, true) };
-        final ImageView preview = new ImageView(this);
-        preview.setImageBitmap(working[0]);
-        preview.setAdjustViewBounds(true);
-        preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        if (working[0] == null) {
+            ToxiVisualSystem.toast(this, "Couldn't prepare the image for editing");
+            return;
+        }
+
+        final android.app.Dialog dialog = new android.app.Dialog(this);
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(4)));
-        panel.addView(preview, new LinearLayout.LayoutParams(-1, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(230))));
-        LinearLayout tools = new LinearLayout(this);
-        tools.setGravity(Gravity.CENTER);
-        tools.setOrientation(LinearLayout.HORIZONTAL);
-        panel.addView(tools, new LinearLayout.LayoutParams(-1, ToxiVisualSystem.dp(ToxiThemeEngine.touchTarget(48))));
+        panel.setPadding(ToxiVisualSystem.dp(18), ToxiVisualSystem.dp(16),
+                ToxiVisualSystem.dp(18), ToxiVisualSystem.dp(14));
+        int panelColor = ToxiVisualSystem.LIGHT_MODE
+                ? Color.rgb(241, 246, 248) : Color.rgb(16, 27, 34);
+        int outlineColor = ToxiVisualSystem.LIGHT_MODE
+                ? Color.argb(90, 35, 65, 78) : Color.argb(105, 210, 237, 242);
+        android.graphics.drawable.GradientDrawable panelBackground =
+                new android.graphics.drawable.GradientDrawable();
+        panelBackground.setColor(panelColor);
+        panelBackground.setCornerRadius(ToxiVisualSystem.dp(25));
+        panelBackground.setStroke(ToxiVisualSystem.dp(1), outlineColor);
+        panel.setBackground(panelBackground);
+        panel.setElevation(ToxiVisualSystem.dp(18));
+
+        TextView heading = ToxiVisualSystem.text(this, "Edit image", 21,
+                ToxiVisualSystem.TEXT_PRIMARY, true);
+        panel.addView(heading, new LinearLayout.LayoutParams(-1, -2));
+        TextView subtitle = ToxiVisualSystem.text(this,
+                "Make adjustments · preview changes live", 11.5f,
+                ToxiVisualSystem.TEXT_SECONDARY, false);
+        LinearLayout.LayoutParams subtitleLp = new LinearLayout.LayoutParams(-1, -2);
+        subtitleLp.topMargin = ToxiVisualSystem.dp(3);
+        subtitleLp.bottomMargin = ToxiVisualSystem.dp(13);
+        panel.addView(subtitle, subtitleLp);
+
+        // The preview canvas is functional workspace, not a decorative frame inside a card.
+        FrameLayout previewStage = new FrameLayout(this);
+        previewStage.setBackgroundColor(Color.rgb(8, 13, 18));
+        ToxiVisualSystem.clipRound(previewStage, 16);
+        previewStage.setClipToOutline(true);
+        final ImageView preview = new ImageView(this);
+        preview.setImageBitmap(working[0]);
+        preview.setAdjustViewBounds(false);
+        preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        preview.setPadding(ToxiVisualSystem.dp(6), ToxiVisualSystem.dp(6),
+                ToxiVisualSystem.dp(6), ToxiVisualSystem.dp(6));
+        previewStage.addView(preview, new FrameLayout.LayoutParams(-1, -1));
+        LinearLayout.LayoutParams previewLp = new LinearLayout.LayoutParams(-1,
+                ToxiVisualSystem.dp(getResources().getConfiguration().orientation
+                        == android.content.res.Configuration.ORIENTATION_LANDSCAPE ? 190 : 270));
+        panel.addView(previewStage, previewLp);
+
         final float[] brightness = {0f};
         final boolean[] gray = {false};
         final int[] crop = {0}; // 0 original, 1 square, 2 4:3, 3 16:9
@@ -305,46 +346,197 @@ public class ViewerActivity extends ComponentActivity {
         final boolean[] flip = {false};
         final Runnable render = () -> {
             Bitmap b = original.copy(Bitmap.Config.ARGB_8888, true);
-            if (rotation[0] != 0) { Matrix rm=new Matrix(); rm.postRotate(rotation[0]); Bitmap rb=Bitmap.createBitmap(b,0,0,b.getWidth(),b.getHeight(),rm,true); b.recycle(); b=rb; }
+            if (b == null) return;
+            if (rotation[0] != 0) {
+                Matrix rm = new Matrix();
+                rm.postRotate(rotation[0]);
+                Bitmap rotated = Bitmap.createBitmap(b, 0, 0, b.getWidth(), b.getHeight(), rm, true);
+                if (rotated != b) b.recycle();
+                b = rotated;
+            }
             if (crop[0] != 0) {
-                float ratio = crop[0] == 1 ? 1f : crop[0] == 2 ? 4f/3f : 16f/9f;
-                int w=b.getWidth(), h=b.getHeight(); float ar=(float)w/h;
-                int x=0,y=0,cw=w,ch=h;
-                if (ar > ratio) { cw=Math.max(1,(int)(h*ratio)); x=(w-cw)/2; }
-                else { ch=Math.max(1,(int)(w/ratio)); y=(h-ch)/2; }
-                Bitmap c=Bitmap.createBitmap(b,x,y,cw,ch); if(c!=b) b.recycle(); b=c;
+                float ratio = crop[0] == 1 ? 1f : crop[0] == 2 ? 4f / 3f : 16f / 9f;
+                int w = b.getWidth(), h = b.getHeight();
+                float ar = (float) w / h;
+                int x = 0, y = 0, cw = w, ch = h;
+                if (ar > ratio) { cw = Math.max(1, (int) (h * ratio)); x = (w - cw) / 2; }
+                else { ch = Math.max(1, (int) (w / ratio)); y = (h - ch) / 2; }
+                Bitmap cropped = Bitmap.createBitmap(b, x, y, cw, ch);
+                if (cropped != b) b.recycle();
+                b = cropped;
             }
-            Matrix matrix = new Matrix(); matrix.postRotate(0); if(flip[0]) matrix.postScale(-1,1);
-            if(flip[0]) { Bitmap c=Bitmap.createBitmap(b,0,0,b.getWidth(),b.getHeight(),matrix,true); b.recycle(); b=c; }
+            if (flip[0]) {
+                Matrix fm = new Matrix();
+                fm.postScale(-1, 1);
+                Bitmap flipped = Bitmap.createBitmap(b, 0, 0, b.getWidth(), b.getHeight(), fm, true);
+                if (flipped != b) b.recycle();
+                b = flipped;
+            }
             if (brightness[0] != 0f || gray[0]) {
-                Bitmap out=Bitmap.createBitmap(b.getWidth(),b.getHeight(),Bitmap.Config.ARGB_8888);
-                Canvas canvas=new Canvas(out); Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
-                ColorMatrix cm=new ColorMatrix(); if(gray[0]) cm.setSaturation(0f);
-                float v=brightness[0]*255f;
-                ColorMatrix offset=new ColorMatrix(new float[]{1,0,0,0,v, 0,1,0,0,v, 0,0,1,0,v, 0,0,0,1,0});
-                if(gray[0]) { cm.postConcat(offset); paint.setColorFilter(new ColorMatrixColorFilter(cm)); }
+                Bitmap out = Bitmap.createBitmap(b.getWidth(), b.getHeight(), Bitmap.Config.ARGB_8888);
+                Canvas canvas = new Canvas(out);
+                Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                ColorMatrix cm = new ColorMatrix();
+                if (gray[0]) cm.setSaturation(0f);
+                float value = brightness[0] * 255f;
+                ColorMatrix offset = new ColorMatrix(new float[]{
+                        1,0,0,0,value, 0,1,0,0,value, 0,0,1,0,value, 0,0,0,1,0});
+                if (gray[0]) { cm.postConcat(offset); paint.setColorFilter(new ColorMatrixColorFilter(cm)); }
                 else paint.setColorFilter(new ColorMatrixColorFilter(offset));
-                canvas.drawBitmap(b,0,0,paint); b.recycle(); b=out;
+                canvas.drawBitmap(b, 0, 0, paint);
+                b.recycle();
+                b = out;
             }
-            if (working[0] != null && working[0] != original && !working[0].isRecycled()) working[0].recycle();
-            working[0]=b; preview.setImageBitmap(b);
+            if (working[0] != null && working[0] != original && !working[0].isRecycled()) {
+                working[0].recycle();
+            }
+            working[0] = b;
+            preview.setImageBitmap(b);
         };
-        String[] labels={"Rotate 90°","Flip","Crop","B&W"};
-        for(int i=0;i<labels.length;i++) {
-            final int action=i; TextView btn=ToxiVisualSystem.text(this,labels[i],11,ToxiVisualSystem.TEXT_PRIMARY,true); btn.setGravity(Gravity.CENTER);
-            btn.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(6)),0,ToxiVisualSystem.dp(ToxiThemeEngine.spacing(6)),0); btn.setBackground(ToxiVisualSystem.surface(14,true));
-            LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(0,ToxiVisualSystem.dp(ToxiThemeEngine.spacing(38)),1f); bp.setMargins(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(3)),0,ToxiVisualSystem.dp(ToxiThemeEngine.spacing(3)),0); tools.addView(btn,bp);
-            btn.setOnClickListener(v->{
-                if(action==0){ rotation[0]=(rotation[0]+90)%360; render.run(); }
-                else if(action==1){flip[0]=!flip[0]; render.run();}
-                else if(action==2){ ToxiVisualSystem.dialogBuilder(this).setTitle("Crop ratio").setSingleChoiceItems(new String[]{"Original","Square 1:1","Portrait 4:3","Wide 16:9"},crop[0],(d,which)->{crop[0]=which;d.dismiss();render.run();}).setNegativeButton("Cancel",null).show(); }
-                else {gray[0]=!gray[0];render.run();}
-            });
+
+        android.widget.HorizontalScrollView actionScroll =
+                new android.widget.HorizontalScrollView(this);
+        actionScroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout actions = new LinearLayout(this);
+        actions.setGravity(Gravity.CENTER_VERTICAL);
+        actions.setPadding(0, ToxiVisualSystem.dp(8), 0, ToxiVisualSystem.dp(8));
+        actions.addView(editorActionButton(ToxiIcons.ROTATE, "Rotate", () -> {
+            rotation[0] = (rotation[0] + 90) % 360;
+            render.run();
+        }));
+        actions.addView(editorActionButton(ToxiIcons.FLIP, "Flip", () -> {
+            flip[0] = !flip[0];
+            render.run();
+        }));
+        actions.addView(editorActionButton(ToxiIcons.CROP, "Crop", () ->
+                ToxiVisualSystem.dialogBuilder(this).setTitle("Crop ratio")
+                        .setSingleChoiceItems(new String[]{"Original", "Square 1:1",
+                                "Portrait 4:3", "Wide 16:9"}, crop[0], (d, which) -> {
+                            crop[0] = which;
+                            d.dismiss();
+                            render.run();
+                        }).setNegativeButton("Cancel", null).show()));
+        actions.addView(editorActionButton(ToxiIcons.GRAYSCALE, "B&W", () -> {
+            gray[0] = !gray[0];
+            render.run();
+        }));
+        actionScroll.addView(actions);
+        LinearLayout.LayoutParams actionLp = new LinearLayout.LayoutParams(-1, -2);
+        actionLp.topMargin = ToxiVisualSystem.dp(5);
+        panel.addView(actionScroll, actionLp);
+
+        LinearLayout brightnessHeading = new LinearLayout(this);
+        brightnessHeading.setGravity(Gravity.CENTER_VERTICAL);
+        TextView brightnessLabel = ToxiVisualSystem.text(this, "Brightness", 13,
+                ToxiVisualSystem.TEXT_PRIMARY, true);
+        brightnessHeading.addView(brightnessLabel, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView brightnessValue = ToxiVisualSystem.text(this, "0", 11,
+                ToxiVisualSystem.TEXT_SECONDARY, true);
+        brightnessHeading.addView(brightnessValue);
+        LinearLayout.LayoutParams brightnessHeadingLp = new LinearLayout.LayoutParams(-1, -2);
+        brightnessHeadingLp.topMargin = ToxiVisualSystem.dp(5);
+        panel.addView(brightnessHeading, brightnessHeadingLp);
+
+        SeekBar bright = new SeekBar(this);
+        ToxiVisualSystem.styleSeekBar(bright);
+        bright.setMax(200);
+        bright.setProgress(100);
+        panel.addView(bright, new LinearLayout.LayoutParams(-1, ToxiVisualSystem.dp(38)));
+        bright.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seek, int progress, boolean fromUser) {
+                if (!fromUser) return;
+                brightness[0] = (progress - 100) / 100f;
+                brightnessValue.setText((brightness[0] > 0 ? "+" : "")
+                        + Math.round(brightness[0] * 100));
+                render.run();
+            }
+            @Override public void onStartTrackingTouch(SeekBar seek) { }
+            @Override public void onStopTrackingTouch(SeekBar seek) { }
+        });
+
+        LinearLayout footer = new LinearLayout(this);
+        footer.setGravity(Gravity.CENTER_VERTICAL);
+        footer.setPadding(0, ToxiVisualSystem.dp(10), 0, 0);
+        TextView reset = ToxiVisualSystem.text(this, "Reset", 13,
+                ToxiVisualSystem.TEXT_SECONDARY, true);
+        TextView cancel = ToxiVisualSystem.text(this, "Cancel", 13,
+                ToxiVisualSystem.TEXT_SECONDARY, true);
+        TextView save = ToxiVisualSystem.text(this, "Save copy", 13,
+                ToxiVisualSystem.signalTextColor(), true);
+        for (TextView action : new TextView[]{reset, cancel, save}) {
+            action.setGravity(Gravity.CENTER);
+            action.setPadding(ToxiVisualSystem.dp(10), ToxiVisualSystem.dp(11),
+                    ToxiVisualSystem.dp(10), ToxiVisualSystem.dp(11));
+            ToxiVisualSystem.interactive(action);
         }
-        TextView brightLabel=ToxiVisualSystem.text(this,"Brightness",12,ToxiVisualSystem.TEXT_PRIMARY,true); panel.addView(brightLabel);
-        SeekBar bright=new SeekBar(this); ToxiVisualSystem.styleSeekBar(bright); bright.setMax(200); bright.setProgress(100); panel.addView(bright,new LinearLayout.LayoutParams(-1,ToxiVisualSystem.dp(ToxiThemeEngine.spacing(36))));
-        bright.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar b,int p,boolean u){if(u){brightness[0]=(p-100)/100f;render.run();}} public void onStartTrackingTouch(SeekBar b){} public void onStopTrackingTouch(SeekBar b){}});
-        ToxiVisualSystem.dialogBuilder(this).setTitle("Image editor").setView(panel).setNegativeButton("Cancel",(d,w)->{if(working[0]!=null&&!working[0].isRecycled())working[0].recycle();}).setNeutralButton("Reset",(d,w)->{if(working[0]!=null&&!working[0].isRecycled())working[0].recycle();currentImageBitmap=original;show();}).setPositiveButton("Save copy",(d,w)->saveEditedImage(working[0])).show();
+        footer.addView(reset, new LinearLayout.LayoutParams(0, -2, 1f));
+        footer.addView(cancel, new LinearLayout.LayoutParams(0, -2, 1f));
+        footer.addView(save, new LinearLayout.LayoutParams(0, -2, 1f));
+        panel.addView(footer);
+
+        reset.setOnClickListener(v -> {
+            brightness[0] = 0f; gray[0] = false; crop[0] = 0; rotation[0] = 0; flip[0] = false;
+            bright.setProgress(100);
+            brightnessValue.setText("0");
+            render.run();
+        });
+        cancel.setOnClickListener(v -> dialog.dismiss());
+        save.setOnClickListener(v -> {
+            Bitmap result = working[0];
+            if (result == null || result.isRecycled()) {
+                ToxiVisualSystem.toast(this, "No edited image is available");
+                return;
+            }
+            working[0] = null;
+            saveEditedImage(result);
+            dialog.dismiss();
+        });
+        dialog.setContentView(panel);
+        dialog.setOnCancelListener(d -> {
+            if (working[0] != null && working[0] != original && !working[0].isRecycled()) working[0].recycle();
+            working[0] = null;
+        });
+        dialog.setOnDismissListener(d -> {
+            if (working[0] != null && working[0] != original && !working[0].isRecycled()) working[0].recycle();
+            working[0] = null;
+        });
+        dialog.show();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+            dialog.getWindow().setLayout(
+                    getResources().getDisplayMetrics().widthPixels - ToxiVisualSystem.dp(28),
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            dialog.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            android.view.WindowManager.LayoutParams windowParams = dialog.getWindow().getAttributes();
+            windowParams.dimAmount = 0.62f;
+            dialog.getWindow().setAttributes(windowParams);
+        }
+    }
+
+    private View editorActionButton(int glyph, String label, Runnable action) {
+        LinearLayout button = new LinearLayout(this);
+        button.setOrientation(LinearLayout.VERTICAL);
+        button.setGravity(Gravity.CENTER);
+        button.setPadding(ToxiVisualSystem.dp(7), ToxiVisualSystem.dp(5),
+                ToxiVisualSystem.dp(7), ToxiVisualSystem.dp(5));
+        ImageView icon = new ImageView(this);
+        icon.setImageDrawable(ToxiIcons.symbol(glyph, ToxiVisualSystem.TEXT_PRIMARY));
+        icon.setContentDescription(label);
+        button.addView(icon, new LinearLayout.LayoutParams(
+                ToxiVisualSystem.dp(22), ToxiVisualSystem.dp(22)));
+        TextView caption = ToxiVisualSystem.text(this, label, 10.5f,
+                ToxiVisualSystem.TEXT_SECONDARY, true);
+        caption.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams captionLp = new LinearLayout.LayoutParams(-1, -2);
+        captionLp.topMargin = ToxiVisualSystem.dp(3);
+        button.addView(caption, captionLp);
+        button.setMinimumWidth(ToxiVisualSystem.dp(68));
+        button.setOnClickListener(v -> {
+            ToxiVisualSystem.feedback(v);
+            action.run();
+        });
+        ToxiVisualSystem.interactive(button);
+        return button;
     }
 
     void saveEditedImage(Bitmap bitmap) {

@@ -704,33 +704,46 @@ final class BrowserView extends FrameLayout {
         LinearLayout row = new LinearLayout(a);
         row.setOrientation(LinearLayout.HORIZONTAL);
         for (int i = 0; i < columns; i++) {
+            // One real card surface: the image is the content, never a second framed tile.
             FrameLayout tile = new FrameLayout(a);
-            tile.setBackground(ToxiVisualSystem.surface(15, false));
-            tile.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(9)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)));
+            tile.setBackground(ToxiVisualSystem.surface(17, false));
+            ToxiVisualSystem.clipRound(tile, 17);
+            tile.setClipToOutline(true);
+            tile.setPadding(0, 0, 0, 0);
+
             ImageView thumb = new ImageView(a);
             thumb.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            thumb.setBackground(ToxiVisualSystem.surface(12, true));
-            ToxiVisualSystem.clipRound(thumb, 12);
+            thumb.setAdjustViewBounds(false);
+            thumb.setPadding(ToxiVisualSystem.dp(5), ToxiVisualSystem.dp(5),
+                    ToxiVisualSystem.dp(5), ToxiVisualSystem.dp(3));
             FrameLayout.LayoutParams thumbLp = new FrameLayout.LayoutParams(
-                    ToxiVisualSystem.dp(ToxiThemeEngine.spacing(columns <= 2 ? 76 : 68)),
-                    ToxiVisualSystem.dp(ToxiThemeEngine.spacing(columns <= 2 ? 76 : 68)), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+                    -1, ToxiVisualSystem.dp(columns <= 2 ? 126 : 112),
+                    Gravity.TOP | Gravity.CENTER_HORIZONTAL);
             tile.addView(thumb, thumbLp);
-            TextView nameTv = ToxiVisualSystem.text(a, "", 11.5f, ToxiVisualSystem.TEXT_PRIMARY, true);
+
+            TextView nameTv = ToxiVisualSystem.text(a, "", 11.5f,
+                    ToxiVisualSystem.TEXT_PRIMARY, true);
             nameTv.setMaxLines(2);
             nameTv.setEllipsize(TextUtils.TruncateAt.END);
-            nameTv.setGravity(Gravity.CENTER);
-            FrameLayout.LayoutParams nameLp = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
-            nameLp.setMargins(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(2)), 0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(2)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(2)));
+            nameTv.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+            nameTv.setPadding(ToxiVisualSystem.dp(9), 0, ToxiVisualSystem.dp(9), 0);
+            FrameLayout.LayoutParams nameLp = new FrameLayout.LayoutParams(
+                    -1, ToxiVisualSystem.dp(38), Gravity.BOTTOM);
             tile.addView(nameTv, nameLp);
+
             View check = new View(a);
-            check.setBackground(ToxiVisualSystem.accentSurface(9));
+            check.setBackground(ToxiVisualSystem.accentSurface(12));
             check.setVisibility(GONE);
-            FrameLayout.LayoutParams checkLp = new FrameLayout.LayoutParams(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(17)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(17)), Gravity.TOP | Gravity.END);
-            checkLp.setMargins(0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(5)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(5)), 0);
+            FrameLayout.LayoutParams checkLp = new FrameLayout.LayoutParams(
+                    ToxiVisualSystem.dp(20), ToxiVisualSystem.dp(20),
+                    Gravity.TOP | Gravity.END);
+            checkLp.setMargins(0, ToxiVisualSystem.dp(7), ToxiVisualSystem.dp(7), 0);
             tile.addView(check, checkLp);
+
             LinearLayout.LayoutParams tileLp = new LinearLayout.LayoutParams(0,
-                    ToxiVisualSystem.dp(ToxiThemeEngine.spacing(columns <= 2 ? 138 : 126)), 1f);
-            tileLp.setMargins(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(5)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(5)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(5)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(5)));
+                    ToxiVisualSystem.dp(columns <= 2 ? 166 : 152), 1f);
+            int gap = ToxiVisualSystem.dp(5);
+            tileLp.setMargins(gap, gap, gap, gap);
             row.addView(tile, tileLp);
         }
         return row;
