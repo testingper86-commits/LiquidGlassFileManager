@@ -103,7 +103,6 @@ public class ViewerActivity extends ComponentActivity {
     int topInset, bottomInset;
     boolean videoControlsLocked = false;
     final Handler levelOverlayHandler = new Handler(Looper.getMainLooper());
-    Runnable hideLevelOverlays;
     boolean audioWasPlayingBeforeBackground = false, backgroundAudioHandoff = false;
     final Handler subtitleHandler = new Handler(Looper.getMainLooper());
     final java.util.ArrayList<Long> lyricTimes = new java.util.ArrayList<>();
@@ -734,31 +733,6 @@ public class ViewerActivity extends ComponentActivity {
         dockParams.setMargins(ToxiVisualSystem.dp(10), 0, ToxiVisualSystem.dp(10), bottomInset + ToxiVisualSystem.dp(10));
         stage.addView(dock, dockParams);
 
-        // MX Player-style touch level indicators: left side controls screen brightness,
-        // right side controls media volume. They appear during vertical swipe gestures.
-        final LevelSlider brightnessSlider = new LevelSlider(this, "Brightness", initialBrightness);
-        final LevelSlider volumeSlider = new LevelSlider(this, "Volume", getMediaVolumeFraction());
-        LinearLayout brightnessPanel = levelPanel(brightnessSlider, ToxiIcons.SUN);
-        LinearLayout volumePanel = levelPanel(volumeSlider, ToxiIcons.VOLUME);
-        FrameLayout.LayoutParams leftLevelLp = new FrameLayout.LayoutParams(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(58)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(210)), Gravity.CENTER_VERTICAL | Gravity.LEFT);
-        leftLevelLp.setMargins(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)), 0, 0, 0);
-        FrameLayout.LayoutParams rightLevelLp = new FrameLayout.LayoutParams(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(58)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(210)), Gravity.CENTER_VERTICAL | Gravity.RIGHT);
-        rightLevelLp.setMargins(0, 0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)), 0);
-        brightnessPanel.setVisibility(View.GONE);
-        volumePanel.setVisibility(View.GONE);
-        stage.addView(brightnessPanel, leftLevelLp);
-        stage.addView(volumePanel, rightLevelLp);
-        brightnessSlider.setOnLevelChanged(level -> {
-            android.view.WindowManager.LayoutParams attrs = getWindow().getAttributes();
-            attrs.screenBrightness = Math.max(0.05f, Math.min(1f, level));
-            getWindow().setAttributes(attrs);
-        });
-        volumeSlider.setOnLevelChanged(level -> {
-            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
-            int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
-            am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(level * max), 0);
-        });
-
         final GestureDetector videoGestures = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
             @Override public boolean onDown(MotionEvent e) { return true; }
             @Override public boolean onSingleTapConfirmed(MotionEvent e) {
@@ -784,34 +758,6 @@ public class ViewerActivity extends ComponentActivity {
                     player.seekTo(target);
                     ToxiVisualSystem.toast(ViewerActivity.this, delta < 0 ? "−10 seconds" : "+10 seconds");
                 } catch (IllegalStateException ignored) { }
-                return true;
-            }
-            @Override public boolean onScroll(MotionEvent first, MotionEvent current, float dx, float dy) {
-                if (first == null || videoPlayer == null || videoControlsLocked || Math.abs(dy) < Math.abs(dx)) return false;
-                float delta = -dy / Math.max(1f, texture.getHeight());
-                if (first.getX() < texture.getWidth() / 2f) {
-                    android.view.WindowManager.LayoutParams attrs = getWindow().getAttributes();
-                    float currentBrightness = attrs.screenBrightness < 0 ? 0.5f : attrs.screenBrightness;
-                    float next = Math.max(0.05f, Math.min(1f, currentBrightness + delta));
-                    attrs.screenBrightness = next;
-                    getWindow().setAttributes(attrs);
-                    brightnessSlider.setLevel(next);
-                    brightnessAccess.setProgress(Math.round(next * 100));
-                    brightnessPanel.setVisibility(View.VISIBLE);
-                    volumePanel.setVisibility(View.GONE);
-                } else {
-                    float next = Math.max(0f, Math.min(1f, getMediaVolumeFraction() + delta));
-                    volumeSlider.setLevel(next);
-                    volumeAccess.setProgress(Math.round(next * 100));
-                    AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
-                    int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
-                    am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(next * max), 0);
-                    volumePanel.setVisibility(View.VISIBLE);
-                    brightnessPanel.setVisibility(View.GONE);
-                }
-                if (hideLevelOverlays != null) levelOverlayHandler.removeCallbacks(hideLevelOverlays);
-                hideLevelOverlays = () -> { brightnessPanel.setVisibility(View.GONE); volumePanel.setVisibility(View.GONE); };
-                levelOverlayHandler.postDelayed(hideLevelOverlays, 1800L);
                 return true;
             }
         });
@@ -1766,61 +1712,6 @@ public class ViewerActivity extends ComponentActivity {
         return max <= 0 ? 0f : (float) am.getStreamVolume(AudioManager.STREAM_MUSIC) / max;
     }
 
-    LinearLayout levelPanel(LevelSlider slider, int symbol) {
-        LinearLayout panel = new LinearLayout(this);
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setGravity(Gravity.CENTER);
-        panel.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(10)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(10)));
-        panel.setBackground(ToxiVisualSystem.surface(24, true));
-        ImageView icon = new ImageView(this);
-        icon.setImageDrawable(ToxiIcons.symbol(symbol, ToxiVisualSystem.TEXT_PRIMARY));
-        icon.setContentDescription(ToxiIcons.accessibilityLabel(symbol));
-        icon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        icon.setAdjustViewBounds(false);
-        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(28)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(28)));
-        iconLp.gravity = Gravity.CENTER_HORIZONTAL;
-        panel.addView(icon, iconLp);
-        panel.addView(slider, new LinearLayout.LayoutParams(-1, 0, 1f));
-        TextView label = ToxiVisualSystem.text(this, slider.label, 9.5f, ToxiVisualSystem.TEXT_SECONDARY, true);
-        label.setGravity(Gravity.CENTER);
-        panel.addView(label, new LinearLayout.LayoutParams(-1, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(22))));
-        return panel;
-    }
-
-    interface LevelChanged { void onChanged(float level); }
-
-    final class LevelSlider extends View {
-        final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        final String label;
-        float level;
-        LevelChanged listener;
-        LevelSlider(android.content.Context context, String label, float initial) {
-            super(context); this.label = label; this.level = Math.max(0f, Math.min(1f, initial));
-            setLayerType(View.LAYER_TYPE_SOFTWARE, null);
-        }
-        void setOnLevelChanged(LevelChanged listener) { this.listener = listener; }
-        void setLevel(float value) { level = Math.max(0f, Math.min(1f, value)); invalidate(); }
-        @Override protected void onDraw(Canvas canvas) {
-            super.onDraw(canvas);
-            float cx = getWidth() / 2f, top = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)), bottom = getHeight() - ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8));
-            paint.setColor(Color.argb(85, Color.red(ToxiVisualSystem.ACCENT), Color.green(ToxiVisualSystem.ACCENT), Color.blue(ToxiVisualSystem.ACCENT))); paint.setStrokeWidth(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(4))); paint.setStrokeCap(Paint.Cap.ROUND);
-            canvas.drawLine(cx, top, cx, bottom, paint);
-            float y = bottom - level * (bottom - top);
-            paint.setColor(ToxiVisualSystem.ACCENT); canvas.drawLine(cx, y, cx, bottom, paint);
-            paint.setColor(Color.WHITE); canvas.drawCircle(cx, y, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(7)), paint);
-            paint.setColor(ToxiVisualSystem.CANVAS); canvas.drawCircle(cx, y, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(3)), paint);
-        }
-        @Override public boolean onTouchEvent(MotionEvent event) {
-            if (event.getAction() == MotionEvent.ACTION_DOWN || event.getAction() == MotionEvent.ACTION_MOVE || event.getAction() == MotionEvent.ACTION_UP) {
-                float top = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8)), bottom = getHeight() - ToxiVisualSystem.dp(ToxiThemeEngine.spacing(8));
-                setLevel(1f - Math.max(0f, Math.min(1f, (event.getY() - top) / Math.max(1f, bottom - top))));
-                if (listener != null) listener.onChanged(level);
-                return true;
-            }
-            return true;
-        }
-    }
-
     private void handleBackNavigation() {
         // Back from the viewer must return to the file list, never leave a hidden player alive.
         try {
@@ -1945,7 +1836,6 @@ public class ViewerActivity extends ComponentActivity {
         destroyed = true;
         try { } catch (Exception ignored) {}
         if (sleepStopper != null) sleepHandler.removeCallbacks(sleepStopper);
-        if (hideLevelOverlays != null) levelOverlayHandler.removeCallbacks(hideLevelOverlays);
         cleanup();
         taskScope.close(false);
         super.onDestroy();
