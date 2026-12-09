@@ -921,12 +921,15 @@ public class MainActivity extends ComponentActivity {
         row.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(13)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(10)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(10)));
         row.setMinimumHeight(ToxiVisualSystem.dp(ToxiThemeEngine.touchTarget(sub == null ? 60 : 74)));
         FrameLayout symbolPlate = new FrameLayout(this);
-        symbolPlate.setBackground(ToxiVisualSystem.surface(13, true));
         ImageView symbol = new ImageView(this);
         symbol.setImageDrawable(ToxiIcons.symbol(glyph, ToxiVisualSystem.ACCENT));
         symbol.setContentDescription(ToxiIcons.accessibilityLabel(glyph));
-        symbolPlate.addView(symbol, new FrameLayout.LayoutParams(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(20)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(20)), Gravity.CENTER));
-        row.addView(symbolPlate, new LinearLayout.LayoutParams(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(38)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(38))));
+        symbolPlate.addView(symbol, new FrameLayout.LayoutParams(
+                ToxiVisualSystem.dp(ToxiThemeEngine.spacing(23)),
+                ToxiVisualSystem.dp(ToxiThemeEngine.spacing(23)), Gravity.CENTER));
+        row.addView(symbolPlate, new LinearLayout.LayoutParams(
+                ToxiVisualSystem.dp(ToxiThemeEngine.spacing(38)),
+                ToxiVisualSystem.dp(ToxiThemeEngine.spacing(38))));
         LinearLayout copy = new LinearLayout(this);
         copy.setOrientation(LinearLayout.VERTICAL);
         copy.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(11)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(1)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(7)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(1)));

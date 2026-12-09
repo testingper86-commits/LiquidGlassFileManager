@@ -462,11 +462,9 @@ final class BrowserView extends FrameLayout {
         }
     }
 
-    private boolean hasHiddenCategorySegment(File file) {
-        File root = categoryRoot;
-        String rootPath = root == null ? "" : root.getAbsolutePath();
+    private boolean hasHiddenCategorySegment(File file, String rootPath) {
         String path = file.getAbsolutePath();
-        if (rootPath.isEmpty() || !path.startsWith(rootPath)) return true;
+        if (rootPath == null || !path.startsWith(rootPath)) return true;
         String relative = path.substring(rootPath.length());
         for (String segment : relative.split(java.util.regex.Pattern.quote(File.separator))) {
             if (segment.startsWith(".") && !segment.isEmpty()) return true;
@@ -476,36 +474,56 @@ final class BrowserView extends FrameLayout {
 
     private void buildCategoryFolder() {
         if (categoryIndex < 0 || categoryFolder == null) return;
+        final long token = ++loadGeneration;
+        final int activeCategory = categoryIndex;
         final File folder = categoryFolder;
         final String folderPath = folder.getAbsolutePath();
-        LinkedHashSet<String> seenFolders = new LinkedHashSet<>();
-        List<Entry> result = new ArrayList<>();
-        boolean showHidden = ToxiVisualSystem.booleanPreference("hidden", false);
-        for (Entry file : categorySource) {
-            if (file == null || file.dir || !file.f.exists()) continue;
-            String path = file.f.getAbsolutePath();
-            if (!path.startsWith(folderPath + File.separator)) continue;
-            if (!showHidden && hasHiddenCategorySegment(file.f)) continue;
-            File parent = file.f.getParentFile();
-            if (parent == null) continue;
-            if (parent.equals(folder)) {
-                result.add(file);
-                continue;
+        final String rootPath = categoryRoot == null ? "" : categoryRoot.getAbsolutePath();
+        final List<Entry> source = new ArrayList<>(categorySource);
+        final boolean showHidden = ToxiVisualSystem.booleanPreference("hidden", false);
+        loading = true;
+        updateEmpty();
+        a.executeIo(() -> {
+            LinkedHashSet<String> seenFolders = new LinkedHashSet<>();
+            List<Entry> result = new ArrayList<>();
+            for (Entry file : source) {
+                if (Thread.currentThread().isInterrupted()) return;
+                if (file == null || file.dir || !file.f.exists()) continue;
+                String path = file.f.getAbsolutePath();
+                if (!path.startsWith(folderPath + File.separator)) continue;
+                if (!showHidden && hasHiddenCategorySegment(file.f, rootPath)) continue;
+                File parent = file.f.getParentFile();
+                if (parent == null) continue;
+                if (parent.equals(folder)) {
+                    result.add(file);
+                    continue;
+                }
+                String relative = path.substring(folderPath.length() + 1);
+                int separator = relative.indexOf(File.separator);
+                if (separator < 0) continue;
+                String childName = relative.substring(0, separator);
+                if (childName.isEmpty() || (!showHidden && childName.startsWith("."))) continue;
+                File child = new File(folder, childName);
+                String childPath = child.getAbsolutePath();
+                if (seenFolders.add(childPath) && child.isDirectory()) result.add(new Entry(child));
             }
-            String relative = path.substring(folderPath.length() + 1);
-            int separator = relative.indexOf(File.separator);
-            if (separator < 0) continue;
-            String childName = relative.substring(0, separator);
-            if (childName.isEmpty() || (!showHidden && childName.startsWith("."))) continue;
-            File child = new File(folder, childName);
-            String childPath = child.getAbsolutePath();
-            if (seenFolders.add(childPath) && child.isDirectory()) result.add(new Entry(child));
-        }
-        Collections.sort(result, comparator());
-        all = result;
-        reconcileSelection();
-        applyFilter();
-        updateHeader();
+            Collections.sort(result, comparator());
+            post(() -> {
+                if (token != loadGeneration || activeCategory != categoryIndex
+                        || folder != categoryFolder) return;
+                loading = false;
+                all = result;
+                reconcileSelection();
+                applyFilter();
+                updateHeader();
+                lv.setSelection(0);
+            });
+        }, () -> {
+            if (token == loadGeneration && activeCategory == categoryIndex && folder == categoryFolder) {
+                loading = false;
+                updateEmpty();
+            }
+        });
     }
 
     private void enterCategoryFolder(File folder) {
