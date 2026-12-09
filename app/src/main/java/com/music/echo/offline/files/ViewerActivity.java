@@ -661,7 +661,7 @@ public class ViewerActivity extends ComponentActivity {
             else if (videoSpeed == 1.5f) videoSpeed = 2.0f;
             else if (videoSpeed == 2.0f) videoSpeed = 0.75f;
             else videoSpeed = 1.0f;
-            speed.setText("Speed " + videoSpeed + "×");
+            speed.setText(videoSpeed + "×");
             try {
                 if (videoPlayer != null) videoPlayer.setPlaybackParams(new PlaybackParams().setSpeed(videoSpeed));
                 ToxiVisualSystem.toast(this, "Playback speed: " + videoSpeed + "×");
