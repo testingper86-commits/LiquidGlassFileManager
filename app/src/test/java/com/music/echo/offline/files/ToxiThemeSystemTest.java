@@ -123,7 +123,7 @@ public final class ToxiThemeSystemTest {
         ToxiThemeEngine.activate(-10);
         assertEquals(0, ToxiThemeEngine.profile().index);
         ToxiThemeEngine.activate(100);
-        assertEquals(4, ToxiThemeEngine.profile().index);
+        assertEquals(9, ToxiThemeEngine.profile().index);
     }
 
     @Test public void activeProfileCanBeSwitchedAndRestoredWithoutStaleTokens() {
