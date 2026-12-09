@@ -67,8 +67,8 @@ for source in JAVA.glob("*.java"):
 
 theme = (JAVA / "ToxiThemeSystem.java").read_text(encoding="utf-8")
 match = re.search(r'static final String\[\] NAMES = \{(.*?)\};', theme, re.S)
-if not match or len(re.findall(r'"[^"]+"', match.group(1))) != 5:
-    raise SystemExit("The new visual system must define exactly five curated themes")
+if not match or len(re.findall(r'"[^"]+"', match.group(1))) != 10:
+    raise SystemExit("The new visual system must define exactly ten curated themes")
 touch_engine = JAVA / "ToxiPowerTouchEngine.java"
 visual_system = (JAVA / "ToxiVisualSystem.java").read_text(encoding="utf-8")
 if not touch_engine.is_file() or "ToxiPowerTouchEngine.attach(view);" not in visual_system:
@@ -85,6 +85,11 @@ poster_map = {
     2: "theme_poster_demon",
     3: "theme_poster_dragonball",
     4: "theme_poster_aot",
+    5: "theme_poster_marvel",
+    6: "theme_poster_oggy",
+    7: "theme_poster_animal",
+    8: "theme_poster_transformers",
+    9: "theme_poster_alien",
 }
 screen = (JAVA / "ThemeScreenController.java").read_text(encoding="utf-8")
 for index, resource in poster_map.items():
@@ -153,7 +158,8 @@ for filename, content, token in [
     if token not in content:
         raise SystemExit(f"{filename} is missing its live anime identity surface")
 for token in ["theme_poster_onepiece", "theme_poster_naruto", "theme_poster_demon",
-              "theme_poster_dragonball", "theme_poster_aot", "void refresh()",
+              "theme_poster_dragonball", "theme_poster_aot", "theme_poster_marvel", "theme_poster_oggy",
+               "theme_poster_animal", "theme_poster_transformers", "theme_poster_alien", "void refresh()",
               "overlay.refresh()", "ToxiVisualSystem.THEME_NAMES[index]"]:
     if token not in identity_view:
         raise SystemExit(f"Shared anime identity surface is missing: {token}")
@@ -229,7 +235,7 @@ for token in ["drawGrandVoyagePattern", "DashPathEffect", "Eight-point compass r
     if token not in main_activity:
         raise SystemExit(f"Grand Voyage is missing its nautical chart treatment: {token}")
 
-print("ToxiFiles visual replacement audit passed: five themes, five real WebP posters, shared live theme runtime, edge-to-edge system bar contract, all primary activities, metallic home/tools surfaces, four-tab navigation and the Grand Voyage chart motif.")
+print("ToxiFiles visual replacement audit passed: ten themes, ten real WebP posters, shared live theme runtime, edge-to-edge system bar contract, all primary activities, metallic home/tools surfaces, four-tab navigation and the Grand Voyage chart motif.")
 
 
 # Dock and overlay safe-area regression contracts.

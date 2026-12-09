@@ -88,13 +88,7 @@ final class ToxiThemeIdentityView extends FrameLayout {
             case 9: poster = R.drawable.theme_poster_alien; break;
             default: poster = R.drawable.theme_poster_onepiece; break;
         }
-        if (poster != 0) {
-            artwork.setImageResource(poster);
-        } else {
-            // Themes without bundled character posters use their own profile artwork,
-            // never the previous theme's poster as an accidental fallback.
-            artwork.setImageDrawable(new NebulaHomeView.ThemeWallpaperDrawable((MainActivity) getContext()));
-        }
+        artwork.setImageResource(poster);
         title.setText(ToxiVisualSystem.THEME_NAMES[index]);
         description.setText(ToxiVisualSystem.themeDescription(index));
         eyebrow.setTextColor(ToxiVisualSystem.signalTextColor());
@@ -147,11 +141,6 @@ final class ToxiThemeIdentityView extends FrameLayout {
                 case FLOW: drawFlow(canvas); break;
                 case ORBIT: drawOrbit(canvas); break;
                 case RAMPART: drawRampart(canvas); break;
-                case STAR_SHIELD: drawStarShield(canvas); break;
-                case PLAYFUL_SWIRL: drawPlayfulSwirl(canvas); break;
-                case CLAW: drawClaw(canvas); break;
-                case ENERGON_CIRCUIT: drawEnergonCircuit(canvas); break;
-                case XENO_HIVE: drawXenoHive(canvas); break;
             }
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(Color.argb(210, Color.red(ToxiVisualSystem.ACCENT),
@@ -242,83 +231,6 @@ final class ToxiThemeIdentityView extends FrameLayout {
             canvas.drawLine(-0.70f, 0.30f, 0.70f, 0.30f, paint);
             canvas.drawLine(-0.40f, 0.82f, -0.40f, 0.30f, paint);
             canvas.drawLine(0.40f, 0.82f, 0.40f, 0.30f, paint);
-        }
-
-        private void drawStarShield(Canvas canvas) {
-            path.reset();
-            for (int i = 0; i < 10; i++) {
-                double angle = -Math.PI / 2.0 + i * Math.PI / 5.0;
-                float radius = (i & 1) == 0 ? 1.02f : 0.46f;
-                float x = (float) Math.cos(angle) * radius;
-                float y = (float) Math.sin(angle) * radius;
-                if (i == 0) path.moveTo(x, y); else path.lineTo(x, y);
-            }
-            path.close();
-            canvas.drawPath(path, paint);
-            canvas.drawCircle(0f, 0f, 0.20f, paint);
-            canvas.drawArc(new RectF(-0.72f, -0.72f, 0.72f, 0.72f), 205f, 130f, false, paint);
-        }
-
-        private void drawPlayfulSwirl(Canvas canvas) {
-            for (int i = 0; i < 3; i++) {
-                canvas.save();
-                canvas.rotate(i * 120f);
-                path.reset();
-                path.moveTo(-0.88f, 0.42f);
-                path.cubicTo(-1.12f, -0.55f, 0.38f, -1.12f, 0.80f, -0.22f);
-                path.cubicTo(1.08f, 0.40f, 0.32f, 0.92f, -0.12f, 0.48f);
-                canvas.drawPath(path, paint);
-                canvas.restore();
-            }
-            canvas.drawCircle(0f, 0f, 0.12f, paint);
-        }
-
-        private void drawClaw(Canvas canvas) {
-            for (int i = 0; i < 3; i++) {
-                float x = (i - 1) * 0.48f;
-                path.reset();
-                path.moveTo(x - 0.20f, 0.92f);
-                path.cubicTo(x - 0.48f, 0.12f, x + 0.42f, -0.20f, x + 0.20f, -0.98f);
-                canvas.drawPath(path, paint);
-                canvas.drawCircle(x - 0.20f, 0.92f, 0.045f, paint);
-            }
-        }
-
-        private void drawEnergonCircuit(Canvas canvas) {
-            path.reset();
-            path.moveTo(-0.95f, -0.55f); path.lineTo(-0.42f, -0.55f);
-            path.lineTo(-0.16f, -0.28f); path.lineTo(0.48f, -0.28f);
-            path.lineTo(0.82f, 0.06f); path.lineTo(0.82f, 0.70f);
-            canvas.drawPath(path, paint);
-            path.reset();
-            path.moveTo(-0.90f, 0.58f); path.lineTo(-0.52f, 0.58f);
-            path.lineTo(-0.18f, 0.24f); path.lineTo(0.20f, 0.24f);
-            path.lineTo(0.54f, 0.58f); path.lineTo(0.94f, 0.58f);
-            canvas.drawPath(path, paint);
-            canvas.drawCircle(-0.95f, -0.55f, 0.075f, paint);
-            canvas.drawCircle(0.82f, 0.70f, 0.075f, paint);
-            canvas.drawCircle(-0.90f, 0.58f, 0.075f, paint);
-            canvas.drawCircle(0.94f, 0.58f, 0.075f, paint);
-            canvas.drawRect(-0.18f, -0.08f, 0.18f, 0.08f, paint);
-        }
-
-        private void drawXenoHive(Canvas canvas) {
-            for (int row = -1; row <= 1; row++) {
-                for (int col = -1; col <= 1; col++) {
-                    float cx = col * 0.62f + ((row & 1) == 0 ? 0f : 0.31f);
-                    float cy = row * 0.54f;
-                    path.reset();
-                    for (int i = 0; i < 6; i++) {
-                        double angle = Math.PI / 3.0 * i;
-                        float x = cx + (float) Math.cos(angle) * 0.34f;
-                        float y = cy + (float) Math.sin(angle) * 0.34f;
-                        if (i == 0) path.moveTo(x, y); else path.lineTo(x, y);
-                    }
-                    path.close();
-                    canvas.drawPath(path, paint);
-                }
-            }
-            canvas.drawCircle(0f, 0f, 0.10f, paint);
         }
     }
 

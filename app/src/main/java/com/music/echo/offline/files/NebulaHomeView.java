@@ -137,8 +137,7 @@ final class NebulaHomeView {
             int rowItems = Math.min(columns, names.length - row * columns);
             for (int col = 0; col < rowItems; col++) {
                 final int index = row * columns + col;
-                int[] categoryArtworks = themeCategoryArtworks(ToxiVisualSystem.THEME_INDEX);
-                LinearLayout item = categoryCard(a, names[index], details[index], glyphs[index], accents[index], categoryArtworks[index], index);
+                LinearLayout item = categoryCard(a, names[index], details[index], glyphs[index], accents[index]);
                 item.setContentDescription(names[index] + ". " + details[index] + ". Open category.");
                 item.setFocusable(true);
                 item.setOnClickListener(v -> {
@@ -214,117 +213,6 @@ final class NebulaHomeView {
         subtitle.setSingleLine(true);
         subtitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
         content.addView(subtitle);
-        card.addView(content, new FrameLayout.LayoutParams(-1, -1));
-        return contentCardWrapper(a, card);
-    }
-
-    private static final java.util.Map<Integer, Bitmap> CATEGORY_ARTWORK_CACHE = new java.util.HashMap<>();
-
-    private static int[] themeCategoryArtworks(int themeIndex) {
-        switch (ToxiThemeSystem.normalize(themeIndex)) {
-            case 0: return new int[]{R.drawable.home_category_onepiece_images, R.drawable.home_category_onepiece_videos,
-                    R.drawable.home_category_onepiece_audio, R.drawable.home_category_onepiece_documents};
-            case 1: return new int[]{R.drawable.home_category_naruto_images, R.drawable.home_category_naruto_videos,
-                    R.drawable.home_category_naruto_audio, R.drawable.home_category_naruto_documents};
-            case 2: return new int[]{R.drawable.home_category_demon_images, R.drawable.home_category_demon_videos,
-                    R.drawable.home_category_demon_audio, R.drawable.home_category_demon_documents};
-            case 3: return new int[]{R.drawable.home_category_dragonball_images, R.drawable.home_category_dragonball_videos,
-                    R.drawable.home_category_dragonball_audio, R.drawable.home_category_dragonball_documents};
-            case 4: return new int[]{R.drawable.home_category_aot_images, R.drawable.home_category_aot_videos,
-                    R.drawable.home_category_aot_audio, R.drawable.home_category_aot_documents};
-            case 5: return new int[]{R.drawable.home_category_marvel_images, R.drawable.home_category_marvel_videos, R.drawable.home_category_marvel_audio, R.drawable.home_category_marvel_documents};
-            case 6: return new int[]{R.drawable.home_category_oggy_images, R.drawable.home_category_oggy_videos, R.drawable.home_category_oggy_audio, R.drawable.home_category_oggy_documents};
-            case 7: return new int[]{R.drawable.home_category_animal_images, R.drawable.home_category_animal_videos, R.drawable.home_category_animal_audio, R.drawable.home_category_animal_documents};
-            case 8: return new int[]{R.drawable.home_category_transformers_images, R.drawable.home_category_transformers_videos, R.drawable.home_category_transformers_audio, R.drawable.home_category_transformers_documents};
-            case 9: return new int[]{R.drawable.home_category_alien_images, R.drawable.home_category_alien_videos, R.drawable.home_category_alien_audio, R.drawable.home_category_alien_documents};
-            default: return new int[]{-1, -2, -3, -4};
-        }
-    }
-
-    /**
-     * Decodes large category artwork near its on-screen resolution. This keeps
-     * 8K source assets sharp on high-density displays without allocating a
-     * full 8K ARGB bitmap for every visible card.
-     */
-    private static void setCategoryArtwork(MainActivity a, ImageView target, int resourceId) {
-        if (resourceId <= 0) {
-            target.setImageDrawable(new ThemeCategoryDrawable(-resourceId - 1));
-            return;
-        }
-        Bitmap bitmap = CATEGORY_ARTWORK_CACHE.get(resourceId);
-        if (bitmap == null || bitmap.isRecycled()) {
-            BitmapFactory.Options bounds = new BitmapFactory.Options();
-            bounds.inJustDecodeBounds = true;
-            BitmapFactory.decodeResource(a.getResources(), resourceId, bounds);
-            int largest = Math.max(bounds.outWidth, bounds.outHeight);
-            int sample = 1;
-            while (largest > 1440 && sample <= (Integer.MAX_VALUE / 2)
-                    && largest / (sample * 2) >= 960) {
-                sample *= 2;
-            }
-            BitmapFactory.Options decode = new BitmapFactory.Options();
-            decode.inSampleSize = sample;
-            decode.inPreferredConfig = Bitmap.Config.ARGB_8888;
-            bitmap = BitmapFactory.decodeResource(a.getResources(), resourceId, decode);
-            if (bitmap != null && !bitmap.isRecycled()) {
-                CATEGORY_ARTWORK_CACHE.put(resourceId, bitmap);
-            }
-        }
-        if (bitmap != null && !bitmap.isRecycled()) {
-            target.setImageBitmap(bitmap);
-        } else {
-            target.setImageResource(resourceId);
-        }
-    }
-
-    private static LinearLayout categoryCard(MainActivity a, String name, String detail, String glyph, int accent, int artworkResource, int categoryIndex) {
-        FrameLayout card = new FrameLayout(a);
-        card.setBackground(categoryGlassSurface(accent));
-        ToxiVisualSystem.clipRound(card, 22f);
-        card.setClipChildren(true);
-        card.setClipToPadding(true);
-
-        FocusedArtworkView artwork = new FocusedArtworkView(a, categoryIndex);
-        setCategoryArtwork(a, artwork, artworkResource);
-        artwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        // Fill the category card edge-to-edge using the source image orientation.
-        artwork.setAlpha(1f);
-        artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        card.addView(artwork, new FrameLayout.LayoutParams(-1, -1));
-
-        LinearLayout content = new LinearLayout(a);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setGravity(Gravity.TOP);
-        content.setPadding(dp(a, 13), dp(a, 12), dp(a, 13), dp(a, 11));
-        LinearLayout iconLine = new LinearLayout(a);
-        iconLine.setGravity(Gravity.CENTER_VERTICAL);
-        FrameLayout iconWell = new FrameLayout(a);
-        iconWell.setBackground(background(Color.argb(48, Color.red(accent), Color.green(accent), Color.blue(accent)),
-                Color.argb(170, Color.red(accent), Color.green(accent), Color.blue(accent)), 14));
-        Glyph icon = new Glyph(a, glyph, accent);
-        iconWell.addView(icon, new FrameLayout.LayoutParams(dp(a, 27), dp(a, 27), Gravity.CENTER));
-        iconLine.addView(iconWell, new LinearLayout.LayoutParams(dp(a, 46), dp(a, 46)));
-        content.addView(iconLine, new LinearLayout.LayoutParams(-1, dp(a, 46)));
-        View spacer = new View(a);
-        content.addView(spacer, new LinearLayout.LayoutParams(1, 0, 1f));
-        LinearLayout bottomLine = new LinearLayout(a);
-        bottomLine.setGravity(Gravity.BOTTOM | Gravity.CENTER_VERTICAL);
-        LinearLayout copy = new LinearLayout(a);
-        copy.setOrientation(LinearLayout.VERTICAL);
-        copy.setGravity(Gravity.BOTTOM);
-        TextView title = text(a, name, 15.5f, TEXT, true);
-        title.setSingleLine(true);
-        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        copy.addView(title, margins(a, -1, -2, 0, 0, 0, 3));
-        TextView subtitle = text(a, detail, 10.5f, MUTED, false);
-        subtitle.setSingleLine(true);
-        subtitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        copy.addView(subtitle);
-        bottomLine.addView(copy, new LinearLayout.LayoutParams(0, -2, 1f));
-        TextView arrow = text(a, "→", 20, accent, true);
-        arrow.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
-        bottomLine.addView(arrow, new LinearLayout.LayoutParams(dp(a, 25), -2));
-        content.addView(bottomLine, new LinearLayout.LayoutParams(-1, -2));
         card.addView(content, new FrameLayout.LayoutParams(-1, -1));
         return contentCardWrapper(a, card);
     }
@@ -647,7 +535,14 @@ final class NebulaHomeView {
     /** Each app destination keeps its own anime-series artwork identity. */
     static Drawable sectionWallpaper(MainActivity activity, int section) {
         syncPalette();
-        final int artwork = themeArtwork();
+        final int artwork;
+        switch (section) {
+            case 0: artwork = R.drawable.theme_poster_onepiece; break;
+            case 1: artwork = R.drawable.theme_poster_naruto; break;
+            case 2: artwork = R.drawable.theme_poster_demon; break;
+            case 3: artwork = R.drawable.theme_poster_dragonball; break;
+            default: artwork = R.drawable.theme_poster_aot; break;
+        }
         return new ThemeWallpaperDrawable(activity, artwork);
     }
 

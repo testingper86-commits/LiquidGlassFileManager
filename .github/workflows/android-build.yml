@@ -45,6 +45,9 @@ jobs:
             app/src/main/java/com/music/echo/offline/files/ViewerActivity.java
             app/src/main/java/com/music/echo/offline/files/ToxiVisualSystem.java
             app/src/main/java/com/music/echo/offline/files/ToxiThemeSystem.java
+            app/src/main/java/com/music/echo/offline/files/ToxiThemeEngine.java
+            app/src/main/java/com/music/echo/offline/files/ThemeScreenController.java
+            app/src/main/java/com/music/echo/offline/files/ToxiThemeIdentityView.java
             app/src/main/java/com/music/echo/offline/files/ToxiIcons.java
             app/src/main/java/com/music/echo/offline/files/ToxiFileRow.java
             app/src/main/java/com/music/echo/offline/files/ToxiMotion.java
@@ -95,6 +98,11 @@ jobs:
             app/src/main/res/drawable-nodpi/theme_poster_demon.webp
             app/src/main/res/drawable-nodpi/theme_poster_dragonball.webp
             app/src/main/res/drawable-nodpi/theme_poster_aot.webp
+            app/src/main/res/drawable-nodpi/theme_poster_marvel.webp
+            app/src/main/res/drawable-nodpi/theme_poster_oggy.webp
+            app/src/main/res/drawable-nodpi/theme_poster_animal.webp
+            app/src/main/res/drawable-nodpi/theme_poster_transformers.webp
+            app/src/main/res/drawable-nodpi/theme_poster_alien.webp
           )
           for file in "${required_files[@]}"; do
             if [[ ! -s "$file" ]]; then
