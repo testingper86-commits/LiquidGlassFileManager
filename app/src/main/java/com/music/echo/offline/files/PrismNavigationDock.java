@@ -73,12 +73,12 @@ final class PrismNavigationDock {
                     NebulaHomeView.dp(activity, 24), NebulaHomeView.dp(activity, 24)));
             labels[i] = new TextView(activity);
             labels[i].setText(TAB_NAMES[i]);
-            labels[i].setTextSize(9.5f);
+            labels[i].setTextSize(10f);
             labels[i].setIncludeFontPadding(false);
             labels[i].setTypeface(Typeface.create(ToxiVisualSystem.fontFamily(), Typeface.BOLD));
             labels[i].setTextColor(ToxiVisualSystem.TEXT_SECONDARY);
             LinearLayout.LayoutParams label = new LinearLayout.LayoutParams(-2, -2);
-            label.topMargin = NebulaHomeView.dp(activity, 5);
+            label.topMargin = NebulaHomeView.dp(activity, 4);
             item.addView(labels[i], label);
             item.setContentDescription(TAB_NAMES[i]);
             item.setFocusable(true);
