@@ -17,13 +17,12 @@ public final class ToxiThemeSystemTest {
         assertEquals(5, new java.util.HashSet<>(java.util.Arrays.asList(ToxiThemeSystem.NAMES)).size());
     }
 
-    @Test public void everyThemeHasDistinctDarkLightAndMetallicGlassTokens() {
+    @Test public void everyThemeHasDistinctDarkAndMetallicGlassTokens() {
         assertTrue(ToxiThemeSystem.hasIndependentTokens());
         for (int i = 0; i < 5; i++) {
             assertFalse(ToxiThemeSystem.CANVAS[i] == ToxiThemeSystem.SURFACES[i]);
             assertFalse(ToxiThemeSystem.SURFACES[i] == ToxiThemeSystem.RAISED[i]);
             assertFalse(ToxiThemeSystem.ACCENTS[i] == ToxiThemeSystem.ACCENT_ENDS[i]);
-            assertFalse(ToxiThemeSystem.LIGHT_CANVAS[i] == ToxiThemeSystem.LIGHT_SURFACES[i]);
             assertTrue(ToxiThemeSystem.CHROME[i] != ToxiThemeSystem.ACCENTS[i]);
         }
     }
@@ -129,8 +128,6 @@ public final class ToxiThemeSystemTest {
             assertEquals(ToxiThemeSystem.NAMES.length, ToxiThemeSystem.ACCENTS.length);
             assertEquals(ToxiThemeSystem.NAMES.length, ToxiThemeSystem.CHROME.length);
             assertEquals(ToxiThemeSystem.NAMES.length, ToxiThemeSystem.ACCENT_ENDS.length);
-            assertEquals(ToxiThemeSystem.NAMES.length, ToxiThemeSystem.LIGHT_CANVAS.length);
-            assertEquals(ToxiThemeSystem.NAMES.length, ToxiThemeSystem.LIGHT_SURFACES.length);
         }
         ToxiThemeEngine.activate(0);
         assertEquals(0, ToxiThemeEngine.profile().index);
@@ -176,7 +173,6 @@ public final class ToxiThemeSystemTest {
             assertFalse(ToxiThemeSystem.ACCENTS[i] == ToxiThemeSystem.CHROME[i]);
             assertFalse(ToxiThemeSystem.ACCENT_ENDS[i] == ToxiThemeSystem.CHROME[i]);
             assertTrue(ToxiThemeSystem.SOFT_ACCENTS[i] != ToxiThemeSystem.CANVAS[i]);
-            assertTrue(ToxiThemeSystem.LIGHT_EDGES[i] != ToxiThemeSystem.LIGHT_CANVAS[i]);
             pairs.add(ToxiThemeSystem.ACCENTS[i] ^ ToxiThemeSystem.CHROME[i]);
         }
         assertEquals(5, pairs.size());

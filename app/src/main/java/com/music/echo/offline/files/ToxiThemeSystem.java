@@ -26,11 +26,6 @@ final class ToxiThemeSystem {
     static final int[] EDGES = {0xFF536F78, 0xFF74513A, 0xFF76464A, 0xFF5C5A91, 0xFF626F5C};
     static final int[] MUTED = {0xFFA9C1C5, 0xFFC7A995, 0xFFFBF4F0, 0xFFF4F8FF, 0xFFAEBBC4};
     static final int[] SOFT_ACCENTS = {0xFF163A3C, 0xFF442116, 0xFF451C24, 0xFF28234F, 0xFF323A27};
-    static final int[] LIGHT_CANVAS = {0xFFF0F6F6, 0xFFFFF2E9, 0xFFFFF0F0, 0xFFF1F2FF, 0xFFF2F4F0};
-    static final int[] LIGHT_SURFACES = {0xFFFCFFFF, 0xFFFFFCF8, 0xFFFFFBFA, 0xFFFCFCFF, 0xFFFCFEFA};
-    static final int[] LIGHT_RAISED = {0xFFE0EEEE, 0xFFF8E2D4, 0xFFF9DEDE, 0xFFE4E4FA, 0xFFE5EADF};
-    static final int[] LIGHT_EDGES = {0xFFB4D0D1, 0xFFE8B99E, 0xFFE4B3B4, 0xFFC1BDE8, 0xFFC6D0B8};
-    static final int[] LIGHT_MUTED = {0xFF4E7075, 0xFF85563F, 0xFF864F53, 0xFF5D5B91, 0xFF5E6C56};
 
     private ToxiThemeSystem() { }
     static int normalize(int index) { return Math.max(0, Math.min(NAMES.length - 1, index)); }
@@ -45,8 +40,6 @@ final class ToxiThemeSystem {
         return n == 5 && DESCRIPTIONS.length == n && ACCENTS.length == n && ACCENT_ENDS.length == n
             && CHROME.length == n && CANVAS.length == n && SURFACES.length == n && RAISED.length == n
             && EDGES.length == n && MUTED.length == n && SOFT_ACCENTS.length == n
-            && LIGHT_CANVAS.length == n && LIGHT_SURFACES.length == n && LIGHT_RAISED.length == n
-            && LIGHT_EDGES.length == n && LIGHT_MUTED.length == n
             && new java.util.HashSet<>(java.util.Arrays.asList(NAMES)).size() == n
             && unique(ACCENTS) && unique(ACCENT_ENDS) && unique(CHROME) && unique(CANVAS)
             && unique(SURFACES) && unique(RAISED) && unique(EDGES) && unique(MUTED) && unique(SOFT_ACCENTS);

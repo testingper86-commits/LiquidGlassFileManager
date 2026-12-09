@@ -5,6 +5,7 @@ import com.music.echo.offline.R;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.media.MediaMetadataRetriever;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.content.ComponentCallbacks2;
@@ -72,14 +73,30 @@ final class Thumbs {
         MediaMetadataRetriever r = new MediaMetadataRetriever();
         try {
             r.setDataSource(e.f.getAbsolutePath());
+            int target = Math.max(1, px);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+                try {
+                    int width = Integer.parseInt(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH));
+                    int height = Integer.parseInt(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT));
+                    int rotation = Integer.parseInt(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION));
+                    if (rotation == 90 || rotation == 270) { int swap = width; width = height; height = swap; }
+                    if (width > 0 && height > 0) {
+                        float scale = Math.min(1f, (float) target / Math.max(width, height));
+                        Bitmap scaled = r.getScaledFrameAtTime(1000000,
+                                MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
+                                Math.max(1, Math.round(width * scale)),
+                                Math.max(1, Math.round(height * scale)));
+                        if (scaled != null) return scaled;
+                    }
+                } catch (RuntimeException ignored) { }
+            }
             Bitmap b = r.getFrameAtTime(1000000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
             if (b == null) return null;
-            int w = b.getWidth(), h = b.getHeight();
-            int target = Math.max(1, px);
-            float sc = Math.min(1f, (float) target / Math.max(w, h));
-            if (sc < 1f) {
-                Bitmap scaled = Bitmap.createScaledBitmap(b, Math.max(1, Math.round(w * sc)),
-                        Math.max(1, Math.round(h * sc)), true);
+            int width = b.getWidth(), height = b.getHeight();
+            float scale = Math.min(1f, (float) target / Math.max(width, height));
+            if (scale < 1f) {
+                Bitmap scaled = Bitmap.createScaledBitmap(b, Math.max(1, Math.round(width * scale)),
+                        Math.max(1, Math.round(height * scale)), true);
                 if (scaled != b && !b.isRecycled()) b.recycle();
                 b = scaled;
             }

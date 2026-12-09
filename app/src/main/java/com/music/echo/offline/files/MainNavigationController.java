@@ -2,7 +2,6 @@ package com.music.echo.offline.files;
 
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
-import java.io.File;
 import android.os.Environment;
 
 /** Coordinates the restored four-tab floating dock. */
@@ -45,10 +44,7 @@ final class MainNavigationController {
             activity.buildHome();
             activity.homeScroll.post(() -> activity.homeScroll.scrollTo(0, 0));
         } else if (index == 1 && activity.filesView.cur == null) {
-            String configured = ToxiVisualSystem.PREFERENCES.getString("default_folder", null);
-            File start = configured != null && new File(configured).isDirectory()
-                    ? new File(configured) : Environment.getExternalStorageDirectory();
-            activity.filesView.showDir(start);
+            activity.filesView.showDir(Environment.getExternalStorageDirectory());
         } else if (index == 2) activity.buildTools();
         else activity.buildSettings();
     }

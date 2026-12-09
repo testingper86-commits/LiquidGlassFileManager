@@ -68,7 +68,6 @@ public class MainActivity extends ComponentActivity {
     private SettingsScreenController settingsScreenController;
     private StorageMaintenanceScreenController storageMaintenanceScreen;
     private VaultScreenController vaultScreenController;
-    private LanTransferScreenController lanTransferScreen;
     private ThemeScreenController themeScreenController;
     private SafBrowserController safBrowserController;
     private final ActivityTaskRuntime taskRuntime = new ActivityTaskRuntime();
@@ -99,8 +98,7 @@ public class MainActivity extends ComponentActivity {
     boolean accessOk;
     final Handler ui = new Handler(Looper.getMainLooper());
     @Override protected void onCreate(Bundle b) {
-        boolean lightPref = getSharedPreferences("lg_settings", MODE_PRIVATE).getBoolean("light", false);
-        setTheme(lightPref ? R.style.AppTheme_Light : R.style.AppTheme);
+        setTheme(R.style.AppTheme);
         super.onCreate(b);
         navigationController = new MainNavigationController(this);
         crashReports = new CrashReportController(this);
@@ -111,7 +109,6 @@ public class MainActivity extends ComponentActivity {
         settingsScreenController = new SettingsScreenController(this);
         storageMaintenanceScreen = new StorageMaintenanceScreenController(this);
         vaultScreenController = new VaultScreenController(this);
-        lanTransferScreen = new LanTransferScreenController(this);
         themeScreenController = new ThemeScreenController(this);
         safBrowserController = new SafBrowserController(this);
         appLockLifecycle = new AppLockLifecycleController(this,
@@ -237,7 +234,7 @@ public class MainActivity extends ComponentActivity {
         busyTv.setPadding(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(18)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(10)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(18)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(10)));
         busyTv.setVisibility(View.GONE);
         busyTv.setContentDescription("Operation progress. Tap to request cancellation.");
-        busyTv.setOnClickListener(v -> { cancellation.cancelActive(); LanTransfer.cancel(); ToxiVisualSystem.toast(this, "Cancellation requested"); });
+        busyTv.setOnClickListener(v -> { cancellation.cancelActive(); ToxiVisualSystem.toast(this, "Cancellation requested"); });
         root.addView(busyTv, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL));
 
         setContentView(root);
@@ -899,7 +896,7 @@ public class MainActivity extends ComponentActivity {
         Switch s = new Switch(this);
         s.setChecked(ToxiVisualSystem.booleanPreference(key, def));
         s.setThumbTintList(new ColorStateList(new int[][]{{android.R.attr.state_checked}, {}}, new int[]{ToxiVisualSystem.signalTextColor(), ToxiVisualSystem.EDGE_STROKE}));
-        s.setTrackTintList(new ColorStateList(new int[][]{{android.R.attr.state_checked}, {}}, new int[]{Color.argb(120, Color.red(ToxiVisualSystem.ACCENT), Color.green(ToxiVisualSystem.ACCENT), Color.blue(ToxiVisualSystem.ACCENT)), ToxiVisualSystem.LIGHT_MODE ? Color.argb(180, Color.red(ToxiVisualSystem.EDGE_STROKE), Color.green(ToxiVisualSystem.EDGE_STROKE), Color.blue(ToxiVisualSystem.EDGE_STROKE)) : Color.argb(90, 255, 255, 255)}));
+        s.setTrackTintList(new ColorStateList(new int[][]{{android.R.attr.state_checked}, {}}, new int[]{Color.argb(120, Color.red(ToxiVisualSystem.ACCENT), Color.green(ToxiVisualSystem.ACCENT), Color.blue(ToxiVisualSystem.ACCENT)), Color.argb(90, 255, 255, 255)}));
         ToxiMotion.attach(s);
         ToxiMotion.setActive(s, false);
         s.setOnCheckedChangeListener((b, on) -> {
@@ -920,19 +917,6 @@ public class MainActivity extends ComponentActivity {
 
     // ---------------- STORAGE ANALYZER ----------------
     void openStorageAnalyzer() { storageAnalyzerController.open(); }
-
-    void showPrivacyAudit() {
-        String report = "OFFLINE & PRIVACY REVIEW\n\n"
-                + "\u2022 File browsing and built-in viewing operate on local files.\n"
-                + "\u2022 No account or cloud-sync feature is provided by this app.\n"
-                + "\u2022 Wi-Fi transfer is a local-network feature; it requires network permission and both devices on a reachable network. It is not internet cloud storage.\n"
-                + "\u2022 All-files access gives broad access to shared storage. Disable it in Android settings when you no longer need it.\n"
-                + "\u2022 App Lock protects opening this app; Vault behavior and its limits are described separately in the Vault screen.\n"
-                + "\u2022 Settings export creates a readable JSON file. Do not share it if it contains preferences you consider private.\n\n"
-                + "This is an in-app permission/feature summary, not an independent network-traffic audit. To verify network behavior, inspect the source and test traffic on the device.";
-        ToxiVisualSystem.dialogBuilder(this).setTitle("Privacy & network information")
-                .setMessage(report).setPositiveButton("OK", null).show();
-    }
 
     // ---------------- APP LOCK ----------------
     void setAppLockPin() { appLockScreen.showSetPinDialog(); }
@@ -972,11 +956,6 @@ public class MainActivity extends ComponentActivity {
     void buildVault() { vaultScreenController.build(); }
 
     void vaultItemMenu(final Vault.Item item) { vaultScreenController.showItemMenu(item); }
-
-    // ---------------- WI-FI TRANSFER ----------------
-    void receiveViaWifi() { lanTransferScreen.receive(); }
-
-    void sendViaWifi(final List<File> files) { lanTransferScreen.send(files); }
 
     // ---------------- OTHER STORAGE (SAF, read-only import) ----------------
     void openOtherStorage() { safBrowserController.open(); }
@@ -1045,7 +1024,7 @@ public class MainActivity extends ComponentActivity {
             runUiIfAlive(() -> {
                 ToxiVisualSystem.toast(this, result);
                 boolean changed = ToxiVisualSystem.refresh(this);
-                if (changed) setTheme(ToxiVisualSystem.LIGHT_MODE ? R.style.AppTheme_Light : R.style.AppTheme);
+                if (changed) setTheme(R.style.AppTheme);
                 recolor();
             });
         });
@@ -1106,7 +1085,6 @@ public class MainActivity extends ComponentActivity {
         final Paint markerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         final Paint auroraPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private int auroraWidth = -1, auroraHeight = -1, auroraAccent, auroraEnd;
-        private boolean auroraLightMode;
         private Shader auroraPrimary, auroraSecondary, auroraTertiary;
         BgView(android.content.Context c) {
             super(c);
@@ -1133,16 +1111,14 @@ public class MainActivity extends ComponentActivity {
             int accent = ToxiVisualSystem.ACCENT;
             int accentEnd = ToxiThemeSystem.ACCENT_ENDS[ToxiVisualSystem.THEME_INDEX];
             if (width == auroraWidth && height == auroraHeight
-                    && accent == auroraAccent && accentEnd == auroraEnd
-                    && auroraLightMode == ToxiVisualSystem.LIGHT_MODE) return;
+                    && accent == auroraAccent && accentEnd == auroraEnd) return;
             auroraWidth = width;
             auroraHeight = height;
             auroraAccent = accent;
             auroraEnd = accentEnd;
-            auroraLightMode = ToxiVisualSystem.LIGHT_MODE;
             float radius = Math.max(width, height) * 0.76f;
-            int primaryAlpha = ToxiVisualSystem.LIGHT_MODE ? 24 : 42;
-            int secondaryAlpha = ToxiVisualSystem.LIGHT_MODE ? 17 : 30;
+            int primaryAlpha = 42;
+            int secondaryAlpha = 30;
             auroraPrimary = new RadialGradient(width * 0.18f, height * 0.22f, radius,
                     new int[]{Color.argb(primaryAlpha, Color.red(accent), Color.green(accent), Color.blue(accent)),
                             Color.TRANSPARENT}, null, Shader.TileMode.CLAMP);
@@ -1151,7 +1127,7 @@ public class MainActivity extends ComponentActivity {
                             Color.TRANSPARENT}, null, Shader.TileMode.CLAMP);
             int blended = ToxiIcons.mix(accent, accentEnd, 0.5f);
             auroraTertiary = new RadialGradient(width * 0.52f, height * 0.94f, radius * 0.58f,
-                    new int[]{Color.argb(ToxiVisualSystem.LIGHT_MODE ? 10 : 18,
+                    new int[]{Color.argb(18,
                             Color.red(blended), Color.green(blended), Color.blue(blended)),
                             Color.TRANSPARENT}, null, Shader.TileMode.CLAMP);
         }
@@ -1188,7 +1164,7 @@ public class MainActivity extends ComponentActivity {
             markerPaint.setStrokeCap(Paint.Cap.ROUND);
             markerPaint.setStrokeWidth(Math.max(1f, step * .035f));
             int gold = ToxiThemeSystem.ACCENT_ENDS[0];
-            markerPaint.setColor(Color.argb(ToxiVisualSystem.LIGHT_MODE ? 20 : 28,
+            markerPaint.setColor(Color.argb(28,
                     Color.red(gold), Color.green(gold), Color.blue(gold)));
             android.graphics.Path route = new android.graphics.Path();
             route.moveTo(width * .08f, height * .70f);
@@ -1304,7 +1280,7 @@ public class MainActivity extends ComponentActivity {
             r.set(pad, pad, getWidth() - pad, getHeight() - pad);
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(sw);
-            p.setColor(ToxiVisualSystem.LIGHT_MODE ? Color.argb(45, 20, 22, 30) : Color.argb(45, 255, 255, 255));
+            p.setColor(Color.argb(45, 255, 255, 255));
             c.drawArc(r, 0, 360, false, p);
             float start = -90;
             for (int i = 0; i < parts.length && i < cols.length; i++) {

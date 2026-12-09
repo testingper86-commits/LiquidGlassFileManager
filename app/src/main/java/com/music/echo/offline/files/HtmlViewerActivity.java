@@ -38,8 +38,7 @@ public final class HtmlViewerActivity extends ComponentActivity {
     private WebView webView;
 
     @Override protected void onCreate(Bundle state) {
-        boolean lightAppearance = getSharedPreferences("lg_settings", MODE_PRIVATE).getBoolean("light", false);
-        setTheme(lightAppearance ? com.music.echo.offline.R.style.AppTheme_Light : com.music.echo.offline.R.style.AppTheme);
+        setTheme(com.music.echo.offline.R.style.AppTheme);
         super.onCreate(state);
         ToxiBackNavigation.bind(this, this::finish);
         ToxiVisualSystem.initialize(this);

@@ -31,11 +31,11 @@ final class Indexer {
         private PublishedSnapshot(boolean ready, List<Entry> all, List<Entry> recent,
                                   List<List<Entry>> cats, long[] sizes, int[] counts) {
             this.ready = ready;
-            this.all = Collections.unmodifiableList(new ArrayList<>(all));
-            this.recent = Collections.unmodifiableList(new ArrayList<>(recent));
-            List<List<Entry>> categoryCopies = new ArrayList<>(cats.size());
-            for (List<Entry> category : cats) categoryCopies.add(Collections.unmodifiableList(new ArrayList<>(category)));
-            this.cats = Collections.unmodifiableList(categoryCopies);
+            this.all = Collections.unmodifiableList(all);
+            this.recent = Collections.unmodifiableList(recent);
+            List<List<Entry>> categoryViews = new ArrayList<>(cats.size());
+            for (List<Entry> category : cats) categoryViews.add(Collections.unmodifiableList(category));
+            this.cats = Collections.unmodifiableList(categoryViews);
             this.sizes = sizes.clone();
             this.counts = counts.clone();
         }

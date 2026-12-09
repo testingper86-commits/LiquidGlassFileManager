@@ -13,7 +13,6 @@ final class ActivityTaskRuntime {
         shutDown = true;
         cancellation.shutDown();
         cancellation.cancelActive();
-        LanTransfer.cancel();
         scope.close(true);
     }
 }

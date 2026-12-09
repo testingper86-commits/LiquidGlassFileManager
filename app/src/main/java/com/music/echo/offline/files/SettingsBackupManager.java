@@ -27,7 +27,7 @@ import java.util.UUID;
 final class SettingsBackupManager {
     private static final int MAX_IMPORT_BYTES = 1024 * 1024;
     private static final Set<String> PORTABLE_KEYS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-            "theme", "light", "haptic", "blur", "hidden", "sort", "grid",
+            "theme", "haptic", "blur", "hidden", "sort", "grid",
             "font_family", "reduce_motion", "recyclebin_days", "dev_verbose",
             "dev_debug_toasts", "dev_logging")));
 

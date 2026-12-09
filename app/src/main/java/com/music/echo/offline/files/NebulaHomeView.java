@@ -228,12 +228,12 @@ final class NebulaHomeView {
 
     private static Drawable categoryGlassSurface(int accent) {
         int base = PANEL_ALT;
-        int topAlpha = ToxiVisualSystem.LIGHT_MODE ? 218 : 86;
-        int bottomAlpha = ToxiVisualSystem.LIGHT_MODE ? 188 : 54;
+        int topAlpha = 86;
+        int bottomAlpha = 54;
         GradientDrawable glass = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 new int[]{Color.argb(topAlpha, Color.red(base), Color.green(base), Color.blue(base)),
                         Color.argb(bottomAlpha, Color.red(PANEL), Color.green(PANEL), Color.blue(PANEL)),
-                        Color.argb(ToxiVisualSystem.LIGHT_MODE ? 176 : 42, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND))});
+                        Color.argb(42, Color.red(BACKGROUND), Color.green(BACKGROUND), Color.blue(BACKGROUND))});
         glass.setCornerRadius(ToxiVisualSystem.dp(ToxiThemeEngine.radius(22)));
         int edge = Color.argb(ToxiThemeEngine.edgeAlpha(225), Color.red(accent), Color.green(accent), Color.blue(accent));
         glass.setStroke(Math.max(1, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(1.1f))), edge);
@@ -521,7 +521,7 @@ final class NebulaHomeView {
 
     private static Drawable homeGlassSurface(int radius, boolean raised) {
         int base = raised ? PANEL_ALT : PANEL;
-        int alpha = ToxiVisualSystem.LIGHT_MODE ? 178 : 48;
+        int alpha = 48;
         GradientDrawable glass = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{Color.argb(Math.min(86, alpha + 20), Color.red(base), Color.green(base), Color.blue(base)),
                         Color.argb(alpha, Color.red(base), Color.green(base), Color.blue(base)),

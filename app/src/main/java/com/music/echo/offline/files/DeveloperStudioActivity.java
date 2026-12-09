@@ -92,7 +92,7 @@ public final class DeveloperStudioActivity extends ComponentActivity {
     private File databaseCopy;
     private volatile CancellationSignal activeSqlSignal;
 
-    @Override public void onCreate(Bundle state){boolean lightAppearance=getSharedPreferences("lg_settings",MODE_PRIVATE).getBoolean("light",false);setTheme(lightAppearance?com.music.echo.offline.R.style.AppTheme_Light:com.music.echo.offline.R.style.AppTheme);super.onCreate(state);ToxiBackNavigation.bind(this, this::handleBackNavigation);ToxiVisualSystem.initialize(this);ToxiVisualSystem.applyWindowChrome(getWindow(),false);if(!developerUnlocked()){finish();return;}showHome();}
+    @Override public void onCreate(Bundle state){setTheme(com.music.echo.offline.R.style.AppTheme);super.onCreate(state);ToxiBackNavigation.bind(this, this::handleBackNavigation);ToxiVisualSystem.initialize(this);ToxiVisualSystem.applyWindowChrome(getWindow(),false);if(!developerUnlocked()){finish();return;}showHome();}
     @Override protected void onResume(){super.onResume();ToxiVisualSystem.refresh(this);ToxiVisualSystem.applyWindowChrome(getWindow(),false);if(!developerUnlocked())finish();}
     private boolean developerUnlocked(){return ToxiVisualSystem.PREFERENCES.getBoolean("developer_options_unlocked",false);}
     @Override protected void onDestroy(){cancelWork();if(database!=null)database.close();if(databaseCopy!=null)databaseCopy.delete();taskScope.close(true);super.onDestroy();}

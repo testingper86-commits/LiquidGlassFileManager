@@ -111,8 +111,7 @@ public class ViewerActivity extends ComponentActivity {
     Runnable lyricTicker;
 
     @Override protected void onCreate(Bundle b) {
-        boolean lightAppearance = getSharedPreferences("lg_settings", MODE_PRIVATE).getBoolean("light", false);
-        setTheme(lightAppearance ? R.style.AppTheme_Light : R.style.AppTheme);
+        setTheme(R.style.AppTheme);
         super.onCreate(b);
         ToxiBackNavigation.bind(this, this::handleBackNavigation);
         ToxiVisualSystem.initialize(this);

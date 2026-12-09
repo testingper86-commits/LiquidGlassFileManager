@@ -44,7 +44,8 @@ final class ToxiVisualSystem {
     static int TOP_INSET = 0, BOTTOM_INSET = 0, IME_INSET = 0;
     static int SURFACE_RED = 20, SURFACE_GREEN = 27, SURFACE_BLUE = 36;
     static int HIGHLIGHT_TOP = 0x1CFFFFFF, HIGHLIGHT_BOTTOM = 0x00FFFFFF, EDGE_STROKE = ToxiThemeSystem.EDGES[0];
-    static boolean LIGHT_MODE = false, HIGH_CONTRAST = false;
+    static final boolean LIGHT_MODE = false;
+    static boolean HIGH_CONTRAST = false;
     static final String[] THEME_NAMES = ToxiThemeSystem.NAMES;
     static final int[] THEME_COLORS = ToxiThemeSystem.ACCENTS;
     static final String[] THEME_DESCRIPTIONS = ToxiThemeSystem.DESCRIPTIONS;
@@ -55,21 +56,20 @@ final class ToxiVisualSystem {
     static void initialize(Context context) {
         if (context == null) throw new IllegalArgumentException("context must not be null");
         if (PREFERENCES == null) PREFERENCES = context.getApplicationContext().getSharedPreferences("lg_settings", Context.MODE_PRIVATE);
+        if (PREFERENCES.contains("light") || PREFERENCES.contains("default_folder")) {
+            PREFERENCES.edit().remove("light").remove("default_folder").apply();
+        }
         refresh(context);
     }
 
-    /**
-     * Re-read persisted appearance preferences and rebuild the active palette.
-     * @return true when theme palette, light appearance, or accessibility contrast changed.
-     */
+    /** Re-read the selected identity and system accessibility contrast. */
     static boolean refresh(Context context) {
         if (context == null) throw new IllegalArgumentException("context must not be null");
         D = context.getResources().getDisplayMetrics().density;
         if (PREFERENCES == null) PREFERENCES = context.getApplicationContext().getSharedPreferences("lg_settings", Context.MODE_PRIVATE);
         boolean highContrast = Settings.Secure.getInt(context.getContentResolver(), "high_text_contrast_enabled", 0) == 1;
         int requestedIndex = ToxiThemePersistence.restore(themePreferenceStore());
-        boolean light = PREFERENCES.getBoolean("light", false);
-        boolean changed = requestedIndex != THEME_INDEX || light != LIGHT_MODE || highContrast != HIGH_CONTRAST;
+        boolean changed = requestedIndex != THEME_INDEX || highContrast != HIGH_CONTRAST;
         HIGH_CONTRAST = highContrast;
         applyTheme(requestedIndex, false);
         return changed;
@@ -101,7 +101,7 @@ final class ToxiVisualSystem {
         int flags = decor.getSystemUiVisibility();
         int lightFlags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
         if (Build.VERSION.SDK_INT >= 26) lightFlags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-        decor.setSystemUiVisibility(LIGHT_MODE ? (flags | lightFlags) : (flags & ~lightFlags));
+        decor.setSystemUiVisibility(flags & ~lightFlags);
     }
 
     static int dp(float value) { return Math.round(value * D); }
@@ -144,19 +144,17 @@ final class ToxiVisualSystem {
     static void applyTheme(int index, boolean save) {
         THEME_INDEX = ToxiThemeSystem.normalize(index);
         ToxiThemeEngine.activate(THEME_INDEX);
-        LIGHT_MODE = PREFERENCES != null && PREFERENCES.getBoolean("light", false);
         ACCENT = ToxiThemeSystem.ACCENTS[THEME_INDEX];
         CHROME = ToxiThemeSystem.CHROME[THEME_INDEX];
-        CANVAS = LIGHT_MODE ? ToxiThemeSystem.LIGHT_CANVAS[THEME_INDEX] : ToxiThemeSystem.CANVAS[THEME_INDEX];
-        SURFACE_COLOR = LIGHT_MODE ? ToxiThemeSystem.LIGHT_SURFACES[THEME_INDEX] : ToxiThemeSystem.SURFACES[THEME_INDEX];
-        RAISED_SURFACE = LIGHT_MODE ? ToxiThemeSystem.LIGHT_RAISED[THEME_INDEX] : ToxiThemeSystem.RAISED[THEME_INDEX];
-        TEXT_PRIMARY = LIGHT_MODE ? 0xFF182331 : 0xFFF1F5F8;
+        CANVAS = ToxiThemeSystem.CANVAS[THEME_INDEX];
+        SURFACE_COLOR = ToxiThemeSystem.SURFACES[THEME_INDEX];
+        RAISED_SURFACE = ToxiThemeSystem.RAISED[THEME_INDEX];
+        TEXT_PRIMARY = 0xFFF1F5F8;
         TEXT_SECONDARY = HIGH_CONTRAST ? 0xFFE8EEF5 : ToxiThemeSystem.MUTED[THEME_INDEX];
-        if (LIGHT_MODE) TEXT_SECONDARY = HIGH_CONTRAST ? 0xFF263548 : ToxiThemeSystem.LIGHT_MUTED[THEME_INDEX];
-        EDGE_STROKE = LIGHT_MODE ? ToxiThemeSystem.LIGHT_EDGES[THEME_INDEX] : ToxiThemeSystem.EDGES[THEME_INDEX];
-        BLOOM_PRIMARY = Color.argb(LIGHT_MODE ? 20 : 38, Color.red(ACCENT), Color.green(ACCENT), Color.blue(ACCENT));
-        BLOOM_SECONDARY = Color.argb(LIGHT_MODE ? 12 : 24, Color.red(ACCENT), Color.green(ACCENT), Color.blue(ACCENT));
-        BLOOM_TERTIARY = Color.argb(LIGHT_MODE ? 7 : 12, Color.red(ACCENT), Color.green(ACCENT), Color.blue(ACCENT));
+        EDGE_STROKE = ToxiThemeSystem.EDGES[THEME_INDEX];
+        BLOOM_PRIMARY = Color.argb(38, Color.red(ACCENT), Color.green(ACCENT), Color.blue(ACCENT));
+        BLOOM_SECONDARY = Color.argb(24, Color.red(ACCENT), Color.green(ACCENT), Color.blue(ACCENT));
+        BLOOM_TERTIARY = Color.argb(12, Color.red(ACCENT), Color.green(ACCENT), Color.blue(ACCENT));
         if (save && PREFERENCES != null) ToxiThemePersistence.save(themePreferenceStore(), THEME_INDEX);
     }
 
@@ -185,7 +183,7 @@ final class ToxiVisualSystem {
         if (dialog == null) return;
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(surface(24, true));
-            dialog.getWindow().setDimAmount(LIGHT_MODE ? 0.28f : 0.58f);
+            dialog.getWindow().setDimAmount(0.58f);
         }
         int titleId = dialog.getContext().getResources().getIdentifier("alertTitle", "id", "android");
         if (titleId == 0) titleId = android.R.id.title;
@@ -249,10 +247,7 @@ final class ToxiVisualSystem {
         }
     }
 
-    /** Accent-colored text uses a darker identity tint in light mode for readable contrast. */
-    static int signalTextColor() {
-        return LIGHT_MODE ? ToxiThemeSystem.LIGHT_MUTED[THEME_INDEX] : ACCENT;
-    }
+    static int signalTextColor() { return ACCENT; }
 
     /** High-contrast foreground for controls rendered on the active accent material. */
     static int accentForeground() {
@@ -319,27 +314,27 @@ final class ToxiVisualSystem {
 
     static Drawable surface(float radiusDp, boolean raised) {
         int fill = raised ? RAISED_SURFACE : SURFACE_COLOR;
-        int tintAlpha = LIGHT_MODE ? 14 : (raised ? 48 : 36);
+        int tintAlpha = raised ? 48 : 36;
         int accentTint = Color.argb(tintAlpha, Color.red(ACCENT), Color.green(ACCENT), Color.blue(ACCENT));
-        int lowerTint = Color.argb(LIGHT_MODE ? 8 : 20, Color.red(ACCENT), Color.green(ACCENT), Color.blue(ACCENT));
-        int top = Color.rgb(Math.min(255, Color.red(fill) + (LIGHT_MODE ? 7 : 17)),
-                Math.min(255, Color.green(fill) + (LIGHT_MODE ? 8 : 20)),
-                Math.min(255, Color.blue(fill) + (LIGHT_MODE ? 9 : 23)));
+        int lowerTint = Color.argb(20, Color.red(ACCENT), Color.green(ACCENT), Color.blue(ACCENT));
+        int top = Color.rgb(Math.min(255, Color.red(fill) + 17),
+                Math.min(255, Color.green(fill) + 20),
+                Math.min(255, Color.blue(fill) + 23));
         GradientDrawable base = new GradientDrawable(materialOrientation(),
                 new int[]{top, blend(fill, accentTint), fill, blend(CANVAS, lowerTint)});
         applyGeometry(base, radiusDp);
         ToxiThemeEngine.Profile profile = ToxiThemeEngine.profile();
         int titaniumEdge = blend(EDGE_STROKE, CHROME,
-                LIGHT_MODE ? 0.30f : 0.30f + (0.38f * profile.edgeStrength));
+                0.30f + (0.38f * profile.edgeStrength));
         base.setStroke(Math.max(1, dp(ToxiThemeEngine.spacing(0.9f))), Color.argb(ToxiThemeEngine.edgeAlpha(220),
                 Color.red(titaniumEdge), Color.green(titaniumEdge), Color.blue(titaniumEdge)));
 
-        int crownAlpha = ToxiThemeEngine.highlightAlpha(LIGHT_MODE ? 42 : (raised ? 58 : 44));
+        int crownAlpha = ToxiThemeEngine.highlightAlpha(raised ? 58 : 44);
         GradientDrawable glass = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{Color.argb(crownAlpha, 255, 255, 255),
-                        Color.argb(LIGHT_MODE ? 5 : 9, 255, 255, 255), Color.TRANSPARENT});
+                        Color.argb(9, 255, 255, 255), Color.TRANSPARENT});
         applyGeometry(glass, radiusDp);
-        glass.setStroke(Math.max(1, dp(ToxiThemeEngine.spacing(0.6f))), Color.argb(ToxiThemeEngine.edgeAlpha(LIGHT_MODE ? 68 : 104),
+        glass.setStroke(Math.max(1, dp(ToxiThemeEngine.spacing(0.6f))), Color.argb(ToxiThemeEngine.edgeAlpha(104),
                 Color.red(CHROME), Color.green(CHROME), Color.blue(CHROME)));
         android.graphics.drawable.LayerDrawable layered =
                 new android.graphics.drawable.LayerDrawable(new Drawable[]{base, glass});
@@ -368,7 +363,7 @@ final class ToxiVisualSystem {
         GradientDrawable accent = new GradientDrawable(materialOrientation(),
                 new int[]{ToxiThemeSystem.ACCENTS[THEME_INDEX], ToxiThemeSystem.ACCENT_ENDS[THEME_INDEX]});
         applyGeometry(accent, radiusDp);
-        accent.setStroke(Math.max(1, dp(ToxiThemeEngine.spacing(0.9f))), Color.argb(ToxiThemeEngine.edgeAlpha(LIGHT_MODE ? 140 : 175),
+        accent.setStroke(Math.max(1, dp(ToxiThemeEngine.spacing(0.9f))), Color.argb(ToxiThemeEngine.edgeAlpha(175),
                 Color.red(CHROME), Color.green(CHROME), Color.blue(CHROME)));
         return accent;
     }

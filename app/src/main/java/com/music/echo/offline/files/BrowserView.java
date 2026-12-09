@@ -755,7 +755,6 @@ final class BrowserView extends FrameLayout {
         if (mode == DIR && !selecting && !isFavs) add(l, r, "Favorites", a::showFavorites);
         if (mode == DIR && !selecting) add(l, r, "New folder", this::newFolder);
         if (mode == DIR && !selecting) add(l, r, "Choose SD/USB storage…", a::openOtherStorage);
-        if (mode == DIR && !selecting && cur != null) add(l, r, "Set as default start folder", () -> { ToxiVisualSystem.PREFERENCES.edit().putString("default_folder", cur.getAbsolutePath()).apply(); ToxiVisualSystem.toast(a, "Set as default: " + cur.getAbsolutePath()); });
         add(l, r, columns > 1 ? "List view" : "Grid view", this::toggleView);
         add(l, r, "Sort by…", this::sortDialog);
         if (mode == LIST && "Search".equals(listTitle)) add(l, r, "Advanced search filters…", this::advancedSearchDialog);
@@ -889,7 +888,6 @@ final class BrowserView extends FrameLayout {
         add(l, r, "Deselect all", this::deselectAll);
         add(l, r, "Compress to ZIP", () -> zip(s));
         add(l, r, "Move to…", () -> confirmSelectionMove(s));
-        add(l, r, "Send via Wi-Fi…", () -> a.sendViaWifi(files(s)));
         if (a.hasSafTree()) add(l, r, "Copy to SD/USB", () -> a.copyToSafTree(files(s)));
         add(l, r, "Label", () -> labelDialog(s));
         add(l, r, "Move to Vault", () -> vaultMove(s));
@@ -1082,7 +1080,6 @@ final class BrowserView extends FrameLayout {
         add(l, r, "Copy", () -> { a.setClip(new File[]{e.f}, false); ToxiVisualSystem.toast(a, "Copied — open a folder and tap Paste"); });
         add(l, r, "Cut", () -> { a.setClip(new File[]{e.f}, true); ToxiVisualSystem.toast(a, "Cut — open a folder and tap Paste"); });
         add(l, r, "Move to…", () -> { List<Entry> one = new ArrayList<>(); one.add(e); moveToQuick(one); });
-        add(l, r, "Send via Wi-Fi…", () -> { List<Entry> one = new ArrayList<>(); one.add(e); a.sendViaWifi(files(one)); });
         if (a.hasSafTree()) add(l, r, "Copy to SD/USB", () -> { List<File> one = new ArrayList<>(); one.add(e.f); a.copyToSafTree(one); });
         add(l, r, "Compress to ZIP", () -> { List<Entry> one = new ArrayList<>(); one.add(e); zip(one); });
         if (e.ext.equals("zip")) add(l, r, "Extract here", () -> unzip(e.f));

@@ -78,7 +78,6 @@ def main():
         "core/src/test/java/com/music/echo/offline/files/SafePathResolverTest.java",
         "app/src/main/java/com/music/echo/offline/files/Vault.java",
         "core/src/main/java/com/music/echo/offline/files/PinHash.java",
-        "app/src/main/java/com/music/echo/offline/files/LanTransfer.java",
         "app/src/main/java/com/music/echo/offline/files/Indexer.java",
         "app/src/main/java/com/music/echo/offline/files/DupFinder.java",
         "core/src/test/java/com/music/echo/offline/files/DuplicateFinderTest.java",
@@ -150,9 +149,11 @@ def main():
     require("boolean executeIo(Runnable task, Runnable onRejected)" in main and browser.count("a.executeIo(") == 9 and "a.io.execute(" not in browser and browser.count("a.executeOperation(") == 3 and "a.ops.execute(" not in browser and browser.count("a.runUiIfAlive(") == 6 and "a.runOnUiThread(" not in browser, "BrowserView background work uses lifecycle-safe dispatch and restores directory loading state when the bounded queue rejects work")
     destroy_lifecycle = main.split("@Override protected void onDestroy()", 1)[1].split("// ---------------- index", 1)[0]
     task_runtime = source("app/src/main/java/com/music/echo/offline/files/ActivityTaskRuntime.java")
-    require("taskRuntime.shutdown();" in destroy_lifecycle and "cancellation.shutDown();" in task_runtime and "cancellation.cancelActive();" in task_runtime and "LanTransfer.cancel();" in task_runtime and task_runtime.index("LanTransfer.cancel();") < task_runtime.index("scope.close(true);"), "Activity task runtime permanently closes operation cancellation, the independent LAN transfer session, and scoped workers in order")
+    require("taskRuntime.shutdown();" in destroy_lifecycle and "cancellation.shutDown();" in task_runtime and "cancellation.cancelActive();" in task_runtime and "scope.close(true);" in task_runtime, "Activity task runtime closes operation cancellation and scoped workers in order")
     settings_controller = source("app/src/main/java/com/music/echo/offline/files/SettingsScreenController.java")
     require("int binCount = RecycleBin.count(activity);" in settings_controller and "RecycleBin.list(activity).size()" not in settings_controller, "Settings uses a lightweight Recycle Bin count instead of loading every item on the UI thread")
+    navigation = source("app/src/main/java/com/music/echo/offline/files/MainNavigationController.java")
+    require(all(label not in settings_controller for label in ("Light appearance", "Default sort", "Rescan storage", "Starting folder", "Wi-Fi Transfer", "Privacy & network information")) and "default_folder" not in browser + navigation and "Send via Wi-Fi" not in browser, "retired settings rows, default-folder actions and Wi-Fi transfer actions remain absent")
     require("settingsScreenController = new SettingsScreenController(this);" in main and "settingsScreenController.build();" in main and "activity.showCrashLogOptions()" in settings_controller and "void showCrashLogOptions()" in main, "MainActivity delegates Settings composition while preserving the diagnostics action boundary")
     recycle_ui = source("app/src/main/java/com/music/echo/offline/files/RecycleBinScreenController.java")
     require("render(null, true);" in recycle_ui and "activity.executeIo(() ->" in recycle_ui and "RecycleBin.list(activity)" in recycle_ui and "activity.runUiIfAlive(() -> render(items, false))" in recycle_ui and "activity.recycle.addView" in recycle_ui, "Recycle Bin screen controller enumerates on IO and renders loading/results through the lifecycle-safe dispatcher")
@@ -162,16 +163,13 @@ def main():
     require("scheduleExpiryCleanup(expired);" in recycle_list and "FileOps.deleteTree(w)" not in recycle_list and "TaskCoordinator.execute(TaskCoordinator.Lane.IO" in recycle_bin and "EXPIRY_CLEANUP_PENDING" in recycle_bin, "expired Recycle Bin trees are purged asynchronously on the bounded IO lane, not during UI listing")
     recycle_bin = source("app/src/main/java/com/music/echo/offline/files/RecycleBin.java")
     require("void executeOperation(Runnable task)" in main and recycle_bin.count("a.executeOperation(") == 4 and "a.ops.execute(" not in recycle_bin and "a.runOnUiThread(" not in recycle_bin and recycle_bin.count("a.runUiIfAlive(") >= 5, "RecycleBin operations handle bounded-queue rejection and suppress callbacks after Activity destruction")
-    lan_transfer = source("app/src/main/java/com/music/echo/offline/files/LanTransfer.java")
-    lan_hash = lan_transfer.split("private static String sha256(File f)", 1)[1].split("private static String hex(", 1)[0]
-    require("OperationCancellation.checkCurrent();" in lan_hash and "private static String sha256(File f) throws IOException" in lan_transfer and lan_transfer.count("OperationCancellation.checkCurrent();") >= 10, "LAN transfers cooperatively stop file hashing and encrypted send/receive loops when cancelled")
     storage_maintenance = source("app/src/main/java/com/music/echo/offline/files/StorageMaintenanceScreenController.java")
     cleanup_scan = storage_maintenance.split("void openCleanup()", 1)[1].split("void buildEmptyFolders(", 1)[0]
     require("OperationCancellation.Token operationToken = activity.cancellation.begin();" in cleanup_scan and cleanup_scan.count("OperationCancellation.isCancelled()") >= 3 and "activity.cancellation.finish(operationToken);" in cleanup_scan, "empty-folder scanning stops promptly when its Activity-scoped cancellation token is cancelled")
     require("storageMaintenanceScreen = new StorageMaintenanceScreenController(this);" in main and "storageMaintenanceScreen.openDuplicates();" in main and "storageMaintenanceScreen.openCleanup();" in main, "MainActivity delegates duplicate and empty-folder screen workflows to the storage-maintenance controller")
     saf_browser_dispatch = source("app/src/main/java/com/music/echo/offline/files/SafBrowserController.java")
     require(main.count("io.execute(") == 1 and main.count("ops.execute(") == 1 and main.count("executeIo(") + storage_maintenance.count("activity.executeIo(") + saf_browser_dispatch.count("activity.executeIo(") >= 9 and main.count("executeOperation(") + saf_browser_dispatch.count("activity.executeOperation(") == 4 and "catch (RejectedExecutionException rejected)" in main and "busy(false);" in main, "bounded activity, storage-maintenance and SAF submissions recover from queue rejection without leaving operations busy")
-    require(main.count("runOnUiThread(") == 1 and main.count("runUiIfAlive(") + storage_maintenance.count("activity.runUiIfAlive(") + source("app/src/main/java/com/music/echo/offline/files/LanTransferScreenController.java").count("activity.runUiIfAlive(") + saf_browser_dispatch.count("activity.runUiIfAlive(") >= 23, "activity, storage-maintenance, Wi-Fi transfer and SAF callbacks use the destruction-safe dispatcher")
+    require(main.count("runOnUiThread(") == 1 and main.count("runUiIfAlive(") + storage_maintenance.count("activity.runUiIfAlive(") + saf_browser_dispatch.count("activity.runUiIfAlive(") >= 15, "activity, storage-maintenance and SAF callbacks use the destruction-safe dispatcher")
     file_ops = source("app/src/main/java/com/music/echo/offline/files/FileOps.java")
     require("private static void execute(MainActivity a, Done done, String failureMessage, Runnable operation)" in file_ops and file_ops.count("execute(a, d,") == 4 and file_ops.count("a.ops.execute(") == 1 and "operation could not be queued" in file_ops and "catch (RuntimeException failure)" in file_ops, "file operations always clear busy state and report queue rejection or unexpected worker failures")
     settings_backup = source("app/src/main/java/com/music/echo/offline/files/SettingsBackupManager.java")
@@ -244,9 +242,7 @@ def main():
     legacy_cancel_callers = [str(path.relative_to(ROOT)) for path in all_java_sources if "FileOps.cancelRequested" in path.read_text(encoding="utf-8")]
     require(not legacy_cancel_callers, "no legacy global file-cancellation references remain in production or test Java sources")
     toxi_tools = source("app/src/main/java/com/music/echo/offline/files/ToxiToolsActivity.java")
-    lan_transfer = source("app/src/main/java/com/music/echo/offline/files/LanTransfer.java")
     require(toxi_tools.count('OperationCancellation.Token operationToken') == 3 and 'cancellation.cancelActive()' in toxi_tools, "Developer file tools cancel and clean up their own worker operations")
-    require(lan_transfer.count('OperationCancellation.Token operationToken') == 2 and 'cancellation.cancelActive()' in lan_transfer and lan_transfer.count('session.cancellation.finish(operationToken)') == 2, "LAN transfer cancellation reaches authenticated receive commit work")
     browser = source("app/src/main/java/com/music/echo/offline/files/BrowserView.java")
     file_row = source("app/src/main/java/com/music/echo/offline/files/ToxiFileRow.java")
     require("ToxiFileRow.holder(cv)" in browser and "if (h == null)" in browser and "cv = ToxiFileRow.create(a)" in browser and "(ToxiFileRow.Holder) cv.getTag()" not in browser and "static Holder holder(View view)" in file_row and "holder.root != view" in file_row, "ListView recycling validates holder tags and recreates malformed convertView rows before binding")
@@ -270,13 +266,6 @@ def main():
     require('AES/GCM/NoPadding' in vault and 'doFinal()' in vault and 'encrypted Vault cleanup was incomplete' in vault, "Vault uses authenticated encryption and reports incomplete cleanup")
     require('iterations < 10_000' in pin_hash and 'iterations > 1_000_000' in pin_hash and 'MessageDigest.isEqual' in pin_hash, "PIN verification bounds PBKDF2 work and compares verifiers in constant time")
     require((ROOT / "core/src/test/java/com/music/echo/offline/files/PinHashTest.java").is_file(), "PIN verification has automated boundary tests")
-    lan = source("app/src/main/java/com/music/echo/offline/files/LanTransfer.java")
-    lan_screen = source("app/src/main/java/com/music/echo/offline/files/LanTransferScreenController.java")
-    require("lanTransferScreen = new LanTransferScreenController(this);" in main and "lanTransferScreen.receive();" in main and "lanTransferScreen.send(files);" in main, "MainActivity delegates Wi-Fi transfer presentation to its dedicated controller")
-    require("LanTransfer.receive(destination" in lan_screen and "LanTransfer.send(ip, code, files" in lan_screen and "code.length() != 10" in lan_screen and lan_screen.count("activity.runUiIfAlive(") >= 5 and "LanTransfer.cancel()" in lan_screen, "Wi-Fi transfer UI validates pairing input and dispatches lifecycle-safe receive/send callbacks")
-    require('PBKDF2WithHmacSHA256' in lan and 'AES/GCM/NoPadding' in lan and 'authProof' in lan, "local Wi-Fi transfer authenticates pairing and encrypts payloads")
-    require('getCanonicalPath().startsWith(rootPath)' in lan and 'Unsafe incoming filename rejected' in lan, "LAN receive validates names and canonical destination containment")
-    require((ROOT / "app/src/test/java/com/music/echo/offline/files/LanTransferCryptoTest.java").is_file(), "LAN transfer has cryptographic and filename regression tests")
 
     indexer = source("app/src/main/java/com/music/echo/offline/files/Indexer.java")
     storage_index = source("core/src/main/java/com/music/echo/offline/files/StorageIndexEngine.java")
