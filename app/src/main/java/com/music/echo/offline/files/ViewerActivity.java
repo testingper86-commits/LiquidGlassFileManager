@@ -562,6 +562,8 @@ public class ViewerActivity extends ComponentActivity {
         seekRow.addView(seekBar, seekParams);
         seekRow.addView(durationTv, new LinearLayout.LayoutParams(-2, -2));
 
+        android.view.WindowManager.LayoutParams initialWindow = getWindow().getAttributes();
+        final float initialBrightness = initialWindow.screenBrightness < 0f ? 0.5f : initialWindow.screenBrightness;
         // Direct, always-visible horizontal controls keep brightness and media volume
         // reachable without relying on edge swipes or narrow vertical overlays.
         LinearLayout levelRow = new LinearLayout(this);
@@ -604,7 +606,6 @@ public class ViewerActivity extends ComponentActivity {
                 android.view.WindowManager.LayoutParams attrs = getWindow().getAttributes();
                 attrs.screenBrightness = value;
                 getWindow().setAttributes(attrs);
-                brightnessSlider.setLevel(value);
             }
             @Override public void onStartTrackingTouch(SeekBar seek) { }
             @Override public void onStopTrackingTouch(SeekBar seek) { }
@@ -615,7 +616,6 @@ public class ViewerActivity extends ComponentActivity {
                 AudioManager manager = (AudioManager) getSystemService(AUDIO_SERVICE);
                 int max = manager.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
                 manager.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(progress / 100f * max), 0);
-                volumeSlider.setLevel(getMediaVolumeFraction());
             }
             @Override public void onStartTrackingTouch(SeekBar seek) { }
             @Override public void onStopTrackingTouch(SeekBar seek) { }
@@ -714,8 +714,6 @@ public class ViewerActivity extends ComponentActivity {
 
         // MX Player-style touch level indicators: left side controls screen brightness,
         // right side controls media volume. They appear during vertical swipe gestures.
-        android.view.WindowManager.LayoutParams initialWindow = getWindow().getAttributes();
-        final float initialBrightness = initialWindow.screenBrightness < 0f ? 0.5f : initialWindow.screenBrightness;
         final LevelSlider brightnessSlider = new LevelSlider(this, "Brightness", initialBrightness);
         final LevelSlider volumeSlider = new LevelSlider(this, "Volume", getMediaVolumeFraction());
         LinearLayout brightnessPanel = levelPanel(brightnessSlider, ToxiIcons.SUN);
@@ -749,8 +747,8 @@ public class ViewerActivity extends ComponentActivity {
                         if (nextBtn != null) nextBtn.setVisibility(View.GONE);
                     } else {
                         dock.setVisibility(View.VISIBLE); bar.setVisibility(View.VISIBLE);
-                        if (prevBtn != null) prevBtn.setVisibility(paths != null && paths.size() > 1 && idx > 0 ? View.VISIBLE : View.GONE);
-                        if (nextBtn != null) nextBtn.setVisibility(paths != null && paths.size() > 1 && idx < paths.size() - 1 ? View.VISIBLE : View.GONE);
+                        if (prevBtn != null) prevBtn.setVisibility(View.GONE);
+                        if (nextBtn != null) nextBtn.setVisibility(View.GONE);
                     }
                 }
                 return true;
@@ -1001,8 +999,8 @@ public class ViewerActivity extends ComponentActivity {
         videoControlsLocked = locked;
         dock.setVisibility(locked ? View.GONE : View.VISIBLE);
         bar.setVisibility(locked ? View.GONE : View.VISIBLE);
-        if (prevBtn != null) prevBtn.setVisibility(locked ? View.GONE : (paths != null && paths.size() > 1 && idx > 0 ? View.VISIBLE : View.GONE));
-        if (nextBtn != null) nextBtn.setVisibility(locked ? View.GONE : (paths != null && paths.size() > 1 && idx < paths.size() - 1 ? View.VISIBLE : View.GONE));
+        if (prevBtn != null) prevBtn.setVisibility(View.GONE);
+        if (nextBtn != null) nextBtn.setVisibility(View.GONE);
         lock.setText(locked ? "Unlock" : "Lock");
         ToxiVisualSystem.toast(this, locked ? "Controls hidden. Tap the video to unlock." : "Controls unlocked");
     }
