@@ -67,7 +67,7 @@ final class ToxiIcons {
                 case IMAGE: rect(canvas,3,4,21,20,2); circle(canvas,8,9,1.6f); path(canvas,4.5f,17,9.5f,12,13,15,16,11,20,16); break;
                 case VIDEO: rect(canvas,2.5f,5,21.5f,19,3); path(canvas,10,8.5f,16,12,10,15.5f,10,8.5f); break;
                 case AUDIO: path(canvas,9,17,9,5,19,3,19,15); circle(canvas,6.5f,17,2.5f); circle(canvas,16.5f,15,2.5f); break;
-                case VOLUME: path(canvas,3,9,7,9,13,4,13,20,7,15,3,15,3,9); path(canvas,16,8,18,12,16,16); path(canvas,19,5,22,12,19,19); break;
+                case VOLUME: path(canvas,3,9,7,9,13,4,13,20,7,15,3,15,3,9); arc(canvas,10,6,20,18,-55,110); arc(canvas,10,2,24,22,-55,110); break;
                 case DOC: path(canvas,6,3,15,3,20,8,20,21,6,21,6,3); path(canvas,15,3,15,8,20,8); line(canvas,9,12,17,12); line(canvas,9,16,17,16); break;
                 case PDF: path(canvas,6,3,15,3,20,8,20,21,6,21,6,3); path(canvas,15,3,15,8,20,8); line(canvas,8,12,17,12); line(canvas,8,15,17,15); line(canvas,8,18,14,18); break;
                 case TEXT: path(canvas,6,3,15,3,20,8,20,21,6,21,6,3); path(canvas,15,3,15,8,20,8); line(canvas,9,12,17,12); line(canvas,9,15,17,15); line(canvas,9,18,15,18); break;
@@ -95,8 +95,8 @@ final class ToxiIcons {
                 case INFO: circle(canvas,12,12,9);line(canvas,12,11,12,17);p.setStyle(Paint.Style.FILL);circle(canvas,12,7.5f,0.9f);p.setStyle(Paint.Style.STROKE);break;
                 case SORT: path(canvas,7,5,4,8,10,8);line(canvas,7,5,7,19);path(canvas,17,19,14,16,20,16);line(canvas,17,19,17,5);break;
                 case OPEN: path(canvas,13,4,20,4,20,11);line(canvas,20,4,10,14);path(canvas,18,14,18,20,4,20,4,6,10,6);break;
-                case PLAY: p.setStyle(Paint.Style.FILL);path(canvas,7,4,19,12,7,20,7,4);p.setStyle(Paint.Style.STROKE);break;
-                case PAUSE: rect(canvas,6,4,10,20,1);rect(canvas,14,4,18,20,1);break;
+                case PLAY: p.setStyle(Paint.Style.FILL);path(canvas,8,4.5f,19,12,8,19.5f,8,4.5f);p.setStyle(Paint.Style.STROKE);break;
+                case PAUSE: p.setStyle(Paint.Style.FILL);rect(canvas,6.5f,4.5f,10.5f,19.5f,1.2f);rect(canvas,13.5f,4.5f,17.5f,19.5f,1.2f);p.setStyle(Paint.Style.STROKE);break;
                 case PASTE: path(canvas,8,5,8,3,16,3,16,5,19,5,19,21,5,21,5,5,8,5);rect(canvas,9,5,15,8,1);break;
                 case PALETTE: path(canvas,12,3,20,7,21,14,17,20,10,21,4,17,3,10,7,5,12,3);circle(canvas,8,10,1);circle(canvas,13,7,1);circle(canvas,17,11,1);circle(canvas,11,16,1);break;
                 case SPARKLE: path(canvas,12,2,14,9,21,12,14,14,12,22,10,14,3,12,10,9,12,2);path(canvas,19,2,20,5,23,6,20,7,19,10,18,7,15,6,18,5,19,2);break;
@@ -110,7 +110,7 @@ final class ToxiIcons {
                 case DOWNLOAD: path(canvas,12,3,12,16);path(canvas,7,11,12,16,17,11);path(canvas,4,17,4,21,20,21,20,17);break;
                 case CLOUD: path(canvas,5,18,3,15,3,12,5,9,9,8,11,4,16,4,19,8,21,10,21,15,18,18,5,18);break;
                 case MUSIC: path(canvas,10,17,10,5,20,3,20,15);circle(canvas,7,18,2.5f);circle(canvas,17,16,2.5f);break;
-                case SUN: circle(canvas,12,12,4);line(canvas,12,2,12,5);line(canvas,12,19,12,22);line(canvas,2,12,5,12);line(canvas,19,12,22,12);line(canvas,5,5,7,7);line(canvas,17,17,19,19);line(canvas,19,5,17,7);line(canvas,7,17,5,19);break;
+                case SUN: circle(canvas,12,12,4);line(canvas,12,1.8f,12,4.5f);line(canvas,12,19.5f,12,22.2f);line(canvas,1.8f,12,4.5f,12);line(canvas,19.5f,12,22.2f,12);line(canvas,4.7f,4.7f,6.7f,6.7f);line(canvas,17.3f,17.3f,19.3f,19.3f);line(canvas,19.3f,4.7f,17.3f,6.7f);line(canvas,6.7f,17.3f,4.7f,19.3f);break;
                 case REFRESH: arc(canvas,4,4,20,20,205,250);path(canvas,4,5,4,11,10,10);path(canvas,20,19,20,13,14,14);break;
                 case SETTINGS: circle(canvas,12,12,3);circle(canvas,12,12,8);line(canvas,12,1.5f,12,4);line(canvas,12,20,12,22.5f);line(canvas,1.5f,12,4,12);line(canvas,20,12,22.5f,12);line(canvas,4.5f,4.5f,6.3f,6.3f);line(canvas,17.7f,17.7f,19.5f,19.5f);line(canvas,19.5f,4.5f,17.7f,6.3f);line(canvas,6.3f,17.7f,4.5f,19.5f);break;
                 default: path(canvas,5,3,15,3,20,8,20,21,5,21,5,3);path(canvas,15,3,15,8,20,8);break;

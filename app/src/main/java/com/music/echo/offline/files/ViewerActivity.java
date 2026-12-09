@@ -238,7 +238,7 @@ public class ViewerActivity extends ComponentActivity {
         Entry e = new Entry(f);
         titleTv.setText(f.getName());
         counterTv.setText(paths.size() > 1 ? (idx + 1) + "/" + paths.size() : "");
-        boolean multi = paths.size() > 1 && (e.kind == FileKinds.IMAGE || e.kind == FileKinds.VIDEO);
+        boolean multi = paths.size() > 1 && e.kind == FileKinds.IMAGE;
         prevBtn.setVisibility(multi && idx > 0 ? View.VISIBLE : View.GONE);
         nextBtn.setVisibility(multi && idx < paths.size() - 1 ? View.VISIBLE : View.GONE);
         if (editImageBtn != null) editImageBtn.setVisibility(e.kind == FileKinds.IMAGE ? View.VISIBLE : View.GONE);
@@ -533,6 +533,11 @@ public class ViewerActivity extends ComponentActivity {
         primaryRow.setGravity(Gravity.CENTER);
         LinearLayout secondaryRow = new LinearLayout(this);
         secondaryRow.setGravity(Gravity.CENTER);
+        LinearLayout levelRow = new LinearLayout(this);
+        levelRow.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams levelRowParams = new LinearLayout.LayoutParams(-1, -2);
+        levelRowParams.bottomMargin = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(3));
+        dock.addView(levelRow, levelRowParams);
         dock.addView(seekRow, new LinearLayout.LayoutParams(-1, -2));
         LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(-1, -2);
         rowParams.topMargin = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(4));
@@ -645,12 +650,51 @@ public class ViewerActivity extends ComponentActivity {
         dockParams.setMargins(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)), 0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(14)));
         stage.addView(dock, dockParams);
 
-        // MX Player-style touch level indicators: left side controls screen brightness,
-        // right side controls media volume. They appear during vertical swipe gestures.
+        // Persistent, directly draggable level controls keep brightness and volume
+        // accessible without covering the video. Vertical swipes remain supported.
         final LevelSlider brightnessSlider = new LevelSlider(this, "Brightness", 0.5f);
         final LevelSlider volumeSlider = new LevelSlider(this, "Volume", getMediaVolumeFraction());
         LinearLayout brightnessPanel = levelPanel(brightnessSlider, ToxiIcons.SUN);
         LinearLayout volumePanel = levelPanel(volumeSlider, ToxiIcons.VOLUME);
+        android.view.WindowManager.LayoutParams initialWindow = getWindow().getAttributes();
+        float initialBrightness = initialWindow.screenBrightness < 0 ? 0.5f : initialWindow.screenBrightness;
+        brightnessSlider.setLevel(initialBrightness);
+        SeekBar brightnessControl = new SeekBar(this);
+        SeekBar volumeControl = new SeekBar(this);
+        ToxiVisualSystem.styleSeekBar(brightnessControl);
+        ToxiVisualSystem.styleSeekBar(volumeControl);
+        brightnessControl.setMax(100);
+        volumeControl.setMax(100);
+        brightnessControl.setProgress(Math.round(initialBrightness * 100));
+        volumeControl.setProgress(Math.round(getMediaVolumeFraction() * 100));
+        addVideoLevelControl(levelRow, ToxiIcons.SUN, "Brightness", brightnessControl);
+        addVideoLevelControl(levelRow, ToxiIcons.VOLUME, "Volume", volumeControl);
+        brightnessControl.setContentDescription("Screen brightness");
+        volumeControl.setContentDescription("Media volume");
+        brightnessControl.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seek, int value, boolean fromUser) {
+                if (!fromUser) return;
+                float level = Math.max(0.05f, value / 100f);
+                android.view.WindowManager.LayoutParams attrs = getWindow().getAttributes();
+                attrs.screenBrightness = level;
+                getWindow().setAttributes(attrs);
+                brightnessSlider.setLevel(level);
+            }
+            @Override public void onStartTrackingTouch(SeekBar seek) { }
+            @Override public void onStopTrackingTouch(SeekBar seek) { }
+        });
+        volumeControl.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seek, int value, boolean fromUser) {
+                if (!fromUser) return;
+                float level = value / 100f;
+                AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+                int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+                am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(level * max), 0);
+                volumeSlider.setLevel(level);
+            }
+            @Override public void onStartTrackingTouch(SeekBar seek) { }
+            @Override public void onStopTrackingTouch(SeekBar seek) { }
+        });
         FrameLayout.LayoutParams leftLevelLp = new FrameLayout.LayoutParams(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(58)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(210)), Gravity.CENTER_VERTICAL | Gravity.LEFT);
         leftLevelLp.setMargins(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(12)), 0, 0, 0);
         FrameLayout.LayoutParams rightLevelLp = new FrameLayout.LayoutParams(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(58)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(210)), Gravity.CENTER_VERTICAL | Gravity.RIGHT);
@@ -676,12 +720,8 @@ public class ViewerActivity extends ComponentActivity {
                 if (!videoControlsLocked && videoTexture != null) {
                     if (dock.getVisibility() == View.VISIBLE) {
                         dock.setVisibility(View.GONE); bar.setVisibility(View.GONE);
-                        if (prevBtn != null) prevBtn.setVisibility(View.GONE);
-                        if (nextBtn != null) nextBtn.setVisibility(View.GONE);
                     } else {
                         dock.setVisibility(View.VISIBLE); bar.setVisibility(View.VISIBLE);
-                        if (prevBtn != null) prevBtn.setVisibility(paths != null && paths.size() > 1 && idx > 0 ? View.VISIBLE : View.GONE);
-                        if (nextBtn != null) nextBtn.setVisibility(paths != null && paths.size() > 1 && idx < paths.size() - 1 ? View.VISIBLE : View.GONE);
                     }
                 }
                 return true;
@@ -707,11 +747,13 @@ public class ViewerActivity extends ComponentActivity {
                     attrs.screenBrightness = next;
                     getWindow().setAttributes(attrs);
                     brightnessSlider.setLevel(next);
+                    brightnessControl.setProgress(Math.round(next * 100));
                     brightnessPanel.setVisibility(View.VISIBLE);
                     volumePanel.setVisibility(View.GONE);
                 } else {
                     float next = Math.max(0f, Math.min(1f, getMediaVolumeFraction() + delta));
                     volumeSlider.setLevel(next);
+                    volumeControl.setProgress(Math.round(next * 100));
                     AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
                     int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
                     am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(next * max), 0);
@@ -920,6 +962,29 @@ public class ViewerActivity extends ComponentActivity {
         return chip;
     }
 
+    void addVideoLevelControl(LinearLayout row, int symbol, String label, SeekBar slider) {
+        LinearLayout group = new LinearLayout(this);
+        group.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams groupParams = new LinearLayout.LayoutParams(0, ToxiVisualSystem.dp(ToxiThemeEngine.touchTarget(38)), 1f);
+        groupParams.setMargins(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(3)), 0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(3)), 0);
+        ImageView icon = new ImageView(this);
+        icon.setImageDrawable(ToxiIcons.symbol(symbol, ToxiVisualSystem.TEXT_PRIMARY));
+        icon.setContentDescription(label);
+        icon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        group.addView(icon, new LinearLayout.LayoutParams(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(22)), ToxiVisualSystem.dp(ToxiThemeEngine.spacing(26))));
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setGravity(Gravity.CENTER_VERTICAL);
+        TextView caption = ToxiVisualSystem.text(this, label, 9, ToxiVisualSystem.TEXT_SECONDARY, true);
+        caption.setSingleLine(true);
+        content.addView(caption, new LinearLayout.LayoutParams(-1, -2));
+        content.addView(slider, new LinearLayout.LayoutParams(-1, ToxiVisualSystem.dp(ToxiThemeEngine.touchTarget(30))));
+        LinearLayout.LayoutParams contentParams = new LinearLayout.LayoutParams(0, -1, 1f);
+        contentParams.leftMargin = ToxiVisualSystem.dp(ToxiThemeEngine.spacing(4));
+        group.addView(content, contentParams);
+        row.addView(group, groupParams);
+    }
+
     void addVideoChip(LinearLayout row, TextView chip, boolean weighted) {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(weighted ? 0 : -2, -2, weighted ? 1f : 0f);
         p.setMargins(ToxiVisualSystem.dp(ToxiThemeEngine.spacing(3)), 0, ToxiVisualSystem.dp(ToxiThemeEngine.spacing(3)), 0);
@@ -930,8 +995,6 @@ public class ViewerActivity extends ComponentActivity {
         videoControlsLocked = locked;
         dock.setVisibility(locked ? View.GONE : View.VISIBLE);
         bar.setVisibility(locked ? View.GONE : View.VISIBLE);
-        if (prevBtn != null) prevBtn.setVisibility(locked ? View.GONE : (paths != null && paths.size() > 1 && idx > 0 ? View.VISIBLE : View.GONE));
-        if (nextBtn != null) nextBtn.setVisibility(locked ? View.GONE : (paths != null && paths.size() > 1 && idx < paths.size() - 1 ? View.VISIBLE : View.GONE));
         lock.setText(locked ? "Unlock" : "Lock");
         ToxiVisualSystem.toast(this, locked ? "Controls hidden. Tap the video to unlock." : "Controls unlocked");
     }
