@@ -350,7 +350,7 @@ final class BrowserView extends FrameLayout {
         if (categoryIndex >= 0) {
             Indexer.PublishedSnapshot snapshot = Indexer.I.snapshot();
             if (snapshot.ready && categoryIndex < snapshot.cats.size()) {
-                setCategory(categoryIndex, snapshot.cats.get(categoryIndex));
+                refreshCategory(snapshot.cats.get(categoryIndex));
             } else {
                 loading = true;
                 updateEmpty();
@@ -443,6 +443,22 @@ final class BrowserView extends FrameLayout {
         if (entries == null) {
             all = new ArrayList<>();
             applyFilter();
+        }
+    }
+
+    /** Refreshes the category snapshot without ejecting the user from the folder they're browsing. */
+    void refreshCategory(List<Entry> entries) {
+        File previous = categoryFolder;
+        int previousCategory = categoryIndex;
+        setCategory(previousCategory, entries);
+        if (previous != null && categoryRoot != null) {
+            String rootPath = categoryRoot.getAbsolutePath();
+            String previousPath = previous.getAbsolutePath();
+            if (previous.exists() && (previousPath.equals(rootPath)
+                    || previousPath.startsWith(rootPath + File.separator))) {
+                categoryFolder = previous;
+                buildCategoryFolder();
+            }
         }
     }
 

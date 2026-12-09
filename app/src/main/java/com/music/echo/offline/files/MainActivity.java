@@ -470,7 +470,7 @@ public class MainActivity extends ComponentActivity {
         else if (pendingCat == -2) { listView.setList("Search", index.all, true, true); pendingCat = -1; }
         else if (listView.categoryIndex >= 0 && overlayController.current() == listView) {
             int activeCategory = listView.categoryIndex;
-            if (activeCategory < index.cats.size()) listView.setCategory(activeCategory, index.cats.get(activeCategory));
+            if (activeCategory < index.cats.size()) listView.refreshCategory(index.cats.get(activeCategory));
         }
         if (tab == 0 && overlayController.current() == null && home.getVisibility() == View.VISIBLE) buildHome();
     }
