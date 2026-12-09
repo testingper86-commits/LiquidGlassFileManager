@@ -121,7 +121,7 @@ def main():
     extraction = ET.parse(ROOT / "app/src/main/res/xml/data_extraction_rules.xml").getroot()
     require(len(backup.findall("exclude")) >= 5 and len(extraction.findall("cloud-backup/exclude")) >= 5 and len(extraction.findall("device-transfer/exclude")) >= 5, "private files, databases, preferences and external state are excluded from backup")
     permissions = {p.attrib.get(ANDROID + "name") for p in manifest.findall("uses-permission")}
-    require("android.permission.INTERNET" in permissions and "android.permission.USE_BIOMETRIC" in permissions, "only required local-network and biometric permissions are declared")
+    require("android.permission.USE_BIOMETRIC" in permissions and "android.permission.INTERNET" not in permissions, "biometric unlock remains declared and retired network permission is absent")
     file_paths = ET.parse(ROOT / "app/src/main/res/xml/file_paths.xml").getroot()
     require(not any(node.tag == "root-path" for node in file_paths), "FileProvider does not expose the filesystem root")
 
