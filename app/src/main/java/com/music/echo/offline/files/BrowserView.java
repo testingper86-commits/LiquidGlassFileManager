@@ -61,6 +61,11 @@ final class BrowserView extends FrameLayout {
     long loadGeneration, filterGeneration;
     Future<?> filterTask;
     int columns = 1;
+    // Category overlays retain the indexed category and expose its real folder hierarchy.
+    int categoryIndex = -1;
+    File categoryRoot;
+    File categoryFolder;
+    List<Entry> categorySource = Collections.emptyList();
 
     final ListView lv;
     final BaseAdapter ad;
@@ -177,7 +182,7 @@ final class BrowserView extends FrameLayout {
                     }
                     Entry e = shown.get(i);
                     String extra = null;
-                    if (mode == LIST) { File par = e.f.getParentFile(); extra = par == null ? "" : par.getName(); }
+                    if (mode == LIST && categoryIndex < 0) { File par = e.f.getParentFile(); extra = par == null ? "" : par.getName(); }
                     ToxiFileRow.bind(h, e, selecting, sel.contains(e), extra);
                     ToxiFileRow.applyLabel(h, Labels.get(a, e.f));
                     // The whole row opens on one tap; the overflow control remains independent.
@@ -342,7 +347,16 @@ final class BrowserView extends FrameLayout {
     }
 
     void reload() {
-        if (isFavs) refreshFavs();
+        if (categoryIndex >= 0) {
+            Indexer.PublishedSnapshot snapshot = Indexer.I.snapshot();
+            if (snapshot.ready && categoryIndex < snapshot.cats.size()) {
+                setCategory(categoryIndex, snapshot.cats.get(categoryIndex));
+            } else {
+                loading = true;
+                updateEmpty();
+                if (!Indexer.I.running) a.startIndex();
+            }
+        } else if (isFavs) refreshFavs();
         else if (mode == DIR && cur != null) loadDir();
         else pruneMissing();
     }
@@ -402,9 +416,105 @@ final class BrowserView extends FrameLayout {
         });
     }
 
+    /** Category mode keeps files grouped by their actual storage folders. */
+    void setCategory(int category, List<Entry> entries) {
+        if (category < 0 || category >= Indexer.CAT_NAMES.length) return;
+        ++loadGeneration;
+        categoryIndex = category;
+        categoryRoot = Environment.getExternalStorageDirectory();
+        categoryFolder = categoryRoot;
+        categorySource = entries == null ? Collections.emptyList() : new ArrayList<>(entries);
+        mode = LIST;
+        listTitle = Indexer.CAT_NAMES[category];
+        limit = false;
+        selecting = false;
+        sel.clear();
+        rangeAnchor = null;
+        selBar.setVisibility(GONE);
+        a.navForSelection(false);
+        loading = entries == null;
+        query = "";
+        if (search.getVisibility() == VISIBLE) closeSearch();
+        columns = responsiveColumns(getResources().getConfiguration().screenWidthDp,
+                category == 0 || category == 1 || category == 2);
+        if (entries != null) buildCategoryFolder();
+        updateHeader();
+        updatePaste();
+        if (entries == null) {
+            all = new ArrayList<>();
+            applyFilter();
+        }
+    }
+
+    private boolean hasHiddenCategorySegment(File file) {
+        File root = categoryRoot;
+        String rootPath = root == null ? "" : root.getAbsolutePath();
+        String path = file.getAbsolutePath();
+        if (rootPath.isEmpty() || !path.startsWith(rootPath)) return true;
+        String relative = path.substring(rootPath.length());
+        for (String segment : relative.split(java.util.regex.Pattern.quote(File.separator))) {
+            if (segment.startsWith(".") && !segment.isEmpty()) return true;
+        }
+        return false;
+    }
+
+    private void buildCategoryFolder() {
+        if (categoryIndex < 0 || categoryFolder == null) return;
+        final File folder = categoryFolder;
+        final String folderPath = folder.getAbsolutePath();
+        LinkedHashSet<String> seenFolders = new LinkedHashSet<>();
+        List<Entry> result = new ArrayList<>();
+        boolean showHidden = ToxiVisualSystem.booleanPreference("hidden", false);
+        for (Entry file : categorySource) {
+            if (file == null || file.dir || !file.f.exists()) continue;
+            String path = file.f.getAbsolutePath();
+            if (!path.startsWith(folderPath + File.separator)) continue;
+            if (!showHidden && hasHiddenCategorySegment(file.f)) continue;
+            File parent = file.f.getParentFile();
+            if (parent == null) continue;
+            if (parent.equals(folder)) {
+                result.add(file);
+                continue;
+            }
+            String relative = path.substring(folderPath.length() + 1);
+            int separator = relative.indexOf(File.separator);
+            if (separator < 0) continue;
+            String childName = relative.substring(0, separator);
+            if (childName.isEmpty() || (!showHidden && childName.startsWith("."))) continue;
+            File child = new File(folder, childName);
+            String childPath = child.getAbsolutePath();
+            if (seenFolders.add(childPath) && child.isDirectory()) result.add(new Entry(child));
+        }
+        Collections.sort(result, comparator());
+        all = result;
+        reconcileSelection();
+        applyFilter();
+        updateHeader();
+    }
+
+    private void enterCategoryFolder(File folder) {
+        if (categoryRoot == null || folder == null) return;
+        String rootPath = categoryRoot.getAbsolutePath();
+        String path = folder.getAbsolutePath();
+        if (!path.equals(rootPath) && !path.startsWith(rootPath + File.separator)) return;
+        categoryFolder = folder;
+        selecting = false;
+        sel.clear();
+        rangeAnchor = null;
+        query = "";
+        if (search.getVisibility() == VISIBLE) closeSearch();
+        updateSel();
+        buildCategoryFolder();
+        lv.setSelection(0);
+    }
+
     /** list == null means "still loading". */
     void setList(String t, List<Entry> list, boolean limited, boolean focusSearch) {
         ++loadGeneration;
+        categoryIndex = -1;
+        categoryRoot = null;
+        categoryFolder = null;
+        categorySource = Collections.emptyList();
         mode = LIST;
         listTitle = t;
         String normalizedTitle = t == null ? "" : t.toLowerCase(Locale.ROOT);
@@ -495,7 +605,15 @@ final class BrowserView extends FrameLayout {
         }
         searchBtn.setVisibility(VISIBLE);
         back.setImageDrawable(ToxiIcons.symbol(ToxiIcons.BACK, ToxiVisualSystem.TEXT_PRIMARY));
-        if (mode == DIR) {
+        if (categoryIndex >= 0) {
+            boolean atCategoryRoot = categoryFolder == null || categoryFolder.equals(categoryRoot);
+            title.setText(atCategoryRoot ? listTitle : categoryFolder.getName());
+            back.setVisibility(VISIBLE);
+            pathTv.setVisibility(VISIBLE);
+            String rootPath = categoryRoot == null ? "" : categoryRoot.getAbsolutePath();
+            String path = categoryFolder == null ? rootPath : categoryFolder.getAbsolutePath();
+            pathTv.setText(path.replace(rootPath, "Internal storage"));
+        } else if (mode == DIR) {
             title.setText(atRoot() ? "Internal Storage" : (cur == null ? "" : cur.getName()));
             back.setVisibility(atRoot() ? GONE : VISIBLE);
             pathTv.setVisibility(VISIBLE);
@@ -533,6 +651,17 @@ final class BrowserView extends FrameLayout {
     boolean handleBack() {
         if (selecting) { endSelect(); return true; }
         if (search.getVisibility() == VISIBLE) { closeSearch(); return true; }
+        if (categoryIndex >= 0) {
+            if (categoryFolder != null && categoryRoot != null && !categoryFolder.equals(categoryRoot)) {
+                File parent = categoryFolder.getParentFile();
+                if (parent != null && (parent.equals(categoryRoot)
+                        || parent.getAbsolutePath().startsWith(categoryRoot.getAbsolutePath() + File.separator))) {
+                    enterCategoryFolder(parent);
+                    return true;
+                }
+            }
+            if (overlay) { a.closeOverlay(); return true; }
+        }
         if (overlay) { a.closeOverlay(); return true; }
         if (mode == DIR && !atRoot()) {
             File p = cur.getParentFile();
@@ -542,8 +671,11 @@ final class BrowserView extends FrameLayout {
     }
 
     void open(Entry e) {
-        if (e.dir) { if (mode == DIR) showDir(e.f); else a.openDir(e.f); }
-        else a.openFile(e, shown);
+        if (e.dir) {
+            if (categoryIndex >= 0) enterCategoryFolder(e.f);
+            else if (mode == DIR) showDir(e.f);
+            else a.openDir(e.f);
+        } else a.openFile(e, shown);
     }
 
     // ---------- selection ----------
