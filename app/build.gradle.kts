@@ -29,7 +29,7 @@ dependencies {
     add("implementation", project(":core"))
     add("implementation", project(":foundation"))
     add("implementation", "androidx.appcompat:appcompat:1.7.1")
-    add("implementation", "androidx.core:core:1.18.0")
+    add("implementation", "androidx.core:core:1.20.0")
     add("implementation", "androidx.activity:activity:1.13.0")
     add("implementation", "androidx.lifecycle:lifecycle-runtime:2.10.0")
     add("implementation", "androidx.documentfile:documentfile:1.1.0")
